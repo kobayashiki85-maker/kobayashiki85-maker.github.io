@@ -11,18 +11,23 @@
 <style>
   :root { --accent: #d9480f; --star: #f59f00; }
   .split { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; } @media (max-width: 1100px) { .split { grid-template-columns: 1fr; } }
+  .inbox-filters { padding: 12px 12px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .inbox-filters .field { display: flex; align-items: center; }
+  .inbox-filters .select { width: auto; }
+  .reply-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .draft-error { color: var(--danger); padding: 0 14px 10px; font-size: 12px; }
   .inbox { padding: 6px; max-height: calc(100vh - 190px); overflow-y: auto; }
   .rv { display: grid; gap: 4px; padding: 12px; border-radius: var(--r); cursor: pointer; border: 0; background: none; width: 100%; text-align: left; border-left: 3px solid transparent; }
   .rv:hover { background: var(--gray-50); } .rv[aria-current="true"] { background: var(--accent-soft); border-left-color: var(--accent); }
   .rv .h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; } .rv .h b { font-size: 13.5px; }
-  .rv p { font-size: 13px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.6; }
+  .rv .preview { font-size: 13px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.6; }
   .stars { color: var(--star); letter-spacing: 1px; font-size: 13px; } .stars .off { color: var(--gray-200); }
   .orig { padding: 20px; display: grid; gap: 12px; } .orig .who { display: flex; gap: 12px; align-items: center; } .orig blockquote { margin: 0; font-size: 15px; line-height: 1.9; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
   .drafts { display: grid; gap: 12px; }
   .draft { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; } .draft.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .draft .dh { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--gray-100); font-size: 13px; font-weight: 600; } .draft .dh .muted { font-weight: 400; margin-left: auto; font-family: var(--font-num); }
-  .draft .tx { padding: 14px; white-space: pre-wrap; font-size: 14px; line-height: 1.85; outline: none; } .draft .tx:focus { background: var(--gray-25); }
+  .draft .tx { display: block; width: 100%; min-height: 120px; resize: vertical; padding: 14px; border: 0; border-radius: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.85; outline: none; } .draft .tx:focus { background: var(--gray-25); box-shadow: inset var(--ring); } .draft .tx[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--danger); }
   .draft .ck { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 14px 12px; font-size: 12px; } .draft .ck span { display: inline-flex; gap: 4px; align-items: center; } .draft .ck .ok { color: var(--success); } .draft .ck .ng { color: var(--warning); }
   .draft .df { display: flex; gap: 8px; padding: 10px 14px; background: var(--surface-2); border-top: 1px solid var(--gray-100); }
 </style>
@@ -36,8 +41,11 @@
     <button class="nav-item" aria-current="page" data-icon="message">口コミと返信<span class="count" id="cUn"></span></button>
     <div class="app-user"><span class="avatar" style="background:var(--accent)">灯</span><div><b>灯野 剛</b>店主</div></div>
   </aside>
-  <main class="app-main"><div class="app-top"><div><div class="crumb">Googleマップ ・ 直近30日</div><h1>口コミと返信</h1></div><span class="spacer"></span><label class="field" style="width:auto"><select class="select" id="tone" style="height:34px"><option value="polite">文体：ていねい</option><option value="warm">文体：親しみやすく</option></select></label></div>
-    <div class="app-content stack"><div class="kpis" id="kpis"></div><div class="split"><div class="card inbox" id="inbox"></div><div class="stack" id="detail"></div></div></div></main>
+  <main class="app-main"><div class="app-top"><div><div class="crumb">Googleマップ ・ 直近30日</div><h1>口コミと返信</h1></div><span class="spacer"></span><label class="field" style="width:auto"><select class="select" id="tone" aria-label="返信の文体" style="height:34px"><option value="polite">文体：ていねい</option><option value="warm">文体：親しみやすく</option></select></label></div>
+    <div class="app-content stack"><div class="kpis" id="kpis"></div><div class="split"><div class="card"><div class="inbox-filters">
+      <div class="seg" role="group" aria-label="返信状況"><button data-filter="un" aria-pressed="false">未返信</button><button data-filter="done" aria-pressed="false">返信済み</button><button data-filter="all" aria-pressed="true">すべて</button></div>
+      <label class="field"><span class="label">評価</span><select class="select" id="rating"><option value="">すべて</option><option value="5">★5</option><option value="4">★4</option><option value="3">★3</option><option value="2">★2</option><option value="1">★1</option></select></label>
+    </div><div class="inbox" id="inbox"></div></div><div class="stack" id="detail"></div></div></div></main>
 </div>
 <script>
   const $ = (id) => document.getElementById(id), e = fmt.esc;
@@ -47,8 +55,8 @@
     { who: "旅行者", st: 4, d: 4, t: "チャーシューが柔らかくて美味しい。駅から近くて便利。ただ店内が少し狭くて、荷物の置き場に困りました。", s: "un" },
     { who: "ゆか", st: 3, d: 6, t: "値段のわりに量が少なめかな。味は普通に美味しいです。", s: "un" },
     { who: "ラーメン好き", st: 1, d: 8, t: "店員の態度が悪かった。注文を間違えられたのに謝罪もなし。テーブルもベタベタしていて不潔に感じた。", s: "un" },
-    { who: "Ken", st: 5, d: 12, t: "替え玉無料がうれしい。あっさりなのにコクがあって、通いたくなる味です。", s: "done" },
-    { who: "はるな", st: 4, d: 15, t: "麺の硬さを選べるのがよかった。卓上の調味料も種類が多くて楽しい。", s: "done" }];
+    { who: "Ken", st: 5, d: 12, t: "替え玉無料がうれしい。あっさりなのにコクがあって、通いたくなる味です。", s: "done", reply: "Ken様、ご来店ありがとうございます。スープと替え玉を楽しんでいただけてうれしく思います。またのご来店をお待ちしております。" },
+    { who: "はるな", st: 4, d: 15, t: "麺の硬さを選べるのがよかった。卓上の調味料も種類が多くて楽しい。", s: "done", reply: "はるな様、ご来店ありがとうございます。麺の硬さや卓上の調味料をお楽しみいただけて何よりです。またお気軽にお立ち寄りください。" }];
   const TOP = [{ id: "taste", l: "味", p: ["美味", "おいし", "うまい", "最高", "濃厚", "あっさり", "コク", "柔らか"], n: ["まずい", "しょっぱ", "薄い", "微妙", "口に合わ"] }, { id: "staff", l: "接客", p: ["元気", "親切", "丁寧", "気持ちよ", "笑顔"], n: ["態度", "無愛想", "謝罪", "失礼", "間違え"] },
     { id: "wait", l: "待ち時間", p: ["早く出", "すぐ出"], n: ["待た", "遅い", "回転"] }, { id: "temp", l: "温度", p: ["熱々"], n: ["ぬる", "冷め"] }, { id: "clean", l: "清潔さ", p: ["きれい", "清潔"], n: ["汚", "ベタベタ", "不潔"] }, { id: "space", l: "店内", p: ["広い", "落ち着"], n: ["狭", "うるさ"] },
     { id: "price", l: "価格・量", p: ["安い", "お得", "無料", "大盛"], n: ["高い", "少な"] }, { id: "access", l: "立地", p: ["駅から近", "便利"], n: ["遠い", "分かりにく"] }, { id: "again", l: "再来店", p: ["また来", "通い", "リピ"], n: ["二度と"] }];
@@ -61,26 +69,107 @@
     if (a.n.length) { (v === 2 ? a.n.slice(0, 1) : a.n).forEach((x) => L.push(`${FIX[x][0]}。${FIX[x][1]}。`)); if (r.st <= 2) L.push(warm ? "せっかく来ていただいたのに、本当にすみませんでした。" : "ご期待を裏切る形となりましたこと、重ねてお詫び申し上げます。"); }
     else if (!pos.length) L.push(warm ? "これからも一杯一杯、心を込めて作ります。" : "これからも心を込めた一杯をご提供できるよう努めてまいります。");
     L.push(a.n.length ? (warm ? "次こそ満足していただけるよう頑張りますので、また機会があれば来てください！" : "改善した姿をご覧いただけるよう努めてまいります。またのご来店をお待ちしております。") : THX.again(warm) + (warm ? "！" : "。")); return L.join("\n"); }
-  let cur = 1, chosen = null;
+  let cur = 1, filter = "all";
+  const drafts = R.map(() => []);
+  const filterButtons = document.querySelectorAll("[data-filter]");
+  const stars = (n) => `<span class="stars" role="img" aria-label="5段階で${n}">${"★".repeat(n)}<span class="off">${"★".repeat(5 - n)}</span></span>`;
+  function draftChecks(text, analysis) {
+    const lengthOk = text.length >= 60 && text.length <= 320;
+    const apologyOk = analysis.n.every((x) => text.includes(FIX[x][0].slice(0, 8)));
+    const normalized = text.normalize("NFKC");
+    const hasContact = /[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(normalized) || /(?:^|\D)(?:0|\+81)[\d -]{8,}\d/.test(normalized);
+    return [[lengthOk, "長さ（60〜320文字）"], ...(analysis.n.length ? [[apologyOk, "気になる点すべてへのお詫び"]] : []),
+      [!hasContact, hasContact ? "電話番号やメールアドレスがないか確認" : "電話番号・メールアドレスの形式を確認済み"]]
+      .map(([ok, label]) => `<span class="${ok ? "ok" : "ng"}">${icon(ok ? "check" : "alert", "i-sm")}${label}</span>`).join("");
+  }
   function render() {
     const un = R.filter((r) => r.s !== "done").length, avg = R.reduce((a, r) => a + r.st, 0) / R.length;
     $("cUn").textContent = un || "";
     $("kpis").innerHTML = `<div class="card kpi"><div class="k-label" data-icon="star">平均評価</div><div class="k-value">${avg.toFixed(1)}<small>/ 5</small></div><div class="k-foot">${R.length}件の口コミ</div></div><div class="card kpi"><div class="k-label" data-icon="message">未返信</div><div class="k-value" style="color:${un ? "var(--warning)" : "var(--success)"}">${un}<small>件</small></div><div class="k-foot">低評価から優先して返信</div></div><div class="card kpi"><div class="k-label" data-icon="check">返信率</div><div class="k-value">${Math.round(((R.length - un) / R.length) * 100)}<small>%</small></div><div class="k-foot">目標 100%</div></div>`;
-    const order = R.map((r, i) => ({ r, i })).sort((a, b) => (a.r.s === "done") - (b.r.s === "done") || a.r.st - b.r.st);
-    $("inbox").innerHTML = order.map(({ r, i }) => `<button class="rv" data-i="${i}" aria-current="${i === cur}"><div class="h"><b>${e(r.who)}</b><span class="stars">${"★".repeat(r.st)}<span class="off">${"★".repeat(5 - r.st)}</span></span></div><p>${e(r.t)}</p><div class="h"><span class="muted">${r.d}日前</span>${r.s === "done" ? '<span class="badge badge-success">返信済み</span>' : r.s === "draft" ? '<span class="badge badge-info">下書きあり</span>' : r.st <= 2 ? '<span class="badge badge-danger">要対応</span>' : '<span class="badge">未返信</span>'}</div></button>`).join("");
-    $("inbox").querySelectorAll(".rv").forEach((b) => (b.onclick = () => { cur = +b.dataset.i; chosen = null; render(); }));
-    const r = R[cur], a = ana(r.t), names = ["基本の返信", "書き出しを変えた返信", a.n.length ? "要点をしぼった短い返信" : "別の言い回しの返信"];
-    $("detail").innerHTML = `<div class="card orig"><div class="who"><span class="avatar" style="background:var(--gray-400)">${e(r.who[0])}</span><div><b>${e(r.who)}</b><div class="muted">${r.d}日前 ・ Googleマップ</div></div><span class="spacer"></span><span class="stars" style="font-size:16px">${"★".repeat(r.st)}<span class="off">${"★".repeat(5 - r.st)}</span></span></div><blockquote>${e(r.t)}</blockquote>
+    const rating = parseNum($("rating").value);
+    const order = R.map((r, i) => ({ r, i }))
+      .filter(({ r }) => (filter === "all" || (filter === "done") === (r.s === "done")) && (Number.isNaN(rating) || r.st === rating))
+      .sort((a, b) => (a.r.s === "done") - (b.r.s === "done") || a.r.st - b.r.st);
+    if (!order.some(({ i }) => i === cur)) cur = order[0]?.i ?? null;
+    $("inbox").innerHTML = order.map(({ r, i }) => `<button class="rv" data-i="${i}" aria-current="${i === cur}"><span class="h"><b>${e(r.who)}</b>${stars(r.st)}</span><span class="preview">${e(r.t)}</span><span class="h"><span class="muted">${r.d}日前</span>${r.s === "done" ? '<span class="badge badge-success">返信済み</span>' : r.s === "draft" ? '<span class="badge badge-info">下書きあり</span>' : r.st <= 2 ? '<span class="badge badge-danger">要対応</span>' : '<span class="badge">未返信</span>'}</span></button>`).join("")
+      || '<div class="empty">条件に合う口コミはありません。</div>';
+    $("inbox").querySelectorAll(".rv").forEach((b) => {
+      b.onclick = () => {
+        cur = Number(b.dataset.i);
+        render();
+        $("inbox").querySelector('[aria-current="true"]')?.focus();
+      };
+    });
+    if (cur === null) {
+      $("detail").innerHTML = "";
+      fillIcons();
+      return;
+    }
+    const r = R[cur], a = ana(r.t), edits = drafts[cur];
+    const names = ["基本の返信", "書き出しを変えた返信", a.n.length ? "要点をしぼった短い返信" : "別の言い回しの返信"];
+    $("detail").innerHTML = `<div class="card orig"><div class="who"><span class="avatar" style="background:var(--gray-400)">${e(r.who[0])}</span><div><b>${e(r.who)}</b><div class="muted">${r.d}日前 ・ Googleマップ</div></div><span class="spacer"></span>${stars(r.st)}</div><blockquote>${e(r.t)}</blockquote>
       <div class="tags">${a.p.map((x) => `<span class="badge badge-success">${icon("check", "i-sm")}良い点：${lab(x)}</span>`).join("")}${a.n.map((x) => `<span class="badge badge-danger">${icon("alert", "i-sm")}気になる点：${lab(x)}</span>`).join("")}${a.p.length || a.n.length ? "" : '<span class="badge">はっきりした話題は検出されませんでした</span>'}</div></div>
-      ${r.s === "done" ? `<div class="card card-pad row" style="color:var(--success)">${icon("check")}この口コミには返信済みです。</div>` : `<div class="row"><b style="font-size:14px">返信の下書き（3案）</b><span class="muted">文章は直接クリックして修正できます</span></div><div class="drafts">${[0, 1, 2].map((v) => { const t = compose(r, a, v), ok1 = t.length >= 60 && t.length <= 320, ok2 = a.n.every((x) => t.includes(FIX[x][0].slice(0, 8)));
-        return `<div class="draft ${chosen === v ? "sel" : ""}"><div class="dh">${icon("sparkles", "i-sm")}案${v + 1}：${names[v]}<span class="muted">${t.length}文字</span></div><div class="tx" contenteditable="true">${e(t)}</div><div class="ck"><span class="${ok1 ? "ok" : "ng"}">${icon(ok1 ? "check" : "alert", "i-sm")}長さ（60〜320文字）</span><span class="${ok2 ? "ok" : "ng"}">${icon(ok2 ? "check" : "alert", "i-sm")}気になる点すべてへのお詫び</span><span class="ok">${icon("check", "i-sm")}個人情報を含まない</span></div>
-          <div class="df"><button class="btn btn-secondary btn-sm" data-copy="${v}">${icon("copy", "i-sm")}コピー</button><span class="spacer"></span><button class="btn btn-primary btn-sm" data-use="${v}">この案で返信する</button></div></div>`; }).join("")}</div>
-        <p class="muted" style="font-size:12.5px">このデモは、口コミの言葉から話題を読み取って文章を組み立てる仕組みで動いています。本番では生成AIと組み合わせて、より自然で口コミごとに異なる返信にできます。どちらの場合も、投稿前にお店の方が確認します。</p>`}`;
-    $("detail").querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.closest(".draft").querySelector(".tx").innerText); toast("コピーしました"); } catch { toast("コピーできませんでした", "error"); } }));
-    $("detail").querySelectorAll("[data-use]").forEach((b) => (b.onclick = async () => { if (await ask("この内容で返信しますか？", "本番では、Googleマップの口コミに返信として投稿されます。", "返信する")) { R[cur].s = "done"; const nx = R.findIndex((x) => x.s !== "done"); cur = nx >= 0 ? nx : cur; render(); toast("返信しました"); } }));
+      ${r.s === "done" ? `<section class="card card-pad stack-sm"><h2 class="card-title">返信した文章</h2><p class="reply-text">${e(r.reply)}</p></section>` : `<div class="row"><b>返信の下書き（3案）</b><span class="muted">文章は直接修正できます</span></div>
+      <div class="drafts">${names.map((name, v) => {
+        const text = edits[v] ?? compose(r, a, v);
+        return `<div class="draft"><div class="dh">${icon("sparkles", "i-sm")}案${v + 1}：${name}<span class="muted" data-length>${text.length}文字</span></div>
+        <textarea class="tx" rows="6" aria-label="返信の下書き 案${v + 1}" aria-describedby="draft-error-${v}"></textarea>
+        <p class="draft-error" id="draft-error-${v}" hidden>返信の文章を入力してください。</p>
+        <div class="ck">${draftChecks(text, a)}</div><div class="df"><button class="btn btn-secondary btn-sm" data-copy>${icon("copy", "i-sm")}コピー</button><span class="spacer"></span><button class="btn btn-primary btn-sm" data-use>この案で返信する</button></div></div>`;
+      }).join("")}</div>`}`;
+    $("detail").querySelectorAll(".draft").forEach((draft, v) => {
+      const field = draft.querySelector("textarea"), error = $("draft-error-" + v);
+      field.value = edits[v] ?? compose(r, a, v);
+      field.oninput = () => {
+        edits[v] = field.value;
+        r.s = "draft";
+        const status = $("inbox").querySelector('[aria-current="true"] .badge');
+        status.className = "badge badge-info";
+        status.textContent = "下書きあり";
+        field.removeAttribute("aria-invalid");
+        error.hidden = true;
+        draft.querySelector("[data-length]").textContent = field.value.length + "文字";
+        draft.querySelector(".ck").innerHTML = draftChecks(field.value, a);
+      };
+      function replyText() {
+        const text = field.value;
+        if (text.trim()) return text;
+        field.setAttribute("aria-invalid", "true");
+        error.hidden = false;
+        field.focus();
+        return "";
+      }
+      draft.querySelector("[data-copy]").onclick = async () => {
+        const text = replyText();
+        if (!text) return;
+        try { await navigator.clipboard.writeText(text); toast("コピーしました"); }
+        catch { toast("コピーできませんでした", "error"); }
+      };
+      draft.querySelector("[data-use]").onclick = async () => {
+        const text = replyText();
+        if (!text) return;
+        const confirmed = ask("この内容で返信しますか？", "確認すると、この口コミが返信済みになります。", "返信する");
+        document.querySelector('dialog[open] [data-r="1"]')?.focus();
+        if (!await confirmed) return;
+        r.reply = text;
+        r.s = "done";
+        render();
+        ($("inbox").querySelector('[aria-current="true"]') || document.querySelector('[data-filter][aria-pressed="true"]')).focus();
+        toast("返信済みにしました");
+      };
+    });
     fillIcons();
   }
-  $("tone").onchange = render; render();
+  filterButtons.forEach((button) => {
+    button.onclick = () => {
+      filter = button.dataset.filter;
+      filterButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+      render();
+    };
+  });
+  $("tone").onchange = render;
+  $("rating").onchange = render;
+  render();
 </script>
 </body>
 </html>

@@ -13,12 +13,14 @@
   .g2 { display: grid; grid-template-columns: 1fr 380px; gap: 16px; align-items: start; } @media (max-width: 1200px) { .g2 { grid-template-columns: 1fr; } }
   .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--border); border-top: 1px solid var(--border); }
   .cal .w { background: var(--surface-2); font-size: 11.5px; color: var(--text-3); text-align: center; padding: 8px 0; font-weight: 600; }
-  .day { background: var(--surface); min-height: 96px; padding: 6px; text-align: left; border: 0; cursor: pointer; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
-  .day:hover { background: var(--gray-50); } .day.sel { background: var(--accent-soft); } .day.out { background: var(--gray-50); cursor: default; }
-  .day .d { font-family: var(--font-num); font-size: 12px; font-weight: 600; color: var(--text-2); } .day.today .d { background: var(--accent); color: #fff; border-radius: 99px; width: 22px; height: 22px; display: grid; place-items: center; }
-  .day .ev { font-size: 10.5px; color: var(--accent-text); font-weight: 600; }
-  .day .p { font-size: 11px; padding: 2px 6px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 2px solid var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); }
-  @media (max-width: 640px) { .day { min-height: 60px; } .day .p { font-size: 0; height: 5px; padding: 0; } .day .ev { display: none; } }
+  .day { background: var(--surface); min-height: 96px; min-width: 0; padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .day.sel { background: var(--accent-soft); } .day.out { background: var(--gray-50); }
+  .day .d { align-self: flex-start; min-width: 24px; height: 24px; padding: 0 3px; border: 0; background: transparent; border-radius: 99px; font-family: var(--font-num); font-size: 12px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .day .d:hover { background: var(--sunken); } .day.today .d { background: var(--accent); color: #fff; }
+  .day .ev { font-size: 10.5px; color: var(--accent-text); font-weight: 600; overflow-wrap: anywhere; }
+  .day .p { min-width: 0; min-height: 24px; font-size: 11px; padding: 2px 6px; border: 0; border-left: 2px solid var(--c); border-radius: 4px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: color-mix(in srgb, var(--c) 10%, #fff); cursor: pointer; }
+  .day .p:hover { background: color-mix(in srgb, var(--c) 20%, #fff); }
+  @media (max-width: 640px) { .day { min-height: 60px; padding: 3px; } .day .p { padding-inline: 2px; } .day .ev { display: none; } }
   .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-3); } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
   .ideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
   .idea { text-align: left; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); cursor: pointer; display: grid; gap: 4px; } .idea:hover { border-color: var(--accent); } .idea b { font-size: 14px; } .idea small { color: var(--text-3); font-size: 12px; }
@@ -29,6 +31,13 @@
   .ig .img b { position: relative; font-family: "Noto Serif JP", serif; font-size: 24px; line-height: 1.5; letter-spacing: .06em; } .ig .img small { position: relative; display: block; margin-top: 10px; font-size: 12px; letter-spacing: .2em; opacity: .85; }
   .ig .acts { display: flex; gap: 14px; padding: 10px 12px 0; color: var(--text); }
   .ig .cap { padding: 8px 12px 14px; font-size: 13px; white-space: pre-wrap; line-height: 1.7; } .ig .cap .tag { color: #2357a8; }
+  .ig .cap, .ig .img b, .field .error { overflow-wrap: anywhere; }
+  .editor-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .editor-fields input, .editor-fields select { min-width: 0; }
+  @media (max-width: 480px) { .editor-fields { grid-template-columns: 1fr; } }
+  #no-plans { padding: 12px 16px; } #no-plans[hidden] { display: none; }
+  .modal-foot { flex-wrap: wrap; padding-inline: 14px; }
+  .count.is-warning { color: var(--warning); font-weight: 600; }
   .count { font-size: 12px; color: var(--text-3); text-align: right; margin-top: 6px; font-family: var(--font-num); }
 </style>
 </head>
@@ -44,17 +53,28 @@
   <main class="app-main"><div class="app-top"><div><div class="crumb" id="crumb"></div><h1>投稿カレンダー</h1></div><span class="spacer"></span><button class="btn btn-secondary btn-icon" id="prev" aria-label="前の月" data-icon="left"></button><b class="num" id="mt" style="min-width:110px;text-align:center"></b><button class="btn btn-secondary btn-icon" id="next" aria-label="次の月" data-icon="right"></button></div>
     <div class="app-content"><div class="g2"><div class="stack">
       <div class="card" id="tipCard"></div>
-      <div class="card" style="overflow:hidden"><div class="cal" id="cal"></div><div class="card-body" style="padding:12px 16px"><div class="legend" id="legend"></div></div></div>
+      <div class="card" style="overflow:hidden"><div class="cal" id="cal"></div><div class="card-body" style="padding:12px 16px"><div class="legend" id="legend"></div></div><p class="empty" id="no-plans" hidden>今月の投稿予定はありません。</p></div>
       <div class="card"><div class="card-head"><h2>この月の投稿テーマ</h2><span class="sub">季節の行事から提案 ・ 押すと右で投稿文を作成</span></div><div class="card-body"><div class="ideas" id="ideas"></div></div></div></div>
       <div class="card"><div class="card-head"><h2>投稿をつくる</h2></div><div class="card-body stack">
-        <div class="row" style="flex-wrap:nowrap"><label class="field" style="flex:1"><span class="label">投稿日</span><input class="input" type="date" id="pDate"></label><label class="field" style="flex:1"><span class="label">種類</span><select class="select" id="pType"></select></label></div>
-        <label class="field"><span class="label">主役（商品・話題）</span><input class="input" id="pItem" value="冬のミニブーケ"></label>
+        <div class="editor-fields"><div class="field"><label class="label" for="pDate">投稿日</label><input class="input" type="date" id="pDate" aria-describedby="pDate-error" required><p class="error" id="pDate-error" hidden></p></div><label class="field"><span class="label">種類</span><select class="select" id="pType"></select></label></div>
+        <div class="field"><label class="label" for="pItem">主役（商品・話題）</label><input class="input" id="pItem" value="冬のミニブーケ" aria-describedby="pItem-error" required><p class="error" id="pItem-error" hidden></p></div>
         <label class="field"><span class="label">伝えたいこと（読点で区切る）</span><input class="input" id="pPoint" value="玄関に飾れるサイズ、1,500円から"></label>
-        <div class="row" style="flex-wrap:nowrap"><label class="field" style="flex:1"><span class="label">文体</span><select class="select" id="pTone"><option value="soft">やさしく</option><option value="pop">明るく</option><option value="calm">上品に</option></select></label><label class="field" style="flex:1"><span class="label">ハッシュタグ</span><select class="select" id="pN"><option>5</option><option selected>10</option><option>15</option></select></label></div>
+        <div class="editor-fields"><label class="field"><span class="label">文体</span><select class="select" id="pTone"><option value="soft">やさしく</option><option value="pop">明るく</option><option value="calm">上品に</option></select></label><label class="field"><span class="label">ハッシュタグ</span><select class="select" id="pN"><option>5</option><option selected>10</option><option>15</option></select></label></div>
         <div class="row"><button class="btn btn-secondary" id="again"><span data-icon="refresh"></span>別の言い回し</button><span class="spacer"></span><button class="btn btn-secondary" id="copy"><span data-icon="copy"></span>コピー</button></div>
-        <div class="ig"><div class="top"><i><span></span></i>hidamari_flowers</div><div class="img" id="img"></div><div class="acts">${""}</div><div class="cap" id="cap"></div></div><div class="count" id="count"></div>
+        <div class="ig"><div class="top"><i><span></span></i>hidamari_flowers</div><div class="img" id="img"></div><div class="acts" aria-hidden="true"></div><div class="cap" id="cap"></div></div><div class="count" id="count"></div>
         <button class="btn btn-primary btn-lg" id="add"><span data-icon="calendar"></span>カレンダーに予約する</button></div></div></div></div></main>
 </div>
+<dialog class="modal" id="editor" aria-labelledby="editor-title">
+  <form id="edit-form" novalidate>
+    <div class="modal-head"><h3 id="editor-title">投稿予定を編集</h3></div>
+    <div class="modal-body stack-sm">
+      <div class="field"><label class="label" for="editDate">投稿日</label><input class="input" type="date" id="editDate" aria-describedby="editDate-error" required><p class="error" id="editDate-error" hidden></p></div>
+      <label class="field"><span class="label">種類</span><select class="select" id="editType"></select></label>
+      <div class="field"><label class="label" for="editTitle">題名</label><input class="input" id="editTitle" aria-describedby="editTitle-error" required><p class="error" id="editTitle-error" hidden></p></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-danger" type="button" id="remove">削除する</button><span class="spacer"></span><button class="btn btn-secondary" type="button" id="cancel">キャンセル</button><button class="btn btn-primary">保存する</button></div>
+  </form>
+</dialog>
 <script>
   const $ = (id) => document.getElementById(id), e = fmt.esc;
   document.querySelector(".ig .acts").innerHTML = icon("heart") + icon("message") + icon("send");
@@ -65,32 +85,178 @@
   const TAGS = { base: ["花屋", "花のある暮らし", "森野市", "ひだまり花店", "flowers", "花好きな人と繋がりたい", "季節の花", "フラワーギフト", "花束", "植物のある暮らし", "おうち時間", "ブーケ", "florist", "インテリアグリーン", "お花のある生活"], "商品紹介": ["ギフト", "プレゼント"], "季節・行事": ["季節を楽しむ"], "お店の日常": ["花屋の日常"], "お知らせ": ["予約受付中"] };
   const today = new Date(), KEY = "pf2-sns";
   const seedP = () => { const b = new Date(today.getFullYear(), today.getMonth(), 1); return [[2, "商品紹介", "冬のミニブーケ"], [5, "お店の日常", "市場の朝"], [9, "お知らせ", "リース教室のご案内"], [12, "商品紹介", "ポインセチア入荷"], [16, "季節・行事", "冬至のゆず"], [22, "季節・行事", "季節の小さな花束"]].map(([d, t, x]) => { const z = new Date(b); z.setDate(d); return { date: fmt.iso(z), type: t, title: x }; }); };
-  let P = store.get(KEY, null) || seedP(); const save = () => store.set(KEY, P);
-  let view = new Date(today.getFullYear(), today.getMonth(), 1), sel = fmt.iso(today), variant = 0;
-  $("pType").innerHTML = Object.keys(TY).map((t) => `<option>${t}</option>`).join(""); $("legend").innerHTML = Object.entries(TY).map(([t, [c]]) => `<span><i style="background:${c}"></i>${t}</span>`).join("");
-  function cal() { const y = view.getFullYear(), m = view.getMonth(), first = new Date(y, m, 1).getDay(), last = new Date(y, m + 1, 0).getDate(), ym = `${y}-${fmt.pad(m + 1)}`, cnt = P.filter((p) => p.date.startsWith(ym)).length;
-    $("mt").textContent = `${y}年${m + 1}月`; $("crumb").textContent = `今月の投稿 ${cnt}件 ・ 目安は週2〜3回`;
-    let h = "日月火水木金土".split("").map((w) => `<div class="w">${w}</div>`).join("") + `<div class="day out"></div>`.repeat(first);
-    for (let d = 1; d <= last; d++) { const ds = `${ym}-${fmt.pad(d)}`, ev = EV[`${m + 1}-${d}`]; h += `<button class="day ${ds === fmt.iso(today) ? "today" : ""} ${ds === sel ? "sel" : ""}" data-d="${ds}"><span class="d">${d}</span>${ev ? `<span class="ev">${ev}</span>` : ""}${P.filter((p) => p.date === ds).map((p) => `<span class="p" style="--c:${TY[p.type][0]}" title="${e(p.title)}">${e(p.title)}</span>`).join("")}</button>`; }
-    const rest = (7 - ((first + last) % 7)) % 7; h += `<div class="day out"></div>`.repeat(rest); $("cal").innerHTML = h;
-    $("cal").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { sel = b.dataset.d; $("pDate").value = sel; cal(); }));
-    const ideas = ID[m] || []; $("ideas").innerHTML = ideas.map(([t, ty, pt], i) => `<button class="idea" data-i="${i}"><span class="badge" style="background:color-mix(in srgb, ${TY[ty][0]} 12%, #fff);color:${TY[ty][0]};justify-self:start">${ty}</span><b>${t}</b><small>${pt}</small></button>`).join("");
-    $("ideas").querySelectorAll(".idea").forEach((b) => (b.onclick = () => { const [t, ty, pt] = ideas[+b.dataset.i]; $("pItem").value = t; $("pType").value = ty; $("pPoint").value = pt.replace(/、/g, "、"); variant = 0; make(); }));
-    const ds = P.filter((p) => p.date.startsWith(ym)).map((p) => +p.date.slice(8)).sort((a, b) => a - b); let gap = 0, from = 1; [0, ...ds, last + 1].forEach((d, i, a) => { if (i && d - a[i - 1] - 1 > gap) { gap = d - a[i - 1] - 1; from = a[i - 1] + 1; } });
-    $("tipCard").innerHTML = `<div class="card-body row" style="gap:12px">${gap >= 4 ? `<span class="avatar" style="background:var(--warning-soft);color:var(--warning)">${icon("alert", "i-sm")}</span><span><b>${m + 1}月${from}日から${gap}日間、投稿が空いています。</b><br><span class="muted">間が空くと表示されにくくなります。下のテーマから投稿を追加しましょう。</span></span>` : `<span class="avatar" style="background:var(--success-soft);color:var(--success)">${icon("check", "i-sm")}</span><span><b>良いペースで投稿できています。</b><br><span class="muted">花屋の投稿は、朝7〜8時か夜20〜21時に見られやすい傾向があります。</span></span>`}</div>`; }
-  function make() { const item = $("pItem").value.trim() || "季節の花", pts = $("pPoint").value.split(/[、,。]/).map((s) => s.trim()).filter(Boolean), type = $("pType").value, tone = $("pTone").value;
+  function validDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(value + "T00:00");
+    return date.getFullYear() > 0 && fmt.iso(date).padStart(10, "0") === value;
+  }
+  const saved = store.get(KEY, null);
+  const validPlan = (p) => p && validDate(p.date) && Object.hasOwn(TY, p.type) &&
+    typeof p.title === "string" && p.title.trim();
+  const P = Array.isArray(saved) && saved.every(validPlan) ? saved : seedP();
+  const save = () => store.set(KEY, P);
+  let view = new Date(today.getFullYear(), today.getMonth(), 1), sel = fmt.iso(today), variant = 0, editing;
+  const options = Object.keys(TY).map((t) => `<option>${t}</option>`).join("");
+  $("pType").innerHTML = $("editType").innerHTML = options;
+  $("legend").innerHTML = Object.entries(TY).map(([t, [c]]) => `<span><i style="background:${c}"></i>${t}</span>`).join("");
+  function cal() {
+    const y = view.getFullYear(), m = view.getMonth(), first = view.getDay();
+    const end = new Date(view);
+    end.setMonth(m + 1, 0);
+    const last = end.getDate(), ym = String(y).padStart(4, "0") + "-" + fmt.pad(m + 1);
+    const plans = P.map((p, i) => ({ ...p, i })).filter((p) => p.date.startsWith(ym + "-"));
+    $("mt").textContent = `${y}年${m + 1}月`;
+    $("crumb").textContent = `表示月の投稿 ${plans.length}件 ・ 目安は週2〜3回`;
+    $("no-plans").hidden = plans.length > 0;
+    let h = [..."日月火水木金土"].map((w) => `<div class="w">${w}</div>`).join("") + '<div class="day out"></div>'.repeat(first);
+    for (let d = 1; d <= last; d++) {
+      const ds = ym + "-" + fmt.pad(d), ev = EV[`${m + 1}-${d}`], isToday = ds === fmt.iso(today);
+      h += `<div class="day ${isToday ? "today" : ""} ${ds === sel ? "sel" : ""}"><button class="d" type="button" data-d="${ds}" aria-label="${fmt.jdate(ds)}を選択" aria-pressed="${ds === sel}" ${isToday ? 'aria-current="date"' : ""}>${d}</button>
+        ${ev ? `<span class="ev">${ev}</span>` : ""}${plans.filter((p) => p.date === ds).map((p) => `<button class="p" type="button" data-plan="${p.i}" style="--c:${TY[p.type][0]}" aria-label="${e(fmt.jdate(ds) + 'の投稿「' + p.title + '」を編集')}" title="${e(p.title)}">${e(p.title)}</button>`).join("")}</div>`;
+    }
+    $("cal").innerHTML = h + '<div class="day out"></div>'.repeat((7 - (first + last) % 7) % 7);
+    $("cal").querySelectorAll("[data-d]").forEach((b) => {
+      b.onclick = () => {
+        sel = b.dataset.d;
+        $("pDate").value = sel;
+        showError($("pDate"), "");
+        cal();
+        focusDay();
+      };
+    });
+    $("cal").querySelectorAll("[data-plan]").forEach((b) => { b.onclick = () => openEditor(P[Number(b.dataset.plan)]); });
+    const ideas = ID[m] || [];
+    $("ideas").innerHTML = ideas.map(([t, ty, pt], i) => `<button class="idea" data-i="${i}"><span class="badge" style="background:color-mix(in srgb, ${TY[ty][0]} 12%, #fff);color:${TY[ty][0]};justify-self:start">${ty}</span><b>${t}</b><small>${pt}</small></button>`).join("") || '<p class="empty">この月の投稿テーマはありません。</p>';
+    $("ideas").querySelectorAll(".idea").forEach((b) => {
+      b.onclick = () => {
+        const [title, type, points] = ideas[Number(b.dataset.i)];
+        $("pItem").value = title;
+        $("pType").value = type;
+        $("pPoint").value = points;
+        showError($("pItem"), "");
+        variant = 0;
+        make();
+      };
+    });
+    const days = plans.map((p) => new Date(p.date + "T00:00").getDate()).sort((a, b) => a - b);
+    let gap = 0, from = 1;
+    [0, ...days, last + 1].forEach((d, i, a) => {
+      if (i && d - a[i - 1] - 1 > gap) { gap = d - a[i - 1] - 1; from = a[i - 1] + 1; }
+    });
+    $("tipCard").innerHTML = `<div class="card-body row" style="gap:12px">${gap >= 4 ? `<span class="avatar" style="background:var(--warning-soft);color:var(--warning)">${icon("alert", "i-sm")}</span><span><b>${m + 1}月${from}日から${gap}日間、投稿の予定がありません。</b><br><span class="muted">下のテーマから投稿を追加できます。</span></span>` : `<span class="avatar" style="background:var(--success-soft);color:var(--success)">${icon("check", "i-sm")}</span><b>間隔を空けずに投稿を予定しています。</b>`}</div>`;
+  }
+  function focusDay() {
+    ($("cal").querySelector('[aria-pressed="true"]') || $("cal").querySelector("[data-d]"))?.focus();
+  }
+  function selectDate(date) {
+    sel = date;
+    $("pDate").value = date;
+    showError($("pDate"), "");
+    view = new Date(date + "T00:00");
+    view.setDate(1);
+  }
+  function showError(field, message) {
+    const error = $(field.id + "-error");
+    if (message) field.setAttribute("aria-invalid", "true");
+    else field.removeAttribute("aria-invalid");
+    error.textContent = message;
+    error.hidden = !message;
+  }
+  function validate(date, title) {
+    const dateError = validDate(date.value) && date.validity.valid ? "" : "投稿日を正しく入力してください。";
+    const titleError = title.value.trim() ? "" : "投稿の題名を入力してください。";
+    showError(date, dateError);
+    showError(title, titleError);
+    if (dateError || titleError) { (dateError ? date : title).focus(); return false; }
+    return true;
+  }
+  function openEditor(plan) {
+    editing = plan;
+    $("editDate").value = plan.date;
+    $("editType").value = plan.type;
+    $("editTitle").value = plan.title;
+    showError($("editDate"), "");
+    showError($("editTitle"), "");
+    $("editor").showModal();
+    $("editDate").focus();
+  }
+  function make() { const item = $("pItem").value.trim() || "季節の花", pts = $("pPoint").value.split(/[、。]|,(?!\d{3}(?:\D|$))/).map((s) => s.trim()).filter(Boolean), type = $("pType").value, tone = $("pTone").value;
     const open = { soft: [`こんにちは、ひだまりです。`, `今日は${item}のご紹介です。`, `季節を感じる${item}をご用意しました。`], pop: [`${item}、できました！`, `お待たせしました、${item}です！`, `今日のおすすめは${item}！`], calm: [`${item}のご案内です。`, `季節の${item}をご用意いたしました。`, `本日は${item}をご紹介いたします。`] }[tone][variant % 3];
     const close = { "商品紹介": { soft: "店頭でぜひ手に取ってみてくださいね。", pop: "数に限りがあるので、お早めにどうぞ！", calm: "ご来店を心よりお待ちしております。" }, "お店の日常": { soft: "今日もお店でお待ちしています。", pop: "気軽に遊びに来てください！", calm: "季節の移ろいを感じていただけましたら幸いです。" }, "季節・行事": { soft: "季節の花で、おうちに小さな楽しみを。", pop: "みなさんはどう過ごしますか？", calm: "季節の行事に、花を添えてみませんか。" }, "お知らせ": { soft: "ご予約はお電話かDMでどうぞ。", pop: "ご予約はプロフィールのリンクから！", calm: "ご予約はお電話またはDMにて承ります。" } }[type][tone];
-    const n = +$("pN").value, tags = [...TAGS[type], item.replace(/[\s・、]/g, ""), ...TAGS.base].filter((t, i, a) => t && a.indexOf(t) === i).slice(0, n).map((t) => "#" + t);
-    const text = `${open}\n\n${pts.map((p) => "・" + p).join("\n")}\n\n${close}\n\n森野駅から徒歩3分\n9:00〜19:00（水曜定休）\n\n${tags.join(" ")}`;
-    $("cap").innerHTML = `<b>hidamari_flowers</b> ` + e(text).replace(/(#\S+)/g, '<span class="tag">$1</span>');
+    const n = parseNum($("pN").value), tags = [], seen = new Set();
+    for (const candidate of [...TAGS[type], item, ...TAGS.base]) {
+      const tag = candidate.normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}_]/gu, ""), key = tag.toLowerCase();
+      if (!tag || seen.has(key)) continue;
+      seen.add(key);
+      tags.push("#" + tag);
+      if (tags.length === n) break;
+    }
+    const caption = `${open}\n\n${pts.map((p) => "・" + p).join("\n")}\n\n${close}\n\n森野駅から徒歩3分\n9:00〜19:00（水曜定休）\n\n`;
+    const text = caption + tags.join(" ");
+    $("cap").innerHTML = `<b>hidamari_flowers</b> ` + e(caption) + tags.map((tag) => `<span class="tag">${e(tag)}</span>`).join(" ");
     $("img").style.background = TY[type][1]; $("img").innerHTML = `<div><b>${e(item)}</b><small>HIDAMARI FLOWERS</small></div>`;
-    $("count").textContent = `${[...text].length} / 2,200文字 ・ ハッシュタグ ${tags.length} / 30`; return text; }
-  $("again").onclick = () => { variant++; make(); }; ["pItem", "pPoint", "pTone", "pN", "pType"].forEach((id) => ($(id).oninput = $(id).onchange = make));
-  $("copy").onclick = async () => { try { await navigator.clipboard.writeText(make()); toast("投稿文をコピーしました"); } catch { toast("コピーできませんでした", "error"); } };
-  $("add").onclick = () => { const d = $("pDate").value || fmt.iso(today); P.push({ date: d, type: $("pType").value, title: $("pItem").value.trim() || "投稿" }); save(); sel = d; view = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1); cal(); toast(`${fmt.jdate(d)}に予約しました（本番では自動投稿もできます）`); };
-  $("prev").onclick = () => { view.setMonth(view.getMonth() - 1); cal(); }; $("next").onclick = () => { view.setMonth(view.getMonth() + 1); cal(); };
-  $("pDate").value = sel; cal(); make();
+    const length = [...text].length, over = length > 2200;
+    $("count").classList.toggle("is-warning", over);
+    $("count").textContent = `${fmt.num(length)} / 2,200文字 ・ ハッシュタグ ${tags.length} / 30${over ? "（文字数の上限を超えています）" : ""}`;
+    return text;
+  }
+  ["pDate", "pItem", "editDate", "editTitle"].forEach((id) => {
+    $(id).oninput = () => { showError($(id), ""); if (id === "pItem") make(); };
+  });
+  $("again").onclick = () => { variant++; make(); };
+  ["pPoint", "pTone", "pN", "pType"].forEach((id) => { $(id).oninput = make; });
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(make()); toast("投稿文をコピーしました"); }
+    catch { toast("コピーできませんでした", "error"); }
+  };
+  $("add").onclick = () => {
+    const date = $("pDate"), title = $("pItem");
+    if (!validate(date, title)) return;
+    P.push({ date: date.value, type: $("pType").value, title: title.value.trim() });
+    save();
+    selectDate(date.value);
+    cal();
+    toast(`${fmt.jdate(sel)}の投稿予定を追加しました`);
+  };
+  $("edit-form").onsubmit = (ev) => {
+    ev.preventDefault();
+    const date = $("editDate"), title = $("editTitle");
+    if (!validate(date, title)) return;
+    const i = P.indexOf(editing);
+    Object.assign(editing, { date: date.value, type: $("editType").value, title: title.value.trim() });
+    save();
+    $("editor").close();
+    selectDate(editing.date);
+    cal();
+    $("cal").querySelector('[data-plan="' + i + '"]')?.focus();
+    toast("投稿予定を保存しました");
+  };
+  $("cancel").onclick = () => $("editor").close();
+  $("remove").onclick = async () => {
+    const plan = editing;
+    const confirmed = ask("投稿予定を削除しますか？", plan.title, "削除する", true);
+    document.querySelector('dialog[open] [data-r="1"]')?.focus();
+    if (!await confirmed) return;
+    P.splice(P.indexOf(plan), 1);
+    save();
+    $("editor").close();
+    selectDate(plan.date);
+    cal();
+    focusDay();
+    toast("投稿予定を削除しました");
+  };
+  function moveMonth(delta) {
+    const next = new Date(view);
+    next.setMonth(view.getMonth() + delta);
+    if (next.getFullYear() < 1 || next.getFullYear() > 9999) return;
+    view = next;
+    cal();
+  }
+  $("prev").onclick = () => moveMonth(-1);
+  $("next").onclick = () => moveMonth(1);
+  $("pDate").value = sel;
+  cal();
+  make();
 </script>
 </body>
 </html>
