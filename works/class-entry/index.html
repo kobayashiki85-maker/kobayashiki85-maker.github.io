@@ -68,16 +68,38 @@
     .replace(/^(\s*\+81)\s*\(0\)/, "$1").replace(/[\s()\-‐‑–−ー]/g, "").replace(/^\+81/, "0");
   const validPerson = (p) => p && typeof p.name === "string" && p.name.trim() && typeof p.tel === "string" &&
     p.tel.trim() && integer(p.n, 1, 2) && typeof p.al === "string" && [null, "in", "out"].includes(p.att);
+  const used = (c) => c.ppl.reduce((a, p) => a + p.n, 0);
   const validClass = (c) => c && Number.isSafeInteger(c.id) && c.id > 0 &&
-    (Object.hasOwn(ART, c.k) || c.k === "new") && typeof c.c === "string" && /^#[0-9a-f]{6}$/i.test(c.c) &&
+    typeof c.k === "string" && (Object.hasOwn(ART, c.k) || c.k === "new") && typeof c.c === "string" && /^#[0-9a-f]{6}$/i.test(c.c) &&
     typeof c.t === "string" && c.t.trim() && typeof c.by === "string" && c.by.trim() &&
     typeof c.d === "string" && /^\d{4}-\d{2}-\d{2}T/.test(c.d) && Number.isFinite(Date.parse(c.d)) &&
     integer(c.min, 1, 1440) && integer(c.p, 0, 9999999) && integer(c.cap, 1, 999) &&
-    Array.isArray(c.ppl) && c.ppl.every(validPerson) && Array.isArray(c.wait) && c.wait.every(validPerson);
-  const stored = store.get(KEY, null);
-  let C = Array.isArray(stored) && stored.every(validClass) && new Set(stored.map((c) => c.id)).size === stored.length ? stored : seed();
+    Array.isArray(c.ppl) && c.ppl.every(validPerson) && used(c) <= c.cap && Array.isArray(c.wait) && c.wait.every(validPerson);
+  function readClasses(fallback = null) {
+    const stored = store.get(KEY, fallback);
+    return Array.isArray(stored) && stored.every(validClass) && new Set(stored.map((c) => c.id)).size === stored.length ? stored : seed();
+  }
+  let C = readClasses();
   const save = () => store.set(KEY, C);
-  const used = (c) => c.ppl.reduce((a, p) => a + p.n, 0);
+  async function withLatestClasses(update) {
+    const run = () => {
+      C = readClasses(C);
+      update();
+    };
+    const locks = navigator.locks;
+    if (!locks) return run();
+    let started = false;
+    try {
+      await locks.request(KEY, () => {
+        started = true;
+        run();
+      });
+    } catch (error) {
+      if (started) throw error;
+      run();
+    }
+  }
+  const latestClass = (shown) => C.find((c) => c.id === shown.id && c.d === shown.d && c.t === shown.t);
   const classes = () => [...C].sort((a, b) => Date.parse(a.d) - Date.parse(b.d) || a.id - b.id);
   const when = (iso) => {
     const d = new Date(iso), year = d.getFullYear() === new Date().getFullYear() ? "" : `${d.getFullYear()}年`;
@@ -145,31 +167,36 @@
       n = parseNum(button.dataset.n);
       d.querySelectorAll("[data-n]").forEach((b) => b.setAttribute("aria-pressed", b === button));
     }));
-    $("ef").onsubmit = (ev) => {
+    const form = $("ef");
+    form.onsubmit = (ev) => {
       ev.preventDefault();
       const name = $("entryName").value.trim(), tel = $("entryTel").value.trim();
       const phone = phoneDigits(tel), hasPhone = /^0\d{9,10}$/.test(phone);
-      const duplicate = hasPhone && [...c.ppl, ...c.wait].some((p) => phoneDigits(p.tel) === phone);
-      if (!checkFields([
-        ["entryName", name, "お名前を入力してください"],
-        ["entryTel", hasPhone && !duplicate, duplicate ? "この電話番号ですでにこの教室にお申し込み済みです" : "電話番号を入力してください"],
-      ])) return;
-      if (Date.parse(c.d) <= Date.now()) {
+      const p = { name, tel, n, al: $("entryAllergy").value.trim(), att: null };
+      return withLatestClasses(() => {
+        if (!d.open || !d.contains(form)) return;
+        const latest = latestClass(c);
+        const duplicate = hasPhone && latest && [...latest.ppl, ...latest.wait].some((person) => phoneDigits(person.tel) === phone);
+        if (!checkFields([
+          ["entryName", name, "お名前を入力してください"],
+          ["entryTel", hasPhone && !duplicate, duplicate ? "この電話番号ですでにこの教室にお申し込み済みです" : "電話番号を入力してください"],
+        ])) return;
+        if (!latest || Date.parse(latest.d) <= Date.now()) {
+          d.close();
+          render();
+          toast("この教室の受付は終了しました", "error");
+          return;
+        }
+        const waiting = latest.wait.length > 0 || used(latest) + p.n > latest.cap;
+        (waiting ? latest.wait : latest.ppl).push(p);
+        hl = { classId: latest.id, tel: phone };
+        cur = latest.id;
+        save();
         d.close();
         render();
-        toast("この教室の受付は終了しました", "error");
-        return;
-      }
-      const p = { name, tel, n, al: $("entryAllergy").value.trim(), att: null };
-      const waiting = c.wait.length > 0 || used(c) + n > c.cap;
-      (waiting ? c.wait : c.ppl).push(p);
-      hl = p;
-      cur = c.id;
-      save();
-      d.close();
-      render();
-      $("view").querySelector(`[data-id="${c.id}"]`)?.focus();
-      toast(waiting ? `キャンセル待ちの${c.wait.length}番目に登録しました` : "お申し込みを受け付けました");
+        $("view").querySelector(`[data-id="${latest.id}"]`)?.focus();
+        toast(waiting ? `キャンセル待ちの${latest.wait.length}番目に登録しました` : "お申し込みを受け付けました");
+      });
     };
   }
   function createClass() {
@@ -182,7 +209,8 @@
         ${input("classTeacher", "講師")}</div>
       <div class="modal-foot"><button type="button" class="btn btn-secondary" data-x>キャンセル</button><button class="btn btn-primary">作成する</button></div></form>`;
     openForm("className");
-    $("classForm").onsubmit = (ev) => {
+    const form = $("classForm");
+    form.onsubmit = (ev) => {
       ev.preventDefault();
       const t = $("className").value.trim(), datetime = $("classStart").value, by = $("classTeacher").value.trim();
       const start = new Date(datetime);
@@ -196,14 +224,17 @@
         ["classPrice", integer(p, 0, 9999999), "参加費を0〜9,999,999円の整数で入力してください"],
         ["classTeacher", by, "講師を入力してください"],
       ])) return;
-      cur = C.reduce((max, c) => Math.max(max, c.id), 0) + 1;
-      C.push({ id: cur, k: "new", c: "#c2410c", t, d: start.toISOString(), min, p, cap, by, ppl: [], wait: [] });
-      hl = null;
-      save();
-      d.close();
-      render();
-      $("view").querySelector(`[data-id="${cur}"]`).focus();
-      toast("教室を作成しました");
+      return withLatestClasses(() => {
+        if (!d.open || !d.contains(form)) return;
+        cur = C.reduce((max, c) => Math.max(max, c.id), 0) + 1;
+        C.push({ id: cur, k: "new", c: "#c2410c", t, d: start.toISOString(), min, p, cap, by, ppl: [], wait: [] });
+        hl = null;
+        save();
+        d.close();
+        render();
+        $("view").querySelector(`[data-id="${cur}"]`).focus();
+        toast("教室を作成しました");
+      });
     };
   }
   function ros() {
@@ -216,18 +247,21 @@
     $("create").onclick = createClass;
     $("reset").onclick = async () => {
       if (!await confirmAction("見本データに戻しますか？", "作成した教室と申し込み・出欠の記録が消えます。", "戻す")) return;
-      C = seed();
-      cur = C[0].id;
-      hl = null;
-      save();
-      render();
-      $("reset").focus();
+      return withLatestClasses(() => {
+        C = seed();
+        cur = C[0].id;
+        hl = null;
+        save();
+        render();
+        $("reset")?.focus();
+      });
     };
     if (!c) {
       $("view").innerHTML = '<div class="card empty">教室を作成すると、ここに名簿が表示されます</div>';
       return;
     }
     cur = c.id;
+    const highlighted = (p) => hl?.classId === c.id && hl.tel === phoneDigits(p.tel);
     const al = c.ppl.filter((p) => p.al);
     const attended = (value) => c.ppl.filter((p) => p.att === value).reduce((sum, p) => sum + p.n, 0);
     const remind = `【明日の料理教室のご案内】\n${c.t}\n日時：${when(c.d)}〜（${c.min}分）\n持ち物：エプロン・ハンドタオル・持ち帰り用の容器\n参加費：${fmt.yen(c.p)}（当日お支払い）\n\nお気をつけてお越しください。\n森野クッキングスタジオ`;
@@ -239,25 +273,52 @@
         ${al.length ? `<div class="card card-pad row" style="background:var(--danger-soft);border-color:#f5c2c0;color:var(--danger)">${icon("alert")}<span><b>材料の準備に注意：</b>${al.map((p) => `${e(p.name)}さん（${e(p.al)}）`).join("、")}</span></div>` : ""}
         <div class="card"><div class="card-head"><h2>${e(c.t)}</h2><button class="btn btn-secondary btn-sm" id="cancel1" ${c.ppl.length ? "" : "disabled"}>${icon("user", "i-sm")}最後の申し込みを取り消す</button></div>
           <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>お名前</th><th>人数</th><th>電話番号</th><th>アレルギー</th><th>出欠</th></tr></thead><tbody>
-          ${c.ppl.map((p, i) => `<tr class="${p === hl ? "hl" : ""}"><td class="num">${i + 1}</td><td><b>${e(p.name)}</b></td><td>${p.n}名</td><td class="num">${e(p.tel)}</td><td>${p.al ? `<span class="badge badge-danger">${e(p.al)}</span>` : "—"}</td><td><span class="att"><button class="in" data-i="${i}" data-a="in" aria-pressed="${p.att === "in"}" aria-label="${e(p.name)}さんの出席">出席</button><button class="out" data-i="${i}" data-a="out" aria-pressed="${p.att === "out"}" aria-label="${e(p.name)}さんの欠席">欠席</button></span></td></tr>`).join("")}
-          ${c.wait.map((p, i) => `<tr class="wait ${p === hl ? "hl" : ""}"><td>待${i + 1}</td><td>${e(p.name)}</td><td>${p.n}名</td><td class="num">${e(p.tel)}</td><td>${e(p.al) || "—"}</td><td><span class="badge">キャンセル待ち</span></td></tr>`).join("")}${!c.ppl.length && !c.wait.length ? '<tr><td colspan="6"><div class="empty">申し込みはありません</div></td></tr>' : ""}</tbody></table></div></div>
+          ${c.ppl.map((p, i) => `<tr class="${highlighted(p) ? "hl" : ""}"><td class="num">${i + 1}</td><td><b>${e(p.name)}</b></td><td>${p.n}名</td><td class="num">${e(p.tel)}</td><td>${p.al ? `<span class="badge badge-danger">${e(p.al)}</span>` : "—"}</td><td><span class="att"><button class="in" data-i="${i}" data-a="in" aria-pressed="${p.att === "in"}" aria-label="${e(p.name)}さんの出席">出席</button><button class="out" data-i="${i}" data-a="out" aria-pressed="${p.att === "out"}" aria-label="${e(p.name)}さんの欠席">欠席</button></span></td></tr>`).join("")}
+          ${c.wait.map((p, i) => `<tr class="wait ${highlighted(p) ? "hl" : ""}"><td>待${i + 1}</td><td>${e(p.name)}</td><td>${p.n}名</td><td class="num">${e(p.tel)}</td><td>${e(p.al) || "—"}</td><td><span class="badge">キャンセル待ち</span></td></tr>`).join("")}${!c.ppl.length && !c.wait.length ? '<tr><td colspan="6"><div class="empty">申し込みはありません</div></td></tr>' : ""}</tbody></table></div></div>
         <div class="card"><div class="card-head"><h2>前日のお知らせ</h2><span class="sub">案内文</span></div><div class="card-body"><div class="msg">${e(remind)}</div></div></div></div></div>`;
     $("view").querySelectorAll(".cl-btn").forEach((b) => (b.onclick = () => { cur = +b.dataset.id; render(); $("view").querySelector(`[data-id="${cur}"]`).focus(); }));
-    $("view").querySelectorAll(".att button").forEach((b) => (b.onclick = () => { const p = c.ppl[+b.dataset.i]; p.att = p.att === b.dataset.a ? null : b.dataset.a; save(); render(); $("view").querySelector(`[data-i="${b.dataset.i}"][data-a="${b.dataset.a}"]`).focus(); }));
+    $("view").querySelectorAll(".att button").forEach((b) => (b.onclick = () => {
+      const shown = c.ppl[+b.dataset.i], phone = phoneDigits(shown.tel), action = b.dataset.a;
+      const next = shown.att === action ? null : action;
+      return withLatestClasses(() => {
+        const latest = latestClass(c);
+        const people = latest ? [...latest.ppl, ...latest.wait].filter((p) => phoneDigits(p.tel) === phone) : [];
+        const index = people.length === 1 ? latest.ppl.indexOf(people[0]) : -1;
+        if (index === -1) {
+          render();
+          toast("名簿が更新されました。出欠を付ける方を確認してください", "error");
+          return;
+        }
+        const person = latest.ppl[index];
+        if (next !== null || person.att === action) person.att = next;
+        save();
+        render();
+        $("view").querySelector(`[data-i="${index}"][data-a="${action}"]`)?.focus();
+      });
+    }));
     $("cancel1").onclick = async () => {
       const person = c.ppl.at(-1);
       if (!person || !await confirmAction("申し込みを取り消しますか？", `${person.name}さん（${person.n}名）`, "取り消す")) return;
-      c.ppl.pop();
-      let promoted = 0;
-      while (c.wait.length && used(c) + c.wait[0].n <= c.cap) {
-        hl = c.wait.shift();
-        c.ppl.push(hl);
-        promoted++;
-      }
-      save();
-      render();
-      ($("cancel1").disabled ? $("create") : $("cancel1")).focus();
-      toast(promoted ? `申し込みを取り消し、キャンセル待ちの${promoted}件を繰り上げました` : "申し込みを取り消しました");
+      return withLatestClasses(() => {
+        const latest = latestClass(c), last = latest?.ppl.at(-1);
+        if (!last || last.tel !== person.tel || last.name !== person.name || last.n !== person.n) {
+          render();
+          toast("名簿が更新されました。取り消す申し込みを確認してください", "error");
+          return;
+        }
+        latest.ppl.pop();
+        let promoted = 0;
+        while (latest.wait.length && used(latest) + latest.wait[0].n <= latest.cap) {
+          const next = latest.wait.shift();
+          latest.ppl.push(next);
+          hl = { classId: latest.id, tel: phoneDigits(next.tel) };
+          promoted++;
+        }
+        save();
+        render();
+        ($("cancel1")?.disabled ? $("create") : $("cancel1"))?.focus();
+        toast(promoted ? `申し込みを取り消し、キャンセル待ちの${promoted}件を繰り上げました` : "申し込みを取り消しました");
+      });
     };
     $("csv").onclick = () => { saveFile(`名簿_${e(c.t)}.csv`, toCSV([["区分", "お名前", "人数", "電話", "アレルギー", "出欠"], ...c.ppl.map((p) => ["参加", p.name, p.n, p.tel, p.al, p.att === "in" ? "出席" : p.att === "out" ? "欠席" : ""]), ...c.wait.map((p) => ["キャンセル待ち", p.name, p.n, p.tel, p.al, ""])])); toast("名簿を保存しました"); };
 

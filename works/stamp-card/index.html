@@ -87,44 +87,35 @@
     d.setDate(Math.min(day, lastDay));
     return fmt.iso(d);
   }
-  function legacyExpiry(value) {
-    const match = /^(\d{1,2})\/(\d{1,2})まで$/.exec(value);
-    if (!match) return null;
-    const [, m, day] = match, now = new Date();
-    const candidates = [-1, 0, 1].map((offset) => new Date(now.getFullYear() + offset, +m - 1, +day));
-    candidates.sort((a, b) => Math.abs(a - now) - Math.abs(b - now));
-    const date = candidates[0];
-    return date.getMonth() === +m - 1 && date.getDate() === +day ? fmt.iso(date) : null;
+  function validDate(value) {
+    if (typeof value !== "string" || value.length !== 10 || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    // Date のコンストラクターは 0〜99 年を 1900〜1999 年として扱う。
+    if (year < 100) date.setFullYear(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
   }
-  const validDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && fmt.iso(new Date(v + "T00:00")) === v;
   const count = (n) => Number.isSafeInteger(n) && n >= 0;
-  const stored = store.get(KEY, null);
-  let S;
-  if (stored && count(stored.stamps) && stored.stamps < 10000 && count(stored.visits) && count(stored.spent) &&
-    Array.isArray(stored.coupons) && stored.coupons.every((c) => c && typeof c.t === "string" && typeof c.used === "boolean" && (validDate(c.exp) || legacyExpiry(c.exp))) &&
-    Array.isArray(stored.hist) && stored.hist.every((r) => Array.isArray(r) &&
-      (validDate(r[0]) || Number.isInteger(r[0]) && r[0] <= 0 && r[0] >= -36500) && count(r[1]) && count(r[2]))) {
-    S = stored;
-    S.coupons.forEach((c) => { if (!validDate(c.exp)) c.exp = legacyExpiry(c.exp); });
-    S.hist = S.hist.map(([day, n, amount]) => [validDate(day) ? day : addDays(day), n, amount]);
-    // 旧データでは一度に複数枚を満了したときにスタンプが残っていた。
-    if (S.stamps >= MAX) {
-      const earned = Math.floor(S.stamps / MAX);
-      S.stamps %= MAX;
-      const t = S.coupons[0]?.t || "お好きなパン1個", exp = expiryDate();
-      S.coupons.unshift(...Array.from({ length: earned }, () => ({ t, used: false, exp })));
-      delete S.undo;
-    }
-    const undo = S.undo, entry = S.hist[0];
-    if (!(undo && entry && count(undo.before) && undo.before < MAX && count(undo.coupons) &&
-      undo.coupons === Math.floor((undo.before + entry[1]) / MAX) && undo.coupons <= S.coupons.length &&
-      S.stamps === (undo.before + entry[1]) % MAX && S.visits > 0 && S.spent >= entry[2])) delete S.undo;
-  } else {
-    S = { stamps: 7, visits: 23, spent: 41820, coupons: [{ t: "ドリンク1杯 無料", used: false, exp: addDays(7) }],
-      hist: [[-2, 1, 980], [-7, 2, 2150], [-13, 1, 1020], [-20, 1, 1240]].map(([day, n, amount]) => [addDays(day), n, amount]) };
+  const record = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  function validState(s) {
+    if (!record(s) || !count(s.stamps) || s.stamps >= MAX || !count(s.visits) || !count(s.spent)) return false;
+    if (!Array.isArray(s.coupons) || !s.coupons.every((c) =>
+      record(c) && typeof c.t === "string" && typeof c.used === "boolean" && validDate(c.exp))) return false;
+    if (!Array.isArray(s.hist) || !s.hist.every((r) =>
+      Array.isArray(r) && r.length === 3 && validDate(r[0]) && count(r[1]) && count(r[2]))) return false;
+    if (!Object.hasOwn(s, "undo")) return true;
+    const undo = s.undo, entry = s.hist[0];
+    if (!(record(undo) && entry && count(undo.before) && undo.before < MAX && count(undo.coupons))) return false;
+    const total = undo.before + entry[1];
+    return count(total) && undo.coupons === Math.floor(total / MAX) && undo.coupons <= s.coupons.length &&
+      s.stamps === total % MAX && s.visits > 0 && s.spent >= entry[2];
   }
+  const stored = store.get(KEY, null);
+  const S = validState(stored) ? stored : {
+    stamps: 7, visits: 23, spent: 41820, coupons: [{ t: "ドリンク1杯 無料", used: false, exp: addDays(7) }],
+    hist: [[-2, 1, 980], [-7, 2, 2150], [-13, 1, 1020], [-20, 1, 1240]].map(([day, n, amount]) => [addDays(day), n, amount]),
+  };
   const save = () => store.set(KEY, S);
-  if (S === stored) save();
   const rank = (v) => v >= 40 ? ["ゴールド", 40] : v >= 20 ? ["シルバー", 40] : ["ブロンズ", 20];
   const amount = () => parseNum($("amount").value);
   function showError(id, message) {
