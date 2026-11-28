@@ -53,6 +53,7 @@
   .case { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; transition: box-shadow .2s, transform .2s; }
   .case:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
   .ba { position: relative; aspect-ratio: 4 / 3; background: #fbfaf7; cursor: ew-resize; user-select: none; touch-action: pan-y; border-bottom: 1px solid var(--border); }
+  .ba:focus-visible { outline: 2px solid var(--wood); outline-offset: -3px; z-index: 1; }
   .ba > div { position: absolute; inset: 0; } .ba svg { width: 100%; height: 100%; }
   .ba .after { clip-path: inset(0 0 0 var(--x, 50%)); background: #fbfaf7; }
   .ba .bar { position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 2px; background: var(--wood); transform: translateX(-1px); }
@@ -83,6 +84,7 @@
   .sim .r .lbl { font-size: 13px; color: #93a0ae; } .sim .r .price { font-family: var(--font-num); font-size: clamp(32px, 4vw, 44px); font-weight: 800; margin: 6px 0; letter-spacing: -.02em; }
   .sim .r ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 8px; font-size: 13.5px; color: #c9d1da; }
   .sim .r li { display: flex; gap: 8px; } .sim .r li .i { color: #e9b48b; width: 16px; height: 16px; margin-top: 3px; }
+  .sim .r .btn { align-self: flex-start; margin-top: 20px; }
   .sim .r small { color: #93a0ae; font-size: 11.5px; margin-top: 18px; line-height: 1.7; }
 
   .contact { display: grid; grid-template-columns: 1fr 1.4fr; gap: 56px; }
@@ -92,9 +94,13 @@
   form.f { display: grid; gap: 16px; }
   .f .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 560px) { .f .two { grid-template-columns: 1fr; } }
   .req { color: var(--danger); font-size: 11px; margin-left: 4px; }
-  .drop { border: 1.5px dashed var(--border-strong); border-radius: 12px; padding: 18px; text-align: center; color: var(--text-3); font-size: 13px; cursor: pointer; display: grid; gap: 6px; justify-items: center; transition: border-color .15s, background .15s; }
+  .drop { position: relative; border: 1.5px dashed var(--border-strong); border-radius: 12px; padding: 18px; text-align: center; color: var(--text-3); font-size: 13px; cursor: pointer; display: grid; gap: 6px; justify-items: center; transition: border-color .15s, background .15s; }
+  #form { scroll-margin-top: calc(var(--bar-h) + 86px); }
+  .drop:focus-within { box-shadow: var(--ring); }
   .drop:hover { border-color: var(--wood); background: var(--sand); }
   .thumbs { display: flex; gap: 8px; flex-wrap: wrap; } .thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+  .thumb { position: relative; }
+  .thumb button { position: absolute; top: 2px; right: 2px; }
   footer { background: var(--navy); color: #93a0ae; padding: 48px 0; font-size: 13px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 </style>
@@ -122,7 +128,7 @@
 </div></header>
 
 <section id="works" style="background:var(--sand)"><div class="wrap">
-  <div class="sh"><div><div class="k">WORKS</div><h2>施工事例</h2></div><p>間取り図の上を左右になぞると、工事の前と後を比べられます。費用と工期はすべて実際の内訳にもとづく税込の金額です。</p></div>
+  <div class="sh"><div><div class="k">WORKS</div><h2>施工事例</h2></div><p>間取り図を左右になぞるか、矢印キーを押すと、工事の前と後を比べられます。費用と工期はすべて実際の内訳にもとづく税込の金額です。</p></div>
   <div class="row" style="margin-bottom:24px" id="filters"></div>
   <div class="cases" id="cases"></div>
 </div></section>
@@ -136,7 +142,7 @@
   <div class="sh"><div><div class="k">PRICE</div><h2>費用の目安</h2></div><p>場所とグレードを選ぶと、税込・工事費込みの目安が分かります。</p></div>
   <div class="sim">
     <div class="q"><div class="field"><span class="label">リフォームする場所</span><div class="opts" id="sPlace"></div></div><div class="field"><span class="label">設備のグレード</span><div class="opts" id="sGrade"></div></div></div>
-    <div class="r"><span class="lbl" id="sLabel"></span><div class="price" id="sPrice"></div><span class="lbl" id="sDays"></span><ul id="sInc"></ul><small>住まいの状態によって変わります。正確な金額は、無料の現地調査のあとにお出しします。</small></div>
+    <div class="r"><span class="lbl" id="sLabel"></span><div class="price" id="sPrice"></div><span class="lbl" id="sDays"></span><ul id="sInc"></ul><small>住まいの状態によって変わります。正確な金額は、無料の現地調査のあとにお出しします。</small><button type="button" class="btn btn-primary" id="consult">この内容で相談する</button></div>
   </div>
 </div></section>
 
@@ -144,12 +150,12 @@
   <div><div class="sh" style="margin-bottom:16px"><div><div class="k">CONTACT</div><h2>無料相談・お見積り</h2></div></div><p style="color:var(--text-2);line-height:1.9">1営業日以内に担当者からご連絡します。しつこい営業は一切いたしません。</p>
     <div class="tel-box"><span class="muted">お電話でのご相談</span><b>0120-000-000</b><span class="muted">受付 8:00–18:00（日曜定休）</span></div></div>
   <form class="f" id="form" novalidate>
-    <div class="two"><label class="field"><span class="label">お名前<span class="req">必須</span></span><input class="input" name="name" autocomplete="name" required><span class="error"></span></label>
-      <label class="field"><span class="label">電話番号<span class="req">必須</span></span><input class="input" name="tel" type="tel" autocomplete="tel" required placeholder="090-0000-0000"><span class="error"></span></label></div>
+    <div class="two"><label class="field"><span class="label">お名前<span class="req">必須</span></span><input class="input" name="name" aria-describedby="nameError" autocomplete="name" required><span class="error" id="nameError"></span></label>
+      <label class="field"><span class="label">電話番号<span class="req">必須</span></span><input class="input" name="tel" aria-describedby="telError" type="tel" autocomplete="tel" required placeholder="090-0000-0000"><span class="error" id="telError"></span></label></div>
     <label class="field"><span class="label">ご相談の場所</span><select class="select" name="place" id="fPlace"></select></label>
     <label class="field"><span class="label">ご相談の内容</span><textarea class="textarea" name="msg" rows="4" placeholder="例：浴室が古くなってきたので、交換を検討しています。冬の寒さも気になります。"></textarea></label>
-    <div class="field"><span class="label">現在の写真（任意・4枚まで）</span><label class="drop"><span data-icon="camera"></span><span>写真を選ぶ・撮影する</span><input type="file" accept="image/*" multiple hidden id="photo"></label><div class="thumbs" id="thumbs"></div></div>
-    <label class="check"><input type="checkbox" name="agree" required>個人情報の取り扱いに同意します</label>
+    <div class="field"><span class="label">現在の写真（任意・4枚まで）</span><label class="drop"><span data-icon="camera"></span><span>写真を選ぶ・撮影する</span><input class="sr-only" type="file" accept="image/*" multiple id="photo" aria-describedby="photoError"></label><span class="error" id="photoError"></span><div class="thumbs" id="thumbs"></div></div>
+    <div class="field"><label class="check"><input type="checkbox" name="agree" aria-describedby="agreeError" required>個人情報の取り扱いに同意します</label><span class="error" id="agreeError"></span></div>
     <button class="btn btn-primary btn-lg">送信する</button>
   </form>
 </div></section>
@@ -192,20 +198,41 @@
     { p: "ldk", cat: "キッチン・LDK", title: "暗いダイニングを、明るく使いやすく", age: "築18年", cost: 2150000, days: 10, text: "キッチンの向きを変えて窓からの光が入るように。カップボードを造作して、散らかりがちな家電をすっきり収めました。", voice: "家事の動線が短くなって、毎日が楽です。", who: "30代 ご夫婦" },
   ];
   let cat = "すべて";
-  function drawCases() {
+  function drawCases(keepFocus = false) {
     const cats = ["すべて", ...new Set(CASES.map((c) => c.cat))];
     $("filters").innerHTML = `<div class="seg">${cats.map((c) => `<button aria-pressed="${c === cat}">${c}</button>`).join("")}</div>`;
-    $("filters").querySelectorAll("button").forEach((b) => (b.onclick = () => { cat = b.textContent; drawCases(); }));
+    $("filters").querySelectorAll("button").forEach((b) => (b.onclick = () => { cat = b.textContent; drawCases(true); }));
+    if (keepFocus) $("filters").querySelector('[aria-pressed="true"]').focus();
     $("cases").innerHTML = CASES.filter((c) => cat === "すべて" || c.cat === cat).map((c) => `
-      <article class="case fade-in"><div class="ba" aria-label="工事前と工事後の間取り図（左右に動かして比較）"><div>${svg(PLANS[c.p].before, true)}</div><div class="after">${svg(PLANS[c.p].after, false)}</div><span class="bar"></span><span class="knob">${icon("left", "i-sm")}${icon("right", "i-sm")}</span><span class="lab b">BEFORE</span><span class="lab a">AFTER</span></div>
+      <article class="case fade-in"><div class="ba" role="slider" tabindex="0" aria-label="${c.title}の工事前後を比較" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="工事前と工事後を半分ずつ表示"><div>${svg(PLANS[c.p].before, true)}</div><div class="after">${svg(PLANS[c.p].after, false)}</div><span class="bar"></span><span class="knob">${icon("left", "i-sm")}${icon("right", "i-sm")}</span><span class="lab b">工事前</span><span class="lab a">工事後</span></div>
       <div class="body"><div class="meta"><span class="badge badge-accent">${c.cat}</span><span class="badge">${c.age}</span></div><h3>${c.title}</h3><p>${c.text}</p>
       <div class="spec"><div><span>費用（税込）</span><b>${(c.cost / 10000).toLocaleString()}万円</b></div><div><span>工期</span><b>${c.days}日</b></div><div><span>お客さま</span><b style="font-size:12.5px;font-family:var(--font)">${c.who}</b></div></div>
-      <blockquote>「${c.voice}」</blockquote></div></article>`).join("");
+      <blockquote>「${c.voice}」</blockquote></div></article>`).join("") || '<p class="empty">該当する施工事例がありません。</p>';
     document.querySelectorAll(".ba").forEach((el) => {
-      const move = (x) => { const r = el.getBoundingClientRect(); el.style.setProperty("--x", Math.max(4, Math.min(96, ((x - r.left) / r.width) * 100)) + "%"); };
-      el.addEventListener("pointermove", (e) => (e.pointerType === "mouse" || e.buttons) && move(e.clientX));
-      el.addEventListener("pointerdown", (e) => move(e.clientX));
-      el.addEventListener("pointerleave", () => el.style.setProperty("--x", "50%"));
+      const setPosition = (value) => {
+        const position = Math.round(Math.max(0, Math.min(100, value)));
+        el.style.setProperty("--x", position + "%");
+        el.setAttribute("aria-valuenow", position);
+        el.setAttribute("aria-valuetext", `工事前 ${position}％、工事後 ${100 - position}％`);
+      };
+      const move = (e) => {
+        const r = el.getBoundingClientRect();
+        if (r.width) setPosition((e.clientX - r.left) / r.width * 100);
+      };
+      el.addEventListener("pointerdown", (e) => {
+        el.setPointerCapture(e.pointerId);
+        move(e);
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse" || el.hasPointerCapture(e.pointerId)) move(e);
+      });
+      el.addEventListener("keydown", (e) => {
+        const current = Number(el.getAttribute("aria-valuenow"));
+        const position = { ArrowLeft: current - 5, ArrowRight: current + 5, Home: 0, End: 100 }[e.key];
+        if (position === undefined) return;
+        e.preventDefault();
+        setPosition(position);
+      });
     });
   }
   // ===== 費用の目安 =====
@@ -214,8 +241,8 @@
   function drawSim() {
     $("sPlace").innerHTML = Object.entries(PL).map(([k, [ic]]) => `<button type="button" class="choice" data-k="${k}" aria-pressed="${k === place}">${icon(ic)}${k}</button>`).join("");
     $("sGrade").innerHTML = GR.map((g, i) => `<button type="button" class="choice" data-g="${i}" aria-pressed="${i === grade}">${g}</button>`).join("");
-    $("sPlace").querySelectorAll("button").forEach((b) => (b.onclick = () => { place = b.dataset.k; drawSim(); }));
-    $("sGrade").querySelectorAll("button").forEach((b) => (b.onclick = () => { grade = +b.dataset.g; drawSim(); }));
+    $("sPlace").querySelectorAll("button").forEach((b) => (b.onclick = () => { place = b.dataset.k; drawSim(); $("sPlace").querySelector('[aria-pressed="true"]').focus(); }));
+    $("sGrade").querySelectorAll("button").forEach((b) => (b.onclick = () => { grade = Number(b.dataset.g); drawSim(); $("sGrade").querySelector('[aria-pressed="true"]').focus(); }));
     const v = PL[place][1][grade];
     $("sLabel").textContent = `${place} ・ ${GR[grade]}の目安（税込）`;
     $("sPrice").textContent = `${Math.round(v * .85)}〜${Math.round(v * 1.15)}万円`;
@@ -224,16 +251,60 @@
   }
   // ===== お問い合わせ =====
   $("fPlace").innerHTML = [...Object.keys(PL), "その他・まだ決まっていない"].map((p) => `<option>${p}</option>`).join("");
+  $("consult").onclick = () => {
+    $("fPlace").value = place;
+    $("fPlace").focus({ preventScroll: true });
+    $("form").scrollIntoView({ block: "start" });
+  };
   const photos = [];
-  $("photo").onchange = (e) => { [...e.target.files].slice(0, 4 - photos.length).forEach((f) => photos.push(URL.createObjectURL(f))); $("thumbs").innerHTML = photos.map((u) => `<img src="${u}" alt="">`).join(""); };
-  $("form").onsubmit = (e) => {
-    e.preventDefault(); const f = e.target; let ok = true;
-    const set = (n, msg) => { const el = f.elements[n]; el.setAttribute("aria-invalid", msg ? "true" : "false"); const er = el.parentElement.querySelector(".error"); if (er) er.textContent = msg; if (msg) ok = false; };
-    set("name", f.elements.name.value.trim() ? "" : "お名前を入力してください");
-    set("tel", /^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(f.elements.tel.value.trim()) ? "" : "電話番号の形式をご確認ください");
-    if (!f.elements.agree.checked) { ok = false; toast("個人情報の取り扱いへの同意が必要です", "error"); }
-    if (!ok) return;
-    f.innerHTML = `<div class="card card-pad" style="text-align:center;padding:40px"><div style="width:56px;height:56px;border-radius:50%;background:var(--success-soft);color:var(--success);display:grid;place-items:center;margin:0 auto 14px">${icon("check", "i-lg")}</div><h3>お問い合わせを受け付けました</h3><p class="muted" style="margin-top:10px;font-size:14px;line-height:1.9">1営業日以内に、担当者からお電話でご連絡します。</p></div>`;
+  const photo = $("photo");
+  function showError(el, message) {
+    if (message) el.setAttribute("aria-invalid", "true");
+    else el.removeAttribute("aria-invalid");
+    $(el.getAttribute("aria-describedby")).textContent = message;
+  }
+  function drawPhotos() {
+    $("thumbs").innerHTML = photos.map(({ file, url }, i) => `<div class="thumb"><img src="${url}" alt="${fmt.esc(file.name)}"><button type="button" class="btn btn-secondary btn-icon btn-sm" data-remove="${i}" aria-label="写真${i + 1}を削除（${fmt.esc(file.name)}）">${icon("x", "i-sm")}</button></div>`).join("");
+  }
+  photo.onchange = () => {
+    const files = [...photo.files];
+    const images = files.filter((file) => file.type.startsWith("image/"));
+    const available = 4 - photos.length;
+    images.slice(0, available).forEach((file) => photos.push({ file, url: URL.createObjectURL(file) }));
+    photo.value = "";
+    showError(photo, images.length < files.length ? "画像ファイルを選んでください。" : images.length > available ? "写真は4枚まで添付できます。" : "");
+    if (photo.hasAttribute("aria-invalid")) photo.focus();
+    drawPhotos();
+  };
+  $("thumbs").onclick = (e) => {
+    const button = e.target.closest("[data-remove]");
+    if (!button) return;
+    const index = Number(button.dataset.remove);
+    URL.revokeObjectURL(photos[index].url);
+    photos.splice(index, 1);
+    showError(photo, "");
+    drawPhotos();
+    ($("thumbs").querySelectorAll("button")[Math.min(index, photos.length - 1)] || photo).focus();
+  };
+  const form = $("form");
+  form.oninput = (e) => {
+    if (e.target !== photo && e.target.hasAttribute("aria-invalid")) showError(e.target, "");
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const { name, tel, agree } = f.elements;
+    const phone = tel.value.trim().normalize("NFKC");
+    showError(name, name.value.trim() ? "" : "お名前を入力してください。");
+    showError(tel, /^0[\d -]+$/.test(phone) && /^\d{10,11}$/.test(phone.replace(/[ -]/g, "")) ? "" : "電話番号をご確認ください。");
+    showError(agree, agree.checked ? "" : "個人情報の取り扱いへの同意が必要です。");
+    const invalid = f.querySelector('[aria-invalid="true"]');
+    if (invalid) { invalid.focus(); return; }
+    photos.forEach(({ url }) => URL.revokeObjectURL(url));
+    photos.length = 0;
+    $("consult").disabled = true;
+    f.innerHTML = `<div class="card card-pad" style="text-align:center;padding:40px"><div style="width:56px;height:56px;border-radius:50%;background:var(--success-soft);color:var(--success);display:grid;place-items:center;margin:0 auto 14px">${icon("check", "i-lg")}</div><h3 tabindex="-1">お問い合わせを受け付けました</h3><p class="muted" style="margin-top:10px;font-size:14px;line-height:1.9">1営業日以内に、担当者からお電話でご連絡します。</p></div>`;
+    f.querySelector("h3").focus();
   };
   drawCases(); drawSim();
 </script>

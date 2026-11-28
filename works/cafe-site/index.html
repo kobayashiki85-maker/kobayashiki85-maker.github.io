@@ -58,7 +58,7 @@
   .points span { font-size: 12px; color: var(--ink-2); letter-spacing: .1em; }
 
   .menu { background: var(--paper-2); }
-  .menu-tabs { display: flex; gap: 32px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .menu-tabs { display: flex; overflow-x: auto; gap: 32px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
   .menu-tabs button { background: none; border: 0; padding: 0 0 14px; font-family: var(--mincho); font-size: 15px; letter-spacing: .14em; color: var(--ink-2); cursor: pointer; position: relative; }
   .menu-tabs button[aria-selected="true"] { color: var(--ink); }
   .menu-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--ink); }
@@ -111,6 +111,9 @@
   .chip:disabled { opacity: .35; cursor: not-allowed; }
   .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
   .times button { height: 40px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-family: var(--font-num); font-weight: 600; cursor: pointer; }
+  .times small { display: block; font-size: 10px; font-weight: 500; }
+  .modal-foot { flex-wrap: wrap; align-items: center; }
+  @media (max-width: 480px) { nav.site .wrap { gap: 12px; } .btn-res { white-space: nowrap; padding: 0 14px; } }
   .times button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
   .times button:disabled { color: #c3b8a9; background: transparent; text-decoration: line-through; cursor: not-allowed; }
   .ppl { display: flex; align-items: center; gap: 14px; } .ppl button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; cursor: pointer; display: grid; place-items: center; }
@@ -167,8 +170,8 @@
 
 <section class="menu" id="menu"><div class="wrap">
   <div class="sec-title reveal"><span class="en">Menu</span><h2>お品書き</h2></div>
-  <div class="menu-tabs" role="tablist" id="tabs"></div>
-  <div class="menu-list" id="menuList" role="tabpanel"></div>
+  <div class="menu-tabs" role="tablist" aria-label="お品書きの分類" id="tabs"></div>
+  <div class="menu-list" id="menuList" role="tabpanel" tabindex="0"></div>
   <p class="note">価格はすべて税込です。テイクアウトも承ります（一部メニューを除く）。</p>
 </div></section>
 
@@ -206,7 +209,7 @@
 </div></section>
 <footer><div class="wrap"><span>KOMOREBI COFFEE　森野市木陰町1-2-3</span><span>© KOMOREBI COFFEE</span></div></footer>
 
-<dialog class="modal" id="res"><div id="resBody"></div></dialog>
+<dialog class="modal" id="res" aria-labelledby="resTitle"><div id="resBody"></div></dialog>
 
 <script>
   const $ = (id) => document.getElementById(id);
@@ -216,55 +219,131 @@
     "食事": [["厚切りトーストのモーニング", "Morning Set", 680, "11時まで。ゆで卵とサラダ、本日のブレンド付き。"], ["きのこのキッシュプレート", "Quiche Plate", 980, "11時〜14時。スープとサラダ付き。", "人気"], ["たまごサンド", "Egg Sandwich", 750, "厚焼きの卵を、軽くトーストしたパンで。"]],
   };
   const HOURS = [null, [8, 18], [8, 18], [8, 18], [8, 20], [8, 20], [9, 18]];
+  const hoursFor = (d) => (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() <= 3) ? null : HOURS[d.getDay()];
   const NEWS = [[-8, "Menu", "冬季限定「焼きりんごとシナモンのケーキ」がはじまりました。"], [-20, "Info", "年末年始の営業日のお知らせ（12/31〜1/3は休業）。"], [-43, "Coffee", "新しい豆「エチオピア グジ」の取り扱いをはじめました。"], [-61, "Info", "店内のWi-Fiを新しくしました。"]];
 
   // メニュー
-  let tab = "珈琲";
-  function drawMenu() {
-    $("tabs").innerHTML = Object.keys(MENU).map((k) => `<button role="tab" aria-selected="${k === tab}">${k}</button>`).join("");
-    $("tabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { tab = b.textContent; drawMenu(); }));
-    $("menuList").innerHTML = MENU[tab].map(([n, en, p, d, t]) => `<div class="item fade-in"><div class="top"><h4>${n}${t ? `<span class="tag">${t}</span>` : ""}</h4><span class="lead"></span><span class="price">¥${p.toLocaleString()}</span></div><div class="en-name">${en}</div><p>${d}</p></div>`).join("");
+  const menuKeys = Object.keys(MENU);
+  const tabs = $("tabs");
+  tabs.innerHTML = menuKeys.map((k, i) => `<button id="menuTab${i}" role="tab" aria-controls="menuList">${k}</button>`).join("");
+  const menuTabs = [...tabs.querySelectorAll("button")];
+  function drawMenu(index = 0) {
+    const tab = menuKeys[index];
+    menuTabs.forEach((button, i) => {
+      button.setAttribute("aria-selected", String(i === index));
+      button.tabIndex = i === index ? 0 : -1;
+    });
+    $("menuList").setAttribute("aria-labelledby", menuTabs[index].id);
+    $("menuList").innerHTML = MENU[tab].map(([n, en, p, d, t]) => `<div class="item fade-in"><div class="top"><h4>${n}${t ? `<span class="tag">${t}</span>` : ""}</h4><span class="lead"></span><span class="price">¥${p.toLocaleString()}</span></div><div class="en-name">${en}</div><p>${d}</p></div>`).join("") || '<p class="empty">この分類にはお品書きがありません。</p>';
   }
+  menuTabs.forEach((button, i) => {
+    button.onclick = () => drawMenu(i);
+    button.onkeydown = (e) => {
+      const next = { ArrowLeft: (i + menuTabs.length - 1) % menuTabs.length, ArrowRight: (i + 1) % menuTabs.length, Home: 0, End: menuTabs.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      drawMenu(next);
+      menuTabs[next].focus();
+    };
+  });
   // 営業時間と営業状況
   const now = new Date(), today = now.getDay(), W = "日月火水木金土";
   $("hours").innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => `<tr class="${d === today ? "today" : ""} ${HOURS[d] ? "" : "closed"}"><td>${W[d]}曜日</td><td>${HOURS[d] ? `${HOURS[d][0]}:00 – ${HOURS[d][1]}:00` : "定休日"}</td></tr>`).join("");
-  const h = HOURS[today], hr = now.getHours() + now.getMinutes() / 60, on = $("openNow");
-  if (h && hr >= h[0] && hr < h[1] - 0.5) { on.classList.add("is-open"); on.lastElementChild.textContent = `ただいま営業中 ・ ${h[1]}:00まで`; }
+  const h = hoursFor(now), hr = now.getHours() + now.getMinutes() / 60, on = $("openNow");
+  if (h && hr >= h[0] && hr < h[1]) { on.classList.add("is-open"); on.lastElementChild.textContent = `ただいま営業中 ・ ${h[1]}:00まで`; }
   else if (h && hr < h[0]) on.lastElementChild.textContent = `本日は ${h[0]}:00 から営業します`;
-  else { let n = 1; while (!HOURS[(today + n) % 7]) n++; const d = (today + n) % 7; on.lastElementChild.textContent = `営業時間外 ・ ${n === 1 ? "明日" : W[d] + "曜日"} ${HOURS[d][0]}:00 から`; }
+  else {
+    const next = reservationDays().slice(1).find(hoursFor);
+    on.lastElementChild.textContent = `営業時間外 ・ ${fmt.jdate(next)} ${hoursFor(next)[0]}:00 から`;
+  }
   // お知らせ
   $("journalList").innerHTML = NEWS.map(([o, c, t]) => { const d = new Date(); d.setDate(d.getDate() + o); return `<li><time>${d.getFullYear()}.${fmt.pad(d.getMonth() + 1)}.${fmt.pad(d.getDate())}</time><span class="cat">${c.toUpperCase()}</span><span>${t}</span></li>`; }).join("");
 
   // 予約（日付 → 時間 → 人数 → 名前）
   const R = { date: null, time: null, ppl: 2 };
-  const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
-  const full = (d, t) => (d.getDate() * 13 + t * 7) % 9 === 0 || (d.getDay() % 6 === 0 && t >= 13 && t < 16 && (d.getDate() + t) % 3 === 0);
-  function drawRes() {
-    const sel = R.date ? days.find((d) => fmt.iso(d) === R.date) : null, hh = sel ? HOURS[sel.getDay()] : null;
-    const slots = hh ? Array.from({ length: (hh[1] - hh[0] - 1) * 2 }, (_, i) => hh[0] + i / 2) : [];
-    const nowH = new Date().getHours() + new Date().getMinutes() / 60;
-    $("resBody").innerHTML = `<div class="modal-head"><h3 style="font-family:var(--mincho);letter-spacing:.1em">席のご予約</h3><button class="btn btn-ghost btn-icon btn-sm" data-close aria-label="閉じる">${icon("x")}</button></div>
+  function reservationDays() {
+    const start = new Date();
+    return Array.from({ length: 14 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+  }
+  function remainingSeats(d, t) {
+    const score = (d.getDate() * 26 + t * 14) % 18;
+    return score === 0 || score === 9 ? 0 : score <= 5 ? 2 + score % 2 : 8;
+  }
+  function bookableSlots(day) {
+    const hours = day && hoursFor(day);
+    if (!hours) return [];
+    const now = new Date();
+    const date = fmt.iso(day), current = fmt.iso(now);
+    if (date < current) return [];
+    const cutoff = date === current ? now.getHours() + now.getMinutes() / 60 + .5 : -1;
+    return Array.from({ length: (hours[1] - hours[0] - 1) * 2 }, (_, i) => hours[0] + i / 2).filter((t) => t > cutoff);
+  }
+  function reservationCalendar(date, time, people) {
+    const stamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const start = new Date(`${date}T${fmt.pad(Math.floor(time))}:${fmt.pad(time % 1 ? 30 : 0)}:00+09:00`);
+    const end = new Date(start.getTime() + 60 * 60 * 1000);
+    return [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Komorebi Coffee//Reservation//JA", "BEGIN:VEVENT",
+      `UID:${Date.now()}-${Math.random().toString(36).slice(2)}@komorebi.invalid`,
+      `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
+      "SUMMARY:こもれび珈琲の席予約", `DESCRIPTION:${people}名様`,
+      "LOCATION:森野市木陰町1-2-3", "END:VEVENT", "END:VCALENDAR", "",
+    ].join("\r\n");
+  }
+  function drawRes(focus = "") {
+    const days = reservationDays();
+    const sel = days.find((d) => fmt.iso(d) === R.date);
+    const slots = bookableSlots(sel);
+    if (!slots.includes(R.time) || remainingSeats(sel, R.time) < R.ppl) R.time = null;
+    $("resBody").innerHTML = `<div class="modal-head"><h3 id="resTitle" style="font-family:var(--mincho);letter-spacing:.1em">席のご予約</h3><button class="btn btn-ghost btn-icon btn-sm" data-close aria-label="閉じる">${icon("x")}</button></div>
       <div class="modal-body">
-        <span class="lbl">日にち</span><div class="chips">${days.map((d) => `<button class="chip" data-d="${fmt.iso(d)}" ${HOURS[d.getDay()] ? "" : "disabled"} aria-pressed="${R.date === fmt.iso(d)}">${d.getMonth() + 1}月<b>${d.getDate()}</b>${HOURS[d.getDay()] ? W[d.getDay()] : "定休"}</button>`).join("")}</div>
-        <span class="lbl">時間</span>${sel ? `<div class="times">${slots.map((t) => { const past = fmt.iso(sel) === fmt.iso(new Date()) && t <= nowH + 0.5, f = full(sel, t); return `<button data-t="${t}" ${past || f ? "disabled" : ""} aria-pressed="${R.time === t}" title="${f ? "満席" : ""}">${Math.floor(t)}:${t % 1 ? "30" : "00"}</button>`; }).join("")}</div>` : `<p style="font-size:13px;color:var(--ink-2)">先に日にちを選んでください。</p>`}
-        <span class="lbl">人数</span><div class="ppl"><button data-p="-1" aria-label="減らす">${icon("minus")}</button><b>${R.ppl}</b><button data-p="1" aria-label="増やす">${icon("plus")}</button><span style="font-size:13px;color:var(--ink-2)">名（6名以上はお電話で）</span></div>
-        <span class="lbl">お名前</span><input class="input" id="rName" autocomplete="name" placeholder="森野 花子" value="${fmt.esc(R.name || "")}">
+        <span class="lbl" id="rDateLabel">日にち</span><div class="chips" role="group" aria-labelledby="rDateLabel">${days.map((d) => `<button class="chip" data-d="${fmt.iso(d)}" ${hoursFor(d) ? "" : "disabled"} aria-pressed="${R.date === fmt.iso(d)}">${d.getMonth() + 1}月<b>${d.getDate()}日</b>${hoursFor(d) ? W[d.getDay()] : "休業"}</button>`).join("")}</div>
+        <span class="lbl" id="rTimeLabel">時間</span>${slots.some((t) => remainingSeats(sel, t) >= R.ppl) ? `<div class="times" role="group" aria-labelledby="rTimeLabel">${slots.map((t) => {
+          const seats = remainingSeats(sel, t);
+          const note = seats === 0 ? "満席" : seats < R.ppl ? "席数不足" : seats <= 3 ? "残りわずか" : "";
+          return `<button data-t="${t}" ${seats < R.ppl ? "disabled" : ""} aria-pressed="${R.time === t}">${fmt.hm(t * 60)}${note ? `<small>${note}</small>` : ""}</button>`;
+        }).join("")}</div>` : `<p class="empty">${sel ? "選べる時間がありません。日にちや人数を変えてください。" : "先に日にちを選んでください。"}</p>`}
+        <span class="lbl">人数</span><div class="ppl"><button data-p="-1" aria-label="人数を減らす">${icon("minus")}</button><b aria-live="polite">${R.ppl}</b><button data-p="1" aria-label="人数を増やす">${icon("plus")}</button><span style="font-size:13px;color:var(--ink-2)">名（6名以上はお電話で）</span></div>
+        <label class="field" style="margin-top:16px"><span class="label">お名前</span><input class="input" id="rName" autocomplete="name" aria-describedby="rNameError" required placeholder="例：山田" value="${fmt.esc(R.name || "")}"><span class="error" id="rNameError"></span></label>
       </div>
-      <div class="modal-foot"><span style="margin-right:auto;font-size:13px;color:var(--ink-2)">${R.date && R.time != null ? `${fmt.jdate(R.date)} ${Math.floor(R.time)}:${R.time % 1 ? "30" : "00"}〜 ${R.ppl}名` : ""}</span><button class="btn btn-primary" id="rOk" ${R.date && R.time != null ? "" : "disabled"}>予約を確定する</button></div>`;
+      <div class="modal-foot"><span style="margin-right:auto;font-size:13px;color:var(--ink-2)">${R.time != null ? `${fmt.jdate(R.date)} ${fmt.hm(R.time * 60)}〜 ${R.ppl}名` : ""}</span><button class="btn btn-primary" id="rOk" ${R.time != null ? "" : "disabled"}>予約を確定する</button></div>`;
     const b = $("resBody");
     b.querySelector("[data-close]").onclick = () => $("res").close();
-    b.querySelectorAll("[data-d]").forEach((x) => (x.onclick = () => { R.date = x.dataset.d; R.time = null; drawRes(); }));
-    b.querySelectorAll("[data-t]").forEach((x) => (x.onclick = () => { R.time = +x.dataset.t; drawRes(); }));
-    b.querySelectorAll("[data-p]").forEach((x) => (x.onclick = () => { R.ppl = Math.min(5, Math.max(1, R.ppl + +x.dataset.p)); drawRes(); }));
-    $("rName").oninput = (e) => (R.name = e.target.value);
+    b.querySelectorAll("[data-d]").forEach((x) => (x.onclick = () => { R.date = x.dataset.d; R.time = null; drawRes(`[data-d="${x.dataset.d}"]`); }));
+    b.querySelectorAll("[data-t]").forEach((x) => (x.onclick = () => { R.time = Number(x.dataset.t); drawRes(`[data-t="${x.dataset.t}"]`); }));
+    b.querySelectorAll("[data-p]").forEach((x) => (x.onclick = () => { R.ppl = Math.min(5, Math.max(1, R.ppl + Number(x.dataset.p))); drawRes(`[data-p="${x.dataset.p}"]`); }));
+    if (focus) b.querySelector(focus)?.focus();
+    $("rName").oninput = (e) => {
+      R.name = e.target.value;
+      e.target.removeAttribute("aria-invalid");
+      $("rNameError").textContent = "";
+    };
     $("rOk").onclick = () => {
-      if (!(R.name || "").trim()) { $("rName").setAttribute("aria-invalid", "true"); $("rName").focus(); toast("お名前を入力してください", "error"); return; }
-      $("resBody").innerHTML = `<div class="modal-body"><div class="done"><div class="ok">${icon("check", "i-lg")}</div><h3 style="font-family:var(--mincho);letter-spacing:.08em">ご予約を承りました</h3><p style="color:var(--ink-2);margin-top:10px;line-height:1.9">${fmt.esc(R.name)} 様<br>${fmt.jdate(R.date)} ${Math.floor(R.time)}:${R.time % 1 ? "30" : "00"}〜 ${R.ppl}名様</p></div></div><div class="modal-foot"><button class="btn btn-primary" data-close>閉じる</button></div>`;
-      $("resBody").querySelector("[data-close]").onclick = () => $("res").close();
+      if (!(R.name || "").trim()) {
+        $("rName").setAttribute("aria-invalid", "true");
+        $("rNameError").textContent = "お名前を入力してください。";
+        $("rName").focus();
+        return;
+      }
+      if (!bookableSlots(sel).includes(R.time)) {
+        drawRes(`[data-d="${R.date}"]`);
+        toast("予約できる時間が変わりました。時間を選び直してください。", "error");
+        return;
+      }
+      const { date, time, ppl } = R;
+      b.innerHTML = `<div class="modal-body"><div class="done"><div class="ok">${icon("check", "i-lg")}</div><h3 id="resTitle" style="font-family:var(--mincho);letter-spacing:.08em">ご予約を承りました</h3><p style="color:var(--ink-2);margin-top:10px;line-height:1.9">${fmt.esc(R.name.trim())} 様<br>${fmt.jdate(date)} ${fmt.hm(time * 60)}〜 ${ppl}名様</p></div></div><div class="modal-foot"><button class="btn btn-secondary" data-close>閉じる</button><button class="btn btn-primary" id="rCalendar">カレンダーに追加</button></div>`;
+      b.querySelector("[data-close]").onclick = () => $("res").close();
+      const calendar = reservationCalendar(date, time, ppl);
+      $("rCalendar").onclick = () => saveFile(`こもれび珈琲-予約-${date}.ics`, calendar, "text/calendar;charset=utf-8");
+      $("rCalendar").focus();
       Object.assign(R, { date: null, time: null, ppl: 2, name: "" });
     };
   }
-  document.querySelectorAll("[data-res]").forEach((b) => (b.onclick = () => { drawRes(); $("res").showModal(); }));
+  document.querySelectorAll("[data-res]").forEach((b) => (b.onclick = () => {
+    drawRes();
+    $("res").showModal();
+    $("rName").focus();
+  }));
   $("res").addEventListener("click", (e) => { if (e.target === $("res")) $("res").close(); });
 
   addEventListener("scroll", () => $("nav").classList.toggle("solid", scrollY > 30), { passive: true });

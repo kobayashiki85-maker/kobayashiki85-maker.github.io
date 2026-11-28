@@ -54,6 +54,15 @@
   .qq button { height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid #2c5245; background: transparent; color: #dfeee8; font-weight: 600; cursor: pointer; }
   .qq button[aria-pressed="true"] { background: var(--lime); color: var(--deep); border-color: var(--lime); }
   .res { background: #133c31; border-radius: 14px; padding: 18px; display: none; } .res.on { display: block; animation: fade-in .3s var(--ease); }
+  .quiz-reset { justify-self: start; }
+  .form :is(input, textarea, [tabindex="-1"]) { scroll-margin: calc(var(--bar-h) + 76px) 0 76px; }
+  @media (max-width: 480px) {
+    nav.site .wrap { gap: 12px; }
+    .logo small { display: none; }
+    .form { padding: 24px; }
+    .form [data-style] { min-width: 110px; }
+    .num-card { padding: 20px; }
+  }
   .res b { color: var(--lime); }
   .req-table { width: 100%; border-collapse: collapse; } .req-table th { width: 140px; text-align: left; vertical-align: top; padding: 18px 16px 18px 0; color: var(--text-3); font-weight: 600; font-size: 14px; border-bottom: 1px solid var(--border); }
   .req-table td { padding: 18px 0; border-bottom: 1px solid var(--border); line-height: 1.85; } @media (max-width: 560px) { .req-table th { width: 92px; } }
@@ -62,7 +71,7 @@
   .steps { display: flex; gap: 8px; margin-bottom: 26px; } .steps div { flex: 1; } .steps i { display: block; height: 4px; border-radius: 99px; background: var(--border); transition: background .3s; } .steps div.on i { background: var(--accent); }
   .steps span { font-size: 11.5px; color: var(--text-3); font-weight: 600; display: block; margin-top: 6px; } .steps div.on span { color: var(--accent-text); }
   .form .stack { gap: 18px; } .req { color: var(--danger); font-size: 11px; margin-left: 4px; }
-  .confirm { display: grid; grid-template-columns: 110px 1fr; gap: 10px; font-size: 14px; background: var(--gray-50); border-radius: 12px; padding: 16px; } .confirm dt { color: var(--text-3); } .confirm dd { margin: 0; font-weight: 600; }
+  .confirm { display: grid; grid-template-columns: 110px 1fr; gap: 10px; font-size: 14px; background: var(--gray-50); border-radius: 12px; padding: 16px; } .confirm dt { color: var(--text-3); } .confirm dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   .sticky { display: none; } @media (max-width: 760px) { .sticky { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 45; box-shadow: var(--shadow-lg); } }
   footer { padding: 40px 0 90px; font-size: 13px; color: var(--text-3); text-align: center; }
 </style>
@@ -115,50 +124,116 @@
   // 適性チェック
   const Q = [["体を動かす仕事と、座ってする仕事、どちらが好きですか？", ["体を動かしたい", "座ってしたい", "どちらでも"]], ["人と話すのは得意ですか？", ["得意", "ふつう", "少し苦手"]], ["希望する働き方は？", ["フルタイム", "短時間がいい"]]];
   const ans = [];
+  let quizApplied = false;
+  $("qq").innerHTML = Q.map(([q, options], i) => `<div><p id="quizQ${i}">問${i + 1} ${q}</p><div class="opts" role="group" aria-labelledby="quizQ${i}">${options.map((x, j) => `<button type="button" data-q="${i}" data-a="${j}" aria-pressed="false">${x}</button>`).join("")}</div></div>`).join("") + '<div class="res" id="res" role="status"></div><div id="quizActions" hidden><button type="button" class="btn btn-secondary quiz-reset" id="quizReset">やり直す</button></div>';
+  const quizOptions = [...$("qq").querySelectorAll("[data-q]")];
   function drawQuiz() {
-    $("qq").innerHTML = Q.map(([q, o], i) => `<div><p>Q${i + 1}. ${q}</p><div class="opts">${o.map((x, j) => `<button type="button" data-q="${i}" data-a="${j}" aria-pressed="${ans[i] === j}">${x}</button>`).join("")}</div></div>`).join("") + `<div class="res ${ans.filter((x) => x !== undefined).length === 3 ? "on" : ""}" id="res"></div>`;
-    $("qq").querySelectorAll("button").forEach((b) => (b.onclick = () => { ans[+b.dataset.q] = +b.dataset.a; drawQuiz(); }));
-    if (ans.filter((x) => x !== undefined).length === 3) {
-      const office = ans[0] === 1 || ans[2] === 1; job = office ? 1 : 0;
-      $("res").innerHTML = office ? `おすすめは <b>事務・受付（パート）</b> です。お客さまからの電話を受け、職人の予定を組む「会社の司令塔」。週3日・1日5時間から始められます。` : `おすすめは <b>設備スタッフ（正社員）</b> です。先輩と現場を回りながら技術を身につけます。${ans[1] === 2 ? "話すのが苦手でも、最初は先輩がお客さま対応をするので安心です。" : "お客さまと話すのが好きな方に向いています。"}`;
-      drawForm();
+    quizOptions.forEach((b) => b.setAttribute("aria-pressed", String(ans[b.dataset.q] === Number(b.dataset.a))));
+    const complete = ans.filter((x) => x !== undefined).length === Q.length;
+    $("quizActions").hidden = !ans.some((x) => x !== undefined);
+    $("res").classList.toggle("on", complete);
+    if (!complete) { $("res").textContent = ""; return; }
+    const office = ans[0] === 1 || ans[2] === 1;
+    $("res").innerHTML = office ? `おすすめは <b>事務・受付（パート）</b> です。お客さまからの電話を受け、職人の予定を組みます。週3日・1日5時間から始められます。` : `おすすめは <b>設備スタッフ（正社員）</b> です。先輩と現場を回りながら技術を身につけます。${ans[1] === 2 ? "最初は先輩がお客さま対応をします。" : "お客さまと話すのが好きな方に向いています。"}`;
+    if (step < STEPS.length) {
+      quizApplied = true;
+      job = office ? 1 : 0;
+      refreshJob();
     }
   }
+  quizOptions.forEach((b) => (b.onclick = () => {
+    ans[b.dataset.q] = Number(b.dataset.a);
+    drawQuiz();
+  }));
+  $("quizReset").onclick = () => {
+    ans.length = 0;
+    if (quizApplied && step < STEPS.length) {
+      job = 0;
+      refreshJob();
+    }
+    quizApplied = false;
+    drawQuiz();
+    quizOptions[0].focus();
+  };
   // 募集要項
   const JOBS = ["設備スタッフ（正社員）", "事務・受付（パート）"];
   const REQ = [[["仕事内容", "住宅の給排水設備・空調設備の取り付け、修理、点検"], ["給与", "月給 24万〜38万円（経験・資格により決定）<br><span class='muted'>試用期間3か月は月給22万円</span>"], ["勤務時間", "8:00〜17:00（休憩60分）"], ["休日", "土日祝、夏季・年末年始休暇（年間休日118日）<br><span class='muted'>繁忙期は月1回程度の土曜出勤あり</span>"], ["待遇", "社会保険完備、資格取得費用の全額負担、作業着支給、賞与年2回（昨年実績 計3.2か月分）"], ["応募資格", "普通自動車免許（AT限定可）。経験・学歴は問いません"]],
     [["仕事内容", "電話・メールの受付、職人の予定管理、見積書・請求書の作成補助"], ["給与", "時給 1,150〜1,300円"], ["勤務時間", "9:00〜15:00 のうち1日4〜5時間（相談可）"], ["休日", "土日祝。週3日から勤務可"], ["待遇", "交通費支給、正社員への登用制度あり（実績あり）"], ["応募資格", "パソコンで文字入力ができる方"]]];
   let job = 0, reqTab = 0;
-  function drawReq() { $("reqTabs").innerHTML = JOBS.map((j, i) => `<button aria-pressed="${i === reqTab}">${j}</button>`).join(""); $("reqTabs").querySelectorAll("button").forEach((b, i) => (b.onclick = () => { reqTab = i; drawReq(); })); $("reqTable").innerHTML = REQ[reqTab].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join(""); }
+  $("reqTabs").innerHTML = JOBS.map((j, i) => `<button type="button" data-tab="${i}" aria-pressed="${i === reqTab}">${j}</button>`).join("");
+  const reqOptions = [...$("reqTabs").querySelectorAll("button")];
+  reqOptions.forEach((b) => (b.onclick = () => { reqTab = Number(b.dataset.tab); drawReq(); }));
+  function drawReq() {
+    reqOptions.forEach((b, i) => b.setAttribute("aria-pressed", String(i === reqTab)));
+    $("reqTable").innerHTML = REQ[reqTab].map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("");
+  }
   // 応募フォーム（3ステップ）
   const F = { style: "会社で面接", name: "", age: "", tel: "", mail: "", memo: "" }; let step = 0;
   const STEPS = ["希望", "連絡先", "確認"];
-  function drawForm() {
-    const f = $("form"), e = fmt.esc;
-    const bar = `<div class="steps">${STEPS.map((s, i) => `<div class="${i <= step ? "on" : ""}"><i></i><span>${i + 1}. ${s}</span></div>`).join("")}</div>`;
+  const f = $("form");
+  function readFields() {
+    f.querySelectorAll("[data-f]").forEach((el) => { F[el.dataset.f] = el.value; });
+  }
+  function refreshJob() {
+    f.querySelectorAll("[data-job]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.job) === job)));
+    const summary = $("jobSummary");
+    if (summary) summary.textContent = JOBS[job];
+  }
+  function drawForm(focus = false) {
+    const e = fmt.esc;
+    const bar = `<div class="steps">${STEPS.map((s, i) => `<div class="${i <= step ? "on" : ""}" ${i === step ? 'aria-current="step" tabindex="-1"' : ""}><i></i><span>${i + 1}. ${s}</span></div>`).join("")}</div>`;
     let body = "";
     if (step === 0) body = `<div class="stack"><div class="field"><span class="label">希望する職種</span><div class="stack-sm">${JOBS.map((j, i) => `<button type="button" class="choice" data-job="${i}" aria-pressed="${i === job}">${icon(i ? "clipboard" : "tool")}${j}</button>`).join("")}</div></div>
       <div class="field"><span class="label">面接の形式</span><div class="row">${["会社で面接", "オンライン面接", "まずは見学だけ"].map((s) => `<button type="button" class="choice" style="flex:1;justify-content:center" data-style="${s}" aria-pressed="${s === F.style}">${s}</button>`).join("")}</div></div></div>`;
-    if (step === 1) body = `<div class="stack"><label class="field"><span class="label">お名前<span class="req">必須</span></span><input class="input" data-f="name" value="${e(F.name)}" autocomplete="name"><span class="error"></span></label>
-      <label class="field"><span class="label">年齢</span><input class="input" data-f="age" value="${e(F.age)}" inputmode="numeric" style="max-width:120px"><span class="error"></span></label>
-      <label class="field"><span class="label">電話番号<span class="req">必須</span></span><input class="input" data-f="tel" type="tel" value="${e(F.tel)}" autocomplete="tel" placeholder="090-0000-0000"><span class="error"></span></label>
-      <label class="field"><span class="label">メールアドレス</span><input class="input" data-f="mail" type="email" value="${e(F.mail)}" autocomplete="email"><span class="error"></span></label></div>`;
-    if (step === 2) body = `<div class="stack"><dl class="confirm"><dt>職種</dt><dd>${JOBS[job]}</dd><dt>面接</dt><dd>${F.style}</dd><dt>お名前</dt><dd>${e(F.name)}</dd><dt>年齢</dt><dd>${e(F.age) || "—"}</dd><dt>電話番号</dt><dd>${e(F.tel)}</dd><dt>メール</dt><dd>${e(F.mail) || "—"}</dd></dl>
+    if (step === 1) body = `<div class="stack"><label class="field"><span class="label">お名前<span class="req">必須</span></span><input class="input" data-f="name" aria-describedby="nameError" required value="${e(F.name)}" autocomplete="name"><span class="error" id="nameError"></span></label>
+      <label class="field"><span class="label">年齢</span><input class="input" data-f="age" aria-describedby="ageError" value="${e(F.age)}" inputmode="numeric" style="max-width:120px"><span class="error" id="ageError"></span></label>
+      <label class="field"><span class="label">電話番号<span class="req">必須</span></span><input class="input" data-f="tel" aria-describedby="telError" required type="tel" value="${e(F.tel)}" autocomplete="tel" placeholder="090-0000-0000"><span class="error" id="telError"></span></label>
+      <label class="field"><span class="label">メールアドレス</span><input class="input" data-f="mail" aria-describedby="mailError" type="email" value="${e(F.mail)}" autocomplete="email"><span class="error" id="mailError"></span></label></div>`;
+    if (step === 2) body = `<div class="stack"><dl class="confirm"><dt>職種</dt><dd id="jobSummary">${JOBS[job]}</dd><dt>面接</dt><dd>${F.style}</dd><dt>お名前</dt><dd>${e(F.name.trim())}</dd><dt>年齢</dt><dd>${F.age.trim() ? fmt.num(parseNum(F.age)) + "歳" : "—"}</dd><dt>電話番号</dt><dd>${e(F.tel.trim())}</dd><dt>メール</dt><dd>${e(F.mail) || "—"}</dd></dl>
       <label class="field"><span class="label">伝えておきたいこと（任意）</span><textarea class="textarea" data-f="memo" rows="3" placeholder="例：平日の夕方なら電話に出られます">${e(F.memo)}</textarea></label></div>`;
-    f.innerHTML = bar + body + `<div class="row" style="margin-top:24px">${step ? `<button type="button" class="btn btn-secondary btn-lg" id="back">戻る</button>` : ""}<button type="button" class="btn btn-primary btn-lg" style="flex:1" id="next">${step === 2 ? "この内容で応募する" : "次へ"}</button></div>`;
-    f.querySelectorAll("[data-job]").forEach((b) => (b.onclick = () => { job = +b.dataset.job; drawForm(); }));
-    f.querySelectorAll("[data-style]").forEach((b) => (b.onclick = () => { F.style = b.dataset.style; drawForm(); }));
-    f.querySelectorAll("[data-f]").forEach((el) => (el.oninput = () => (F[el.dataset.f] = el.value)));
-    if ($("back")) $("back").onclick = () => { step--; drawForm(); };
-    $("next").onclick = () => {
-      if (step === 1) { let ok = true; const set = (k, msg) => { const el = f.querySelector(`[data-f="${k}"]`); el.setAttribute("aria-invalid", msg ? "true" : "false"); el.parentElement.querySelector(".error").textContent = msg; if (msg) ok = false; };
-        set("name", F.name.trim() ? "" : "お名前を入力してください"); set("tel", /^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(F.tel.trim()) ? "" : "電話番号の形式をご確認ください（例：090-0000-0000）");
-        set("mail", !F.mail || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.mail) ? "" : "メールアドレスの形式をご確認ください"); set("age", !F.age || (+F.age >= 15 && +F.age <= 80) ? "" : "15〜80の数字で入力してください"); if (!ok) return; }
-      if (step < 2) { step++; drawForm(); return; }
-      f.innerHTML = `<div style="text-align:center;padding:20px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--mint);color:var(--accent);display:grid;place-items:center;margin:0 auto 16px">${icon("check", "i-lg")}</div><h3 style="font-size:20px">ご応募ありがとうございます</h3><p class="muted" style="margin-top:12px;font-size:14px;line-height:1.9">${fmt.esc(F.name)} 様<br>2営業日以内に、採用担当の原田からお電話します。</p></div>`;
-    };
+    f.innerHTML = bar + body + `<div class="row" style="margin-top:24px">${step ? `<button type="button" class="btn btn-secondary btn-lg" id="back">戻る</button>` : ""}<button type="submit" class="btn btn-primary btn-lg" style="flex:1" id="next">${step === 2 ? "この内容で応募する" : "次へ"}</button></div>`;
+    f.querySelectorAll("[data-job]").forEach((b) => (b.onclick = () => {
+      job = Number(b.dataset.job);
+      quizApplied = false;
+      refreshJob();
+    }));
+    const styles = [...f.querySelectorAll("[data-style]")];
+    styles.forEach((b) => (b.onclick = () => {
+      F.style = b.dataset.style;
+      styles.forEach((option) => option.setAttribute("aria-pressed", String(option === b)));
+    }));
+    if ($("back")) $("back").onclick = () => { readFields(); step--; drawForm(true); };
+    if (focus) (f.querySelector("input") || f.querySelector("[aria-current]")).focus();
   }
-  drawQuiz(); drawReq(); drawForm();
+  function showError(el, message) {
+    if (message) el.setAttribute("aria-invalid", "true");
+    else el.removeAttribute("aria-invalid");
+    $(el.getAttribute("aria-describedby")).textContent = message;
+  }
+  f.oninput = (event) => {
+    if (event.target.hasAttribute("aria-invalid")) showError(event.target, "");
+  };
+  f.onsubmit = (event) => {
+    event.preventDefault();
+    if (step >= STEPS.length) return;
+    readFields();
+    if (step === 1) {
+      const get = (key) => f.querySelector(`[data-f="${key}"]`);
+      const phone = F.tel.trim().normalize("NFKC");
+      const age = parseNum(F.age);
+      showError(get("name"), F.name.trim() ? "" : "お名前を入力してください。");
+      showError(get("age"), !F.age.trim() || (Number.isInteger(age) && age >= 15 && age <= 80) ? "" : "年齢は15〜80歳の範囲で入力してください。");
+      showError(get("tel"), /^0[\d -]+$/.test(phone) && /^\d{10,11}$/.test(phone.replace(/[ -]/g, "")) ? "" : "電話番号をご確認ください。");
+      showError(get("mail"), get("mail").validity.typeMismatch ? "メールアドレスをご確認ください。" : "");
+      const invalid = f.querySelector('[aria-invalid="true"]');
+      if (invalid) { invalid.focus(); return; }
+    }
+    step++;
+    if (step < STEPS.length) { drawForm(true); return; }
+    f.innerHTML = `<div style="text-align:center;padding:20px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--mint);color:var(--accent);display:grid;place-items:center;margin:0 auto 16px">${icon("check", "i-lg")}</div><h3 tabindex="-1" style="font-size:20px">ご応募ありがとうございます</h3><p class="muted" style="margin-top:12px;font-size:14px;line-height:1.9">${fmt.esc(F.name.trim())} 様<br>2営業日以内に、採用担当の原田からお電話します。</p></div>`;
+    f.querySelector("h3").focus();
+  };
+  drawReq(); drawForm();
 </script>
 </body>
 </html>

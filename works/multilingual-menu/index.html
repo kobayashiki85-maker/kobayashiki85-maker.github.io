@@ -25,14 +25,17 @@
   .langbar .tr { height: 8px; border-radius: 99px; background: var(--sunken); overflow: hidden; } .langbar .tr i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
   .langbar b { text-align: right; font-family: var(--font-num); }
   .tr-st { display: inline-flex; gap: 3px; } .tr-st i { width: 18px; height: 6px; border-radius: 3px; background: var(--success); } .tr-st i.no { background: var(--gray-200); }
+  .price-error { min-width: 12ch; margin-top: 4px; text-align: left; }
+  .price-error:empty { display: none; }
   .price-in { width: 92px; text-align: right; height: 32px; font-family: var(--font-num); }
 
   .phone { position: sticky; top: 64px; width: 100%; max-width: 390px; margin: 0 auto; background: #101010; border-radius: 48px; padding: 11px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.55); }
   .screen { border-radius: 38px; overflow: hidden; height: min(780px, calc(100vh - 110px)); background: #faf7f2; position: relative; display: flex; flex-direction: column; }
   .m-head { background: #1b1513; color: #f5ede2; padding: 30px 20px 16px; }
-  .m-head .brand { display: flex; align-items: baseline; justify-content: space-between; }
+  .m-head .brand { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; column-gap: 8px; }
   .m-head .brand b { font-family: "Shippori Mincho", serif; font-size: 28px; font-weight: 800; letter-spacing: .12em; }
   .m-head .brand span { font-size: 11px; color: #b3a493; letter-spacing: .06em; }
+  .m-table { color: #f5ede2; font-size: 12px; margin-top: 4px; }
   .langs { display: flex; gap: 6px; margin-top: 14px; }
   .langs button { flex: 1; height: 32px; border-radius: 8px; border: 1px solid #3b302b; background: transparent; color: #d6c9b8; font-size: 12.5px; font-weight: 600; cursor: pointer; }
   .langs button[aria-pressed="true"] { background: #f5ede2; color: #1b1513; border-color: #f5ede2; }
@@ -41,10 +44,9 @@
   .diet button { flex: none; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid #e3d7c6; background: #fff; font-size: 12px; font-weight: 600; color: #6b5d50; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
   .diet button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
   .m-cat { padding: 18px 18px 6px; font-size: 12px; font-weight: 700; letter-spacing: .14em; color: #9a8873; text-transform: uppercase; }
-  .dish { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 14px 18px; border-bottom: 1px solid #efe6d9; }
-  .dish.off { display: none; }
+  .dish { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 14px 18px; border-bottom: 1px solid #efe6d9; }
   .tile { width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center; font-family: "Shippori Mincho", serif; font-size: 28px; font-weight: 800; color: #fff; }
-  .dish .t { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .dish .t { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; }
   .dish h3 { font-size: 15px; font-weight: 700; line-height: 1.35; } .dish .p { font-family: var(--font-num); font-weight: 700; font-size: 14.5px; white-space: nowrap; }
   .dish .ja { font-size: 11px; color: #9a8873; margin-top: 2px; } .dish p { font-size: 12.5px; color: #5f5246; margin-top: 6px; line-height: 1.6; }
   .dish .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; } .dish .chips span { font-size: 10.5px; padding: 2px 7px; border-radius: 4px; background: #f1e9dd; color: #6b5d50; font-weight: 600; }
@@ -53,13 +55,17 @@
   .qty button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #e3d7c6; background: #fff; display: grid; place-items: center; cursor: pointer; color: #1b1513; }
   .qty button.add { background: #1b1513; color: #fff; border-color: #1b1513; } .qty b { font-family: var(--font-num); min-width: 14px; text-align: center; }
   .order { position: absolute; left: 12px; right: 12px; bottom: 14px; height: 52px; border-radius: 16px; border: 0; background: var(--accent); color: #fff; font-weight: 700; font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; cursor: pointer; box-shadow: 0 10px 24px -8px rgba(194,54,29,.6); transition: transform .2s, opacity .2s; }
-  .order[hidden] { display: flex; transform: translateY(80px); opacity: 0; pointer-events: none; }
+  .order[hidden] { display: none; }
   .order .cnt { background: rgba(255,255,255,.22); border-radius: 999px; padding: 2px 10px; font-family: var(--font-num); }
-  .sheet { position: absolute; inset: 0; background: #fff; transform: translateY(100%); transition: transform .35s var(--ease); display: flex; flex-direction: column; z-index: 5; }
-  .sheet.on { transform: none; }
+  .sheet { position: absolute; inset: 0; margin: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; background: #fff; color: var(--text); z-index: 5; }
+  .sheet[open] { display: flex; flex-direction: column; animation: fade-in .3s var(--ease); }
   .sheet .s-h { padding: 26px 20px 14px; border-bottom: 1px solid #eee; } .sheet .s-h b { font-size: 16px; } .sheet .s-h p { font-size: 12.5px; color: #777; margin-top: 4px; }
   .sheet .s-b { flex: 1; overflow-y: auto; padding: 8px 20px; }
   .sheet .line { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0; border-bottom: 1px dashed #ddd; font-size: 24px; font-weight: 900; }
+  .sheet .line { gap: 8px; font-size: clamp(17px, 4.5vw, 24px); }
+  .sheet .line > span:last-child { white-space: nowrap; }
+  .sheet .s-f .row .btn { flex: 1; }
+  @media (max-width: 480px) { .order { padding: 0 12px; gap: 6px; font-size: 13px; } }
   .sheet .line small { display: block; font-size: 11px; font-weight: 500; color: #999; }
   .sheet .s-f { padding: 16px 20px 22px; border-top: 1px solid #eee; display: grid; gap: 10px; }
   .sheet .tot { display: flex; justify-content: space-between; font-weight: 700; font-size: 17px; font-family: var(--font-num); }
@@ -86,10 +92,10 @@
       <div class="table-wrap"><table class="table"><thead><tr><th>品目</th><th>分類</th><th>翻訳（英・中・韓）</th><th class="r">価格（税込）</th></tr></thead><tbody id="items"></tbody></table></div></div>
   </div>
   <div class="phone-col"><div class="phone"><div class="screen">
-    <div class="m-head"><div class="brand"><b>ほむら</b><span id="mSub"></span></div><div class="langs" id="langs"></div></div>
-    <div class="m-body"><div class="diet" id="diet"></div><div id="menu"></div></div>
+    <div class="m-head"><div class="brand"><b>ほむら</b><span id="mSub"></span></div><p class="m-table" id="mTable"></p><div class="langs" id="langs"></div></div>
+    <div class="m-body" id="menuBody"><div class="diet" id="diet"></div><div id="menu"></div></div>
     <button class="order" id="orderBtn" hidden></button>
-    <div class="sheet" id="sheet"></div>
+    <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle"></dialog>
   </div></div></div>
 </div>
 <script>
@@ -102,7 +108,7 @@
   };
   const AL = { wheat: { ja: "小麦", en: "wheat", zh: "小麦", ko: "밀" }, egg: { ja: "卵", en: "egg", zh: "鸡蛋", ko: "달걀" }, pork: { ja: "豚肉", en: "pork", zh: "猪肉", ko: "돼지고기" }, chicken: { ja: "鶏肉", en: "chicken", zh: "鸡肉", ko: "닭고기" }, soy: { ja: "大豆", en: "soy", zh: "大豆", ko: "대두" }, shrimp: { ja: "えび", en: "shrimp", zh: "虾", ko: "새우" } };
   const M = [
-    { id: "shoyu", cat: "ramen", k: "醤", c: "#7a3b22", price: 900, al: ["wheat", "pork", "soy", "egg"], n: { ja: "醤油らーめん", en: "Shoyu Ramen", zh: "酱油拉面", ko: "쇼유 라멘" }, d: { ja: "鶏と魚介のすっきりとしたスープ。店でいちばんの人気です。", en: "Clear chicken and seafood broth seasoned with soy sauce. Our most popular bowl.", zh: "以鸡肉和海鲜熬制的清爽酱油汤底，本店人气第一。", ko: "닭과 해산물로 우려낸 깔끔한 간장 국물. 가장 인기 있는 메뉴입니다." } },
+    { id: "shoyu", cat: "ramen", k: "醤", c: "#7a3b22", price: 900, al: ["wheat", "pork", "chicken", "soy", "egg"], n: { ja: "醤油らーめん", en: "Shoyu Ramen", zh: "酱油拉面", ko: "쇼유 라멘" }, d: { ja: "鶏と魚介のすっきりとしたスープ。店でいちばんの人気です。", en: "Clear chicken and seafood broth seasoned with soy sauce. Our most popular bowl.", zh: "以鸡肉和海鲜熬制的清爽酱油汤底，本店人气第一。", ko: "닭과 해산물로 우려낸 깔끔한 간장 국물. 가장 인기 있는 메뉴입니다." } },
     { id: "miso", cat: "ramen", k: "味", c: "#a5521d", price: 980, al: ["wheat", "pork", "soy"], spicy: true, n: { ja: "辛味噌らーめん", en: "Spicy Miso Ramen", zh: "辣味噌拉面", ko: "매운 미소 라멘" }, d: { ja: "三種の味噌に、自家製のラー油を合わせました。", en: "A blend of three miso pastes with our house-made chili oil.", zh: "三种味噌搭配自制辣油。", ko: "세 가지 미소에 직접 만든 고추기름을 더했습니다." } },
     { id: "shio", cat: "ramen", k: "塩", c: "#8a7a5a", price: 900, al: ["wheat", "chicken", "shrimp"], n: { ja: "えび塩らーめん", en: "Shrimp Shio Ramen", zh: "虾味盐拉面", ko: "새우 시오 라멘" }, d: { ja: "えびの香りを効かせた、あっさりとした塩味。", en: "Light salt-based broth with a rich shrimp aroma.", zh: "带有浓郁虾香的清淡盐味汤底。", ko: "새우 향이 진한 담백한 소금 맛 국물." } },
     { id: "veg", cat: "ramen", k: "菜", c: "#4c7a3c", price: 1050, al: ["wheat", "soy"], veg: true, n: { ja: "野菜のみの味噌らーめん", en: "Vegan Miso Ramen", zh: "纯素味噌拉面", ko: "비건 미소 라멘" }, d: { ja: "肉・魚・卵・乳を使わない、昆布と野菜のスープ。", en: "Kelp and vegetable broth. No meat, fish, egg or dairy.", zh: "海带与蔬菜熬制的汤底，不含肉、鱼、蛋和乳制品。", ko: "다시마와 채소 국물. 고기・생선・달걀・유제품을 사용하지 않았습니다." } },
@@ -113,43 +119,176 @@
     { id: "oolong", cat: "drink", k: "茶", c: "#6d5a3a", price: 320, al: [], veg: true, n: { ja: "ウーロン茶", en: "Oolong Tea", zh: "乌龙茶", ko: "우롱차" }, d: { ja: "冷たいお茶です。", en: "Iced, non-alcoholic.", zh: "冰镇乌龙茶，不含酒精。", ko: "차가운 무알코올 차입니다." } },
   ];
   const views = { ja: 41, en: 128, zh: 86, ko: 57 };
-  const nav = (navigator.language || "en").slice(0, 2);
-  let lang = L[nav] && nav !== "ja" && !IS_THUMB ? nav : "en", diet = "all"; const cart = {};
+  const labels = {
+    ja: { table: (n) => `テーブル ${n}`, add: (n) => `${n}を1点追加`, remove: (n) => `${n}を1点減らす`, empty: "条件に合う品目がありません。", noOrder: "注文はまだありません。", clear: "注文をクリア", confirm: "このテーブルの注文内容をすべて削除します。" },
+    en: { table: (n) => `Table ${n}`, add: (n) => `Add one ${n}`, remove: (n) => `Remove one ${n}`, empty: "No dishes match this filter.", noOrder: "Your order is empty.", clear: "Clear order", confirm: "Remove all items from this table’s order?" },
+    zh: { table: (n) => `${n}号桌`, add: (n) => `添加一份${n}`, remove: (n) => `减少一份${n}`, empty: "没有符合条件的菜品。", noOrder: "尚未点餐。", clear: "清空订单", confirm: "要清空本桌的订单吗？" },
+    ko: { table: (n) => `${n}번 테이블`, add: (n) => `${n} 1개 추가`, remove: (n) => `${n} 1개 빼기`, empty: "조건에 맞는 메뉴가 없습니다.", noOrder: "아직 주문한 메뉴가 없습니다.", clear: "주문 비우기", confirm: "이 테이블의 주문을 모두 지울까요?" },
+  };
+  const requestedTable = new URLSearchParams(location.search).get("table");
+  const validTable = (value) => /^(?:[1-9]|10)$/.test(value);
+  let tableNumber = validTable(requestedTable) ? requestedTable : "1";
+  const nav = (navigator.language || "ja").slice(0, 2);
+  let lang = IS_THUMB ? "en" : Object.hasOwn(L, nav) ? nav : "ja";
+  let diet = "all";
+  const maxQuantity = 99;
+  const orderKey = (number) => `homura-order-${number}`;
+  const carts = new Map();
+  function cartFor(number) {
+    if (carts.has(number)) return carts.get(number);
+    const data = store.get(orderKey(number), {});
+    const order = {};
+    if (data && typeof data === "object" && !Array.isArray(data)) {
+      M.forEach(({ id }) => {
+        if (Number.isInteger(data[id]) && data[id] > 0 && data[id] <= maxQuantity) order[id] = data[id];
+      });
+    }
+    carts.set(number, order);
+    return order;
+  }
+  let cart = cartFor(tableNumber);
+  const sheet = $("sheet"), orderButton = $("orderBtn"), menu = $("menu");
+  const orderTotals = () => M.reduce(([count, total], { id, price }) => [
+    count + (cart[id] || 0), total + (cart[id] || 0) * price,
+  ], [0, 0]);
   function drawPhone() {
-    const t = L[lang]; $("mSub").textContent = t.sub;
-    $("langs").innerHTML = Object.entries(L).map(([k, v]) => `<button data-l="${k}" aria-pressed="${k === lang}">${v.n}</button>`).join("");
-    $("langs").querySelectorAll("button").forEach((b) => (b.onclick = () => { lang = b.dataset.l; views[lang]++; drawPhone(); drawAdmin(); }));
-    const F = [["all", t.all], ["veg", t.veg, "leaf"], ["wheat", t.no(AL.wheat[lang])], ["egg", t.no(AL.egg[lang])], ["pork", t.no(AL.pork[lang])], ["shrimp", t.no(AL.shrimp[lang])]];
-    $("diet").innerHTML = F.map(([k, v, ic]) => `<button data-k="${k}" aria-pressed="${k === diet}">${ic ? icon(ic, "i-sm") : ""}${v}</button>`).join("");
-    $("diet").querySelectorAll("button").forEach((b) => (b.onclick = () => { diet = b.dataset.k; drawPhone(); }));
-    const ok = (m) => diet === "all" || (diet === "veg" ? m.veg : !m.al.includes(diet));
-    $("menu").innerHTML = ["ramen", "side", "drink"].map((c) => `<div class="m-cat">${t.cat[c]}</div>` + M.filter((m) => m.cat === c).map((m) => `
-      <div class="dish ${ok(m) ? "" : "off"}"><div class="tile" style="background:${m.c}">${m.k}</div><div>
-        <div class="t"><h3>${m.n[lang]}</h3><span class="p">¥${m.price.toLocaleString()}</span></div>${lang !== "ja" ? `<div class="ja">${m.n.ja}</div>` : ""}<p>${m.d[lang]}</p>
-        <div class="chips">${m.veg ? `<span class="v">${t.veg}</span>` : ""}${m.spicy ? `<span class="h">${t.spicy}</span>` : ""}${m.al.map((a) => `<span>${AL[a][lang]}</span>`).join("")}</div>
-        <div class="qty">${cart[m.id] ? `<button data-m="${m.id}" data-d="-1" aria-label="-">${icon("minus", "i-sm")}</button><b>${cart[m.id]}</b>` : ""}<button class="add" data-m="${m.id}" data-d="1" aria-label="+">${icon("plus", "i-sm")}</button></div></div></div>`).join("")).join("");
-    $("menu").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { cart[b.dataset.m] = Math.max(0, (cart[b.dataset.m] || 0) + +b.dataset.d); drawPhone(); }));
-    const n = Object.values(cart).reduce((a, b) => a + b, 0), tot = M.reduce((a, m) => a + (cart[m.id] || 0) * m.price, 0), [l1, l2] = t.view(n, tot);
-    $("orderBtn").hidden = !n; $("orderBtn").innerHTML = `<span>${l1}</span><span class="cnt">${l2}</span>`;
-    $("orderBtn").onclick = () => {
-      $("sheet").innerHTML = `<div class="s-h"><b>${t.showT}</b><p>${t.showS}</p></div><div class="s-b"><p style="font-size:12px;color:#999;margin-top:12px">ご注文 ・ テーブル ${$("table").value}</p>${M.filter((m) => cart[m.id]).map((m) => `<div class="line"><span>${m.n.ja}${lang !== "ja" ? `<small>${m.n[lang]}</small>` : ""}</span><span>× ${cart[m.id]}</span></div>`).join("")}</div>
-        <div class="s-f"><div class="tot"><span>${t.tot}</span><span>¥${tot.toLocaleString()}</span></div><button class="btn btn-secondary btn-lg" id="back">${t.back}</button></div>`;
-      $("sheet").classList.add("on"); $("back").onclick = () => $("sheet").classList.remove("on");
+    const t = L[lang], copy = labels[lang];
+    document.querySelector(".screen").lang = lang;
+    $("mSub").textContent = t.sub;
+    $("mTable").textContent = copy.table(tableNumber);
+    $("langs").innerHTML = Object.entries(L).map(([k, v]) => `<button type="button" data-l="${k}" lang="${k}" aria-pressed="${k === lang}">${v.n}</button>`).join("");
+    const filters = [["all", t.all], ["veg", t.veg, "leaf"], ["wheat", t.no(AL.wheat[lang])], ["egg", t.no(AL.egg[lang])], ["pork", t.no(AL.pork[lang])], ["shrimp", t.no(AL.shrimp[lang])]];
+    $("diet").innerHTML = filters.map(([k, v, ic]) => `<button type="button" data-k="${k}" aria-pressed="${k === diet}">${ic ? icon(ic, "i-sm") : ""}${v}</button>`).join("");
+    const visible = M.filter((m) => diet === "all" || (diet === "veg" ? m.veg : !m.al.includes(diet)));
+    menu.innerHTML = Object.keys(t.cat).map((c) => {
+      const dishes = visible.filter((m) => m.cat === c);
+      if (!dishes.length) return "";
+      return `<div class="m-cat">${t.cat[c]}</div>` + dishes.map((m) => {
+        const quantity = cart[m.id] || 0, name = m.n[lang];
+        return `<div class="dish"><div class="tile" style="background:${m.c}" aria-hidden="true">${m.k}</div><div>
+          <div class="t"><h3>${name}</h3><span class="p">${fmt.yen(m.price)}</span></div>${lang !== "ja" ? `<div class="ja" lang="ja">${m.n.ja}</div>` : ""}<p>${m.d[lang]}</p>
+          <div class="chips">${m.veg ? `<span class="v">${t.veg}</span>` : ""}${m.spicy ? `<span class="h">${t.spicy}</span>` : ""}${m.al.map((a) => `<span>${AL[a][lang]}</span>`).join("")}</div>
+          <div class="qty">${quantity ? `<button type="button" data-m="${m.id}" data-d="-1" aria-label="${fmt.esc(copy.remove(name))}">${icon("minus", "i-sm")}</button><b aria-live="polite">${quantity}</b>` : ""}<button type="button" class="add" data-m="${m.id}" data-d="1" aria-label="${fmt.esc(copy.add(name))}" ${quantity >= maxQuantity ? "disabled" : ""}>${icon("plus", "i-sm")}</button></div></div></div>`;
+      }).join("");
+    }).join("") || `<p class="empty">${copy.empty}</p>`;
+    const [count, total] = orderTotals(), [title, summary] = t.view(count, total);
+    orderButton.hidden = !count;
+    orderButton.innerHTML = `<span>${title}</span><span class="cnt">${summary}</span>`;
+    if (sheet.open) drawOrder();
+  }
+  $("langs").onclick = (event) => {
+    const button = event.target.closest("[data-l]");
+    if (!button) return;
+    lang = button.dataset.l;
+    views[lang]++;
+    drawPhone();
+    $("langs").querySelector('[aria-pressed="true"]').focus();
+    drawAdmin();
+  };
+  $("diet").onclick = (event) => {
+    const button = event.target.closest("[data-k]");
+    if (!button) return;
+    diet = button.dataset.k;
+    drawPhone();
+    $("diet").querySelector('[aria-pressed="true"]').focus();
+  };
+  menu.onclick = (event) => {
+    const button = event.target.closest("[data-m]");
+    if (!button || button.disabled) return;
+    const { m, d } = button.dataset;
+    const quantity = (cart[m] || 0) + Number(d);
+    if (quantity > 0) cart[m] = quantity;
+    else delete cart[m];
+    store.set(orderKey(tableNumber), cart);
+    drawPhone();
+    const direction = quantity === 0 ? 1 : quantity === maxQuantity ? -1 : d;
+    menu.querySelector(`[data-m="${m}"][data-d="${direction}"]`).focus();
+  };
+  function drawOrder() {
+    const t = L[lang], copy = labels[lang], [count, total] = orderTotals();
+    const lines = M.filter((m) => cart[m.id]).map((m) => `<div class="line"><span><span lang="ja">${m.n.ja}</span>${lang !== "ja" ? `<small>${m.n[lang]}</small>` : ""}</span><span>× ${cart[m.id]}</span></div>`).join("");
+    sheet.innerHTML = `<div class="s-h"><b id="sheetTitle">${t.showT}</b><p>${t.showS}</p></div><div class="s-b"><p style="font-size:12px;color:#777;margin-top:12px" lang="ja">ご注文 ・ テーブル ${tableNumber}</p>${lines || `<p class="empty">${copy.noOrder}</p>`}</div>
+      <div class="s-f"><div class="tot"><span>${t.tot}</span><span>${fmt.yen(total)}</span></div><div class="row"><button class="btn btn-danger" id="clearOrder" ${count ? "" : "disabled"}>${copy.clear}</button><button class="btn btn-primary" id="back" autofocus>${t.back}</button></div></div>`;
+    $("back").onclick = () => sheet.close();
+    $("clearOrder").onclick = () => {
+      const number = tableNumber;
+      ask(copy.clear, copy.confirm, copy.clear, true).then((confirmed) => {
+        if (!confirmed) return;
+        store.del(orderKey(number));
+        carts.delete(number);
+        if (tableNumber !== number) return;
+        cart = cartFor(number);
+        drawPhone();
+        $("back")?.focus();
+      });
+      document.querySelector('dialog.modal[open] [data-r="1"]')?.focus();
     };
   }
+  orderButton.onclick = () => {
+    drawOrder();
+    sheet.show();
+    for (const id of ["menuBody", "langs", "orderBtn"]) $(id).inert = true;
+    $("back").focus();
+  };
+  sheet.onclose = () => {
+    for (const id of ["menuBody", "langs", "orderBtn"]) $(id).inert = false;
+    if (document.activeElement !== $("table")) (orderButton.hidden ? $("langs").querySelector('[aria-pressed="true"]') : orderButton).focus();
+  };
   function drawAdmin() {
     const all = Object.values(views).reduce((a, b) => a + b, 0), mx = Math.max(...Object.values(views));
     $("kView").textContent = all.toLocaleString(); $("kForeign").textContent = Math.round(((all - views.ja) / all) * 100) + "%";
     $("kTr").textContent = M.length; $("kTrAll").textContent = M.length;
     $("langbar").innerHTML = Object.entries(L).sort((a, b) => views[b[0]] - views[a[0]]).map(([k, v]) => `<div class="row2"><span>${v.n}</span><div class="tr"><i style="width:${(views[k] / mx) * 100}%"></i></div><b>${Math.round((views[k] / all) * 100)}%</b></div>`).join("");
   }
-  $("items").innerHTML = M.map((m, i) => `<tr><td><b>${m.n.ja}</b><div class="muted">${m.n.en}</div></td><td><span class="badge">${L.ja.cat[m.cat]}</span></td><td><span class="tr-st" title="英・中・韓 翻訳済み"><i></i><i></i><i></i></span></td><td class="r"><input class="input price-in" data-i="${i}" value="${m.price}" inputmode="numeric" aria-label="${m.n.ja}の価格"></td></tr>`).join("");
-  $("items").querySelectorAll("input").forEach((f) => (f.onchange = () => { const v = parseInt(f.value, 10); if (!(v > 0)) { f.value = M[+f.dataset.i].price; toast("価格は1以上の数字で入力してください", "error"); return; } M[+f.dataset.i].price = v; drawPhone(); toast(`${M[+f.dataset.i].n.ja}の価格を¥${v.toLocaleString()}に変更しました（全言語に反映）`); }));
-  $("table").innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">テーブル ${i + 1}</option>`).join("");
-  function drawQR() { const url = location.href.split("?")[0].split("#")[0] + "?table=" + $("table").value;
-    if (typeof qrcode === "undefined") { $("qr").textContent = "ネットワークに接続するとQRコードが表示されます"; return; }
-    const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
-  $("table").onchange = drawQR; const tb = new URLSearchParams(location.search).get("table"); if (tb) $("table").value = tb;
+  $("items").innerHTML = M.map((m, i) => `<tr><td><b>${m.n.ja}</b><div class="muted">${m.n.en}</div></td><td><span class="badge">${L.ja.cat[m.cat]}</span></td><td><span class="tr-st" title="英・中・韓 翻訳済み"><i></i><i></i><i></i></span></td><td class="r"><div class="field"><input class="input price-in" data-i="${i}" value="${m.price}" inputmode="numeric" aria-label="${m.n.ja}の価格" aria-describedby="priceError${i}"><span class="error price-error" id="priceError${i}"></span></div></td></tr>`).join("");
+  const maxPrice = Math.floor(Number.MAX_SAFE_INTEGER / (maxQuantity * M.length));
+  $("items").querySelectorAll("input").forEach((field) => {
+    const dish = M[Number(field.dataset.i)], error = $(field.getAttribute("aria-describedby"));
+    field.onchange = () => {
+      const price = parseNum(field.value);
+      if (!Number.isInteger(price) || price <= 0 || price > maxPrice) {
+        field.setAttribute("aria-invalid", "true");
+        error.textContent = price > maxPrice ? "金額が大きすぎます。" : "価格を1円以上の整数で入力してください。";
+        field.focus();
+        return;
+      }
+      field.removeAttribute("aria-invalid");
+      error.textContent = "";
+      field.value = fmt.num(price);
+      if (price === dish.price) return;
+      dish.price = price;
+      drawPhone();
+      toast(`${dish.n.ja}の価格を${fmt.yen(price)}に変更しました。`);
+    };
+    field.onkeydown = (event) => {
+      if (event.key === "Enter") { event.preventDefault(); field.onchange(); }
+    };
+  });
+  const tableSelect = $("table");
+  tableSelect.innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">テーブル ${i + 1}</option>`).join("");
+  tableSelect.value = tableNumber;
+  function drawQR() {
+    const url = new URL(location.pathname, location.href);
+    url.searchParams.set("table", tableNumber);
+    if (typeof qrcode === "undefined") {
+      $("qr").textContent = "ネットワークに接続するとQRコードが表示されます。";
+      return;
+    }
+    const q = qrcode(0, "M");
+    q.addData(url.href);
+    q.make();
+    $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+  tableSelect.onchange = () => {
+    tableNumber = tableSelect.value;
+    cart = cartFor(tableNumber);
+    const url = new URL(location.href);
+    url.searchParams.set("table", tableNumber);
+    history.replaceState(null, "", url);
+    if (sheet.open) sheet.close();
+    drawPhone();
+    drawQR();
+  };
   drawPhone(); drawAdmin(); drawQR();
 </script>
 </body>
