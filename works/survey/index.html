@@ -51,8 +51,8 @@
     options.every((o) => typeof o === "string" && o.trim()) && new Set(options).size === options.length;
   function loadQuestions() {
     const saved = store.get(EDIT, null);
-    if (Array.isArray(saved) && saved.length && saved.every((q) => q && /^q\d+$/.test(q.id) &&
-        typeof q.id === "string" && Object.hasOwn(types, q.type) && typeof q.t === "string" && q.t.trim() &&
+    if (Array.isArray(saved) && saved.length && saved.every((q) => q && typeof q.id === "string" && /^q\d+$/.test(q.id) &&
+        typeof q.type === "string" && Object.hasOwn(types, q.type) && typeof q.t === "string" && q.t.trim() &&
         (q.type !== "choice" || validOptions(q.o))) && new Set(saved.map((q) => q.id)).size === saved.length) return saved;
     return QUESTIONS.map((q) => ({ ...q }));
   }
