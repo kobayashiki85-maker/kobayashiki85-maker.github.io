@@ -19,10 +19,10 @@
   .prog { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; } .prog .tr { flex: 1; height: 6px; background: var(--sunken); border-radius: 99px; overflow: hidden; } .prog .tr i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s var(--ease); }
   .prog span { font-family: var(--font-num); font-size: 13px; color: var(--text-3); font-weight: 600; }
   .q h2 { font-size: 20px; font-weight: 800; } .q > p { color: var(--text-2); font-size: 14px; margin: 6px 0 18px; }
-  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
   .opts .choice { padding: 14px 16px; align-items: flex-start; gap: 12px; } .opts .choice .ic { width: 38px; height: 38px; border-radius: 10px; background: var(--gray-100); color: var(--deep); display: grid; place-items: center; flex: none; }
   .opts .choice[aria-pressed="true"] .ic { background: var(--accent); color: #fff; } .opts b { display: block; font-size: 14.5px; } .opts small { color: var(--text-3); font-size: 12px; display: block; margin-top: 2px; line-height: 1.5; }
-  .nav { display: flex; gap: 10px; margin-top: 24px; }
+  .nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
   .res-head { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
   .res-head .big { font-size: 15px; } .res-head .big b { font-family: var(--font-num); font-size: 40px; color: var(--accent); margin: 0 4px; }
   .match { padding: 20px 0; border-bottom: 1px solid var(--gray-100); display: grid; grid-template-columns: 48px 1fr; gap: 16px; }
@@ -37,6 +37,15 @@
   .cta { background: var(--deep); color: #fff; border-radius: var(--r-xl); padding: 28px; display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; } @media (max-width: 640px) { .cta { grid-template-columns: 1fr; } }
   .cta p { color: #b8c4e8; font-size: 14px; margin-top: 6px; } .cta .btn { background: #fff; color: var(--deep); }
   .note { display: flex; gap: 10px; font-size: 12.5px; color: var(--text-2); background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 16px; margin: 18px 0 60px; line-height: 1.8; } .note .i { color: var(--warning); flex: none; margin-top: 2px; }
+  .match > div { min-width: 0; }
+  @media print {
+    body { background: #fff; }
+    .w { max-width: none; padding: 0; }
+    .hero, .questions, .cta { display: none; }
+    .panel { border: 0; box-shadow: none; padding: 0; }
+    .match, .check, .flow, .note { break-inside: avoid; }
+    .match { animation: none; }
+  }
 </style>
 </head>
 <body data-work="subsidy-check">
@@ -61,15 +70,54 @@
     { name: "省エネ設備の補助金", ic: "zap", c: "#d97706", d: "空調・照明・冷蔵設備などを省エネ型に更新する費用を補助する種類の制度です。国のほか、自治体が独自に行うことも多くあります。", want: ["energy", "equip"], budget: ["b50", "b300", "b1000", "b1000p"] },
     { name: "賃上げ・人材育成の助成金", ic: "users", c: "#c2255c", d: "従業員の賃上げ、研修、非正規から正社員への転換などに対して支給される種類の制度です（主に雇用関係の助成金）。", want: ["wage", "hire"], budget: ["b50", "b300", "b1000", "b1000p"], staff: true },
     { name: "事業承継の補助金", ic: "refresh", c: "#0c8599", d: "事業の引き継ぎや、引き継ぎ後の新しい取り組みにかかる費用を補助する種類の制度です。", want: ["succ"], budget: ["b300", "b1000", "b1000p"] }];
-  const A = { want: [] }; let step = 0;
+  const DRAFT = "subsidy-check-draft";
+  function loadDraft() {
+    const draft = store.get(DRAFT, null);
+    if (draft && Number.isInteger(draft.step) && draft.step >= 0 && draft.step < QS.length && draft.answers &&
+        QS.every(({ k, multi, o }, i) => {
+          const value = draft.answers[k], allowed = (v) => o.some(([option]) => option === v);
+          if (multi) return Array.isArray(value) && value.every(allowed) &&
+            new Set(value).size === value.length && (i >= draft.step || value.length > 0);
+          return allowed(value) || (i >= draft.step && value === undefined);
+        })) return draft;
+    return { step: 0, answers: { want: [] } };
+  }
+  const draft = loadDraft(), A = draft.answers;
+  let step = draft.step;
+  const saveDraft = () => store.set(DRAFT, { step, answers: A });
   const isSmall = () => A.size === "s5" || (A.size === "s20" && ["make", "build", "other"].includes(A.biz));
   function q() {
     const Q = QS[step], sel = Q.multi ? A.want : [A[Q.k]];
-    $("box").innerHTML = `<div class="prog"><span>${step + 1} / ${QS.length}</span><div class="tr"><i style="width:${(step / QS.length) * 100 + 4}%"></i></div></div>
-      <div class="q fade-in"><h2>${Q.t}</h2><p>${Q.s}</p><div class="opts">${Q.o.map(([v, ic, l, s]) => `<button class="choice" data-v="${v}" aria-pressed="${sel.includes(v)}"><span class="ic">${icon(ic)}</span><span><b>${l}</b>${s ? `<small>${s}</small>` : ""}</span></button>`).join("")}</div></div>
-      <div class="nav">${step ? `<button class="btn btn-secondary btn-lg" id="back">${icon("arrowLeft", "i-sm")}戻る</button>` : ""}<span class="spacer"></span>${Q.multi || A[Q.k] ? `<button class="btn btn-primary btn-lg" id="next" ${Q.multi && !A.want.length ? "disabled" : ""}>${step === QS.length - 1 ? "結果を見る" : "次へ"}${icon("arrowRight", "i-sm")}</button>` : ""}</div>`;
-    $("box").querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { if (Q.multi) { const i = A.want.indexOf(b.dataset.v); i >= 0 ? A.want.splice(i, 1) : A.want.push(b.dataset.v); q(); } else { A[Q.k] = b.dataset.v; q(); setTimeout(() => (step < QS.length - 1 ? (step++, q()) : result()), 220); } }));
-    if ($("next")) $("next").onclick = () => (step < QS.length - 1 ? (step++, q()) : result()); if ($("back")) $("back").onclick = () => { step--; q(); };
+    $("box").innerHTML = `<div class="questions"><div class="prog"><span>${step + 1} / ${QS.length}</span><div class="tr"><i style="width:${(step / QS.length) * 100 + 4}%"></i></div></div>
+      <div class="q fade-in"><h2 tabindex="-1">${Q.t}</h2><p>${Q.s}</p><div class="opts">${Q.o.map(([v, ic, l, s]) => `<button class="choice" data-v="${v}" aria-pressed="${sel.includes(v)}"><span class="ic">${icon(ic)}</span><span><b>${l}</b>${s ? `<small>${s}</small>` : ""}</span></button>`).join("")}</div></div>
+      <div class="nav">${step ? `<button class="btn btn-secondary btn-lg" id="back">${icon("arrowLeft", "i-sm")}戻る</button>` : ""}<span class="spacer"></span>${Q.multi || A[Q.k] ? `<button class="btn btn-primary btn-lg" id="next" ${Q.multi && !A.want.length ? "disabled" : ""}>${step === QS.length - 1 ? "結果を見る" : "次へ"}${icon("arrowRight", "i-sm")}</button>` : ""}</div></div>`;
+    const focusQuestion = () => $("box").querySelector("h2").focus();
+    const advance = () => {
+      if (step === QS.length - 1) { result(); return; }
+      step++;
+      saveDraft();
+      q();
+      focusQuestion();
+    };
+    $("box").querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => {
+      const value = b.dataset.v;
+      if (Q.multi) {
+        A.want = A.want.includes(value) ? A.want.filter((v) => v !== value) : [...A.want, value];
+        saveDraft();
+        b.setAttribute("aria-pressed", A.want.includes(value));
+        $("next").disabled = !A.want.length;
+      } else {
+        A[Q.k] = value;
+        if (step < QS.length - 1) advance();
+        else {
+          saveDraft();
+          q();
+          $("box").querySelector('[aria-pressed="true"]').focus();
+        }
+      }
+    }));
+    if ($("next")) $("next").onclick = advance;
+    if ($("back")) $("back").onclick = () => { step--; saveDraft(); q(); focusQuestion(); };
   }
   function score(t) { let s = 0; const why = []; const hit = t.want.filter((w) => A.want.includes(w));
     if (hit.length) { s += 50 + 10 * (hit.length - 1); why.push(["ok", "取り組みたいことが補助の対象と合っています"]); } else { s += 5; why.push(["no", "取り組みたいことと対象が異なります"]); }
@@ -80,10 +128,12 @@
     if (t.plan && A.plan === "no") why.push(["warn", "計画書の質が重視されるため、専門家の支援があると安心です"]);
     return { t, s: Math.max(0, Math.min(100, s)), why }; }
   function result() {
+    store.del(DRAFT);
     const res = TYPES.map(score).sort((a, b) => b.s - a.s), good = res.filter((r) => r.s >= 60).length;
     const LIST = ["履歴事項全部証明書（法人）または開業届の控え（個人）", "直近の決算書または確定申告書", "国の電子申請で使う「GビズIDプライム」のアカウント（発行に時間がかかる場合があるため早めに）", "導入したいものの見積書（できれば複数社）", A.plan === "yes" ? "既存の事業計画書を最新の内容に更新する" : "「何に使い、売上や作業時間がどう改善するか」をA4一枚にまとめる", "地域の商工会・商工会議所、または自治体の産業振興窓口に相談する"];
     $("box").innerHTML = `<div class="prog"><span>結果</span><div class="tr"><i style="width:100%"></i></div></div>
-      <div class="res-head"><div class="big">相性のよい補助金の種類<b>${good}</b>件</div><span class="spacer"></span><button class="btn btn-secondary" id="redo">${icon("refresh", "i-sm")}最初からやり直す</button></div>
+      <div class="res-head"><h2 class="big" tabindex="-1" id="result-title">相性のよい補助金の種類<b>${good}</b>件</h2><div class="row no-print"><button class="btn btn-primary" id="print">${icon("printer", "i-sm")}結果を印刷</button><button class="btn btn-secondary" id="redo">${icon("refresh", "i-sm")}最初からやり直す</button></div></div>
+      ${good ? "" : '<p class="empty">相性のよい種類はありませんでした。各制度の条件と、申請に向けた準備をご確認ください。</p>'}
       ${res.map((r) => { const lv = r.s >= 75 ? ["badge-success", "相性 ◎", 5] : r.s >= 50 ? ["badge-warning", "相性 ○", 3] : ["", "相性 △", 1];
         return `<div class="match fade-in"><span class="ic" style="background:color-mix(in srgb, ${r.t.c} 12%, #fff);color:${r.t.c}">${icon(r.t.ic)}</span><div><div class="t"><h3>${r.t.name}</h3><span class="badge ${lv[0]}">${lv[1]}</span></div>
           <div class="meter">${[1, 2, 3, 4, 5].map((n) => `<i style="${n <= Math.round(r.s / 20) ? `background:${r.t.c}` : ""}"></i>`).join("")}</div><p>${r.t.d}</p>
@@ -91,8 +141,10 @@
       <h3 style="font-size:16px;margin:28px 0 12px">今から準備できること</h3><div class="stack-sm">${LIST.map((c) => `<label class="check"><input type="checkbox"><span>${c}</span></label>`).join("")}</div>
       <h3 style="font-size:16px;margin:28px 0 12px">申請までの一般的な流れ</h3><div class="flow"><div><b>1. 情報収集</b>公募要領を確認</div><div><b>2. 準備</b>見積書・書類をそろえる</div><div><b>3. 申請</b>事業計画を提出</div><div><b>4. 採択・実施</b>購入・支払い</div><div><b>5. 実績報告</b>報告後に入金</div></div>
       <div class="cta" style="margin-top:28px"><div><b style="font-size:17px">事業計画書づくりを、一緒に進めませんか？</b><p>診断結果をもとに、使える可能性のある制度を個別にお調べします。初回のご相談は無料です。</p></div><button class="btn btn-lg" id="consult">無料相談を予約する</button></div>`;
-    $("redo").onclick = () => { step = 0; Object.keys(A).forEach((k) => delete A[k]); A.want = []; q(); };
-    $("consult").onclick = (ev) => { ev.target.outerHTML = `<span class="badge badge-success" style="height:32px;padding:0 14px">${icon("check", "i-sm")}受け付けました（回答内容つきで担当者に通知されます）</span>`; };
+    $("redo").onclick = () => { step = 0; Object.keys(A).forEach((k) => delete A[k]); A.want = []; q(); $("box").querySelector("h2").focus(); };
+    $("print").onclick = () => window.print();
+    $("consult").onclick = () => toast("相談をご希望の場合は、お近くの相談窓口へお問い合わせください");
+    $("result-title").focus({ preventScroll: true });
     scrollTo({ top: 0, behavior: "smooth" });
   }
   q();
