@@ -133,6 +133,15 @@
   };
   window.toCSV = (rows) => "﻿" + rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
 
+  // ---------- 数字の読み取り（全角数字・カンマ・円記号・空白を許す。読めなければ NaN） ----------
+  window.parseNum = (v) => {
+    const s = String(v ?? "").normalize("NFKC").replace(/[,，、¥￥円\s]/g, "");
+    return s === "" || !/^-?\d+(\.\d+)?$/.test(s) ? NaN : Number(s);
+  };
+
+  // ---------- Esc で閉じる・開いたら最初の入力欄へ（モーダル共通） ----------
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const d = [...document.querySelectorAll("dialog[open]")].pop(); if (d) { e.preventDefault(); d.close(); } } });
+
   // ---------- 決まった乱数（毎回同じ見本データを作るため） ----------
   window.seeded = (seed) => { let s = seed % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
