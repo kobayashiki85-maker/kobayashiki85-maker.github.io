@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../assets/ui.css">
 <style>
   :root { --accent: #b35c1e; --cream: #fbf4ea; --crust: #8a4513; }
-  .wrapx { display: grid; grid-template-columns: 1fr 380px; gap: 28px; align-items: start; } @media (max-width: 1150px) { .wrapx { grid-template-columns: 1fr; } .phone { order: -1; } }
+  .wrapx { display: grid; grid-template-columns: 1fr 380px; gap: 28px; align-items: start; } @media (max-width: 1150px) { .wrapx { grid-template-columns: 1fr; } .phone { order: -1; position: static; } }
   .phone { background: #121212; border-radius: 46px; padding: 10px; max-width: 380px; width: 100%; margin: 0 auto; box-shadow: var(--shadow-lg); position: sticky; top: 64px; }
   .screen { background: var(--cream); border-radius: 37px; height: 740px; overflow-y: auto; padding: 26px 18px 20px; position: relative; }
   .s-top { display: flex; justify-content: space-between; align-items: center; } .s-top b { font-family: "Fraunces", serif; font-size: 20px; color: var(--crust); } .s-top small { font-size: 11px; color: #9a7b5f; }
@@ -18,7 +18,7 @@
   .mcard::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 80% at 100% 0%, rgba(255,255,255,.22), transparent 60%); }
   .mcard .r1 { position: relative; display: flex; justify-content: space-between; align-items: flex-start; } .mcard .lv { font-size: 11px; letter-spacing: .14em; font-weight: 700; background: rgba(255,255,255,.18); padding: 3px 9px; border-radius: 999px; }
   .mcard .no { position: relative; font-family: var(--font-num); letter-spacing: .14em; font-size: 13px; margin-top: 4px; opacity: .85; }
-  .stamps { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin-top: 18px; }
+  .stamps { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-top: 18px; }
   .st { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,.5); display: grid; place-items: center; font-size: 11px; font-family: var(--font-num); color: rgba(255,255,255,.7); }
   .st.on { border: 0; background: #fff8ee; color: var(--accent); } .st.on svg { width: 60%; height: 60%; }
   .st.gift { border-color: #ffe39a; color: #ffe39a; } .st.pop { animation: pop .55s cubic-bezier(.3,1.6,.5,1); } @keyframes pop { from { transform: scale(0) rotate(-30deg); } }
@@ -30,8 +30,16 @@
   .cp .ic { width: 44px; height: 44px; border-radius: 12px; background: #fdecd6; color: var(--accent); display: grid; place-items: center; } .cp b { font-size: 13.5px; } .cp small { display: block; font-size: 11.5px; color: #9a7b5f; }
   .cp.used { opacity: .45; }
   .hist div { display: flex; justify-content: space-between; font-size: 12.5px; padding: 8px 2px; border-bottom: 1px solid #f0e2cf; color: #6b5440; } .hist b { font-family: var(--font-num); color: var(--accent); }
-  .ov { position: absolute; inset: 0; background: rgba(40,20,5,.55); display: none; place-items: center; z-index: 5; border-radius: 37px; } .ov.on { display: grid; animation: fade-in .3s; }
-  .ov .box { background: #fff; border-radius: 22px; padding: 26px 22px; text-align: center; width: 84%; } .ov .gift { width: 64px; height: 64px; border-radius: 50%; background: #fdecd6; color: var(--accent); display: grid; place-items: center; margin: 0 auto 12px; }
+  .mcard .msg, .hist div { gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
+  .cp > div { min-width: 0; overflow-wrap: anywhere; }
+  .form-error { color: var(--danger); font-size: 12px; }
+  .input-group:has([aria-invalid="true"]) { border-color: var(--danger); }
+  @media (max-width: 520px) {
+    .cp { grid-template-columns: 36px minmax(0, 1fr); gap: 8px; }
+    .cp .ic { width: 36px; height: 36px; }
+    .cp .btn { grid-column: 2; justify-self: start; }
+    .bars { gap: 6px; }
+  }
   .reg { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
   .bars { display: flex; align-items: flex-end; gap: 12px; height: 150px; } .bars div { flex: 1; display: grid; justify-items: center; gap: 6px; align-content: end; height: 100%; }
   .bars i { width: 100%; max-width: 40px; background: color-mix(in srgb, var(--accent) 22%, #fff); border-radius: 6px 6px 2px 2px; } .bars .cur i { background: var(--accent); } .bars span { font-size: 11px; color: var(--text-3); }
@@ -49,9 +57,9 @@
   <main class="app-main"><div class="app-top"><div><div class="crumb">ベーカリー KOMUGI</div><h1>会員と来店</h1></div></div>
     <div class="app-content"><div class="wrapx"><div class="stack">
       <div class="card"><div class="card-head"><h2>レジでスタンプを押す</h2><span class="sub" id="rule"></span></div><div class="card-body stack">
-        <div class="reg"><label class="field"><span class="label">お会計の金額（税込）</span><div class="input-group"><span class="muted">¥</span><input id="amount" value="1,280" inputmode="numeric"></div></label><button class="btn btn-primary btn-lg" id="give"><span data-icon="check"></span>スタンプを押す</button></div>
-        <div class="row" style="gap:16px"><label class="field" style="flex:1"><span class="label">スタンプの付け方</span><select class="select" id="per"><option value="500">500円ごとに1個</option><option value="1000" selected>1,000円ごとに1個</option><option value="0">来店1回につき1個</option></select></label><label class="field" style="flex:1"><span class="label">満了時の特典</span><input class="input" id="gift" value="お好きなパン1個"></label></div>
-        <p class="muted" style="font-size:12.5px">会員No.0388のお客さまのスマホ（右）にスタンプが付きます。本番では、お客さまがレジ横のQRコードを読み取るか、会員証をスキャンして付与します。</p></div></div>
+        <form class="reg" id="register" novalidate><div class="field"><label class="label" for="amount">お会計の金額（税込）</label><div class="input-group"><span class="muted" aria-hidden="true">¥</span><input id="amount" value="1,280" inputmode="numeric" required></div><span class="form-error" id="amountError" hidden></span></div><button class="btn btn-primary btn-lg" id="give"><span data-icon="check"></span>スタンプを押す</button></form>
+        <div class="row" style="gap:16px"><label class="field" style="flex:1;min-width:0"><span class="label">スタンプの付け方</span><select class="select" id="per"><option value="500">500円ごとに1個</option><option value="1000" selected>1,000円ごとに1個</option><option value="0">来店1回につき1個</option></select></label><div class="field" style="flex:1;min-width:0"><label class="label" for="gift">満了時の特典</label><input class="input" id="gift" value="お好きなパン1個" required><span class="error" id="giftError" hidden></span></div></div>
+        <div class="row"><button class="btn btn-secondary" id="undo" disabled>直前の付与を取り消す</button><span class="muted">付与先は会員 No.0388</span></div></div></div>
       <div class="kpis"><div class="card kpi"><div class="k-label" data-icon="users">会員数</div><div class="k-value">312<small>人</small></div><div class="k-foot">今月 <span class="delta-up">+18人</span></div></div>
         <div class="card kpi"><div class="k-label" data-icon="store">今月の会員来店</div><div class="k-value" id="kV"></div><div class="k-foot">先月比 <span class="delta-up">+9.9%</span></div></div>
         <div class="card kpi"><div class="k-label" data-icon="gift">特典の利用</div><div class="k-value" id="kU"></div><div class="k-foot">クーポン利用率 62%</div></div>
@@ -61,45 +69,179 @@
     </div>
     <div class="phone"><div class="screen" id="ph"></div></div></div></div></main>
 </div>
+<dialog class="modal" id="reward" aria-labelledby="rewardTitle">
+  <div class="modal-head"><h3 id="rewardTitle">スタンプが満了しました</h3></div>
+  <div class="modal-body" id="rewardMessage"></div>
+  <div class="modal-foot"><button class="btn btn-primary" id="rewardClose">クーポンを見る</button></div>
+</dialog>
 <script>
   const $ = (id) => document.getElementById(id);
   const KEY = "pf2-stamp", MAX = 10;
-  const BREAD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 14c0-5 3.6-8 8-8s8 3 8 8c0 2.2-1.8 4-4 4H8c-2.2 0-4-1.8-4-4Z" fill="currentColor" fill-opacity=".15"/><path d="M9 9.5l1.5 3M12.5 8.5l1.5 3.5M16 10l1 2.5"/></svg>`;
-  let S = store.get(KEY, null) || { stamps: 7, visits: 23, spent: 41820, coupons: [{ t: "ドリンク1杯 無料", used: false, exp: "12/31まで" }], hist: [[-2, 1, 980], [-7, 2, 2150], [-13, 1, 1020], [-20, 1, 1240]] };
+  const BREAD = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 14c0-5 3.6-8 8-8s8 3 8 8c0 2.2-1.8 4-4 4H8c-2.2 0-4-1.8-4-4Z" fill="currentColor" fill-opacity=".15"/><path d="M9 9.5l1.5 3M12.5 8.5l1.5 3.5M16 10l1 2.5"/></svg>`;
+  const addDays = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return fmt.iso(d); };
+  function expiryDate() {
+    const d = new Date(), day = d.getDate();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + 2);
+    const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, lastDay));
+    return fmt.iso(d);
+  }
+  function legacyExpiry(value) {
+    const match = /^(\d{1,2})\/(\d{1,2})まで$/.exec(value);
+    if (!match) return null;
+    const [, m, day] = match, now = new Date();
+    const candidates = [-1, 0, 1].map((offset) => new Date(now.getFullYear() + offset, +m - 1, +day));
+    candidates.sort((a, b) => Math.abs(a - now) - Math.abs(b - now));
+    const date = candidates[0];
+    return date.getMonth() === +m - 1 && date.getDate() === +day ? fmt.iso(date) : null;
+  }
+  const validDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && fmt.iso(new Date(v + "T00:00")) === v;
+  const count = (n) => Number.isSafeInteger(n) && n >= 0;
+  const stored = store.get(KEY, null);
+  let S;
+  if (stored && count(stored.stamps) && stored.stamps < 10000 && count(stored.visits) && count(stored.spent) &&
+    Array.isArray(stored.coupons) && stored.coupons.every((c) => c && typeof c.t === "string" && typeof c.used === "boolean" && (validDate(c.exp) || legacyExpiry(c.exp))) &&
+    Array.isArray(stored.hist) && stored.hist.every((r) => Array.isArray(r) &&
+      (validDate(r[0]) || Number.isInteger(r[0]) && r[0] <= 0 && r[0] >= -36500) && count(r[1]) && count(r[2]))) {
+    S = stored;
+    S.coupons.forEach((c) => { if (!validDate(c.exp)) c.exp = legacyExpiry(c.exp); });
+    S.hist = S.hist.map(([day, n, amount]) => [validDate(day) ? day : addDays(day), n, amount]);
+    // 旧データでは一度に複数枚を満了したときにスタンプが残っていた。
+    if (S.stamps >= MAX) {
+      const earned = Math.floor(S.stamps / MAX);
+      S.stamps %= MAX;
+      const t = S.coupons[0]?.t || "お好きなパン1個", exp = expiryDate();
+      S.coupons.unshift(...Array.from({ length: earned }, () => ({ t, used: false, exp })));
+      delete S.undo;
+    }
+    const undo = S.undo, entry = S.hist[0];
+    if (!(undo && entry && count(undo.before) && undo.before < MAX && count(undo.coupons) &&
+      undo.coupons === Math.floor((undo.before + entry[1]) / MAX) && undo.coupons <= S.coupons.length &&
+      S.stamps === (undo.before + entry[1]) % MAX && S.visits > 0 && S.spent >= entry[2])) delete S.undo;
+  } else {
+    S = { stamps: 7, visits: 23, spent: 41820, coupons: [{ t: "ドリンク1杯 無料", used: false, exp: addDays(7) }],
+      hist: [[-2, 1, 980], [-7, 2, 2150], [-13, 1, 1020], [-20, 1, 1240]].map(([day, n, amount]) => [addDays(day), n, amount]) };
+  }
   const save = () => store.set(KEY, S);
-  const rank = (v) => v >= 40 ? ["GOLD", 40, 40] : v >= 20 ? ["SILVER", 20, 40] : ["BRONZE", 0, 20];
-  const amount = () => parseInt($("amount").value.replace(/[^\d]/g, ""), 10) || 0;
+  if (S === stored) save();
+  const rank = (v) => v >= 40 ? ["ゴールド", 40] : v >= 20 ? ["シルバー", 40] : ["ブロンズ", 20];
+  const amount = () => parseNum($("amount").value);
+  function showError(id, message) {
+    const input = $(id), error = $(id + "Error");
+    error.textContent = message;
+    error.hidden = !message;
+    if (message) {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", error.id);
+    } else {
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+    }
+  }
   function phone(pop = -1) {
-    const [r, lo, hi] = rank(S.visits);
+    const [r, hi] = rank(S.visits), today = addDays(0), soon = addDays(7);
     $("ph").innerHTML = `<div class="s-top"><div><b>KOMUGI</b><small>Boulangerie ・ 森野</small></div>${icon("bell")}</div>
       <div class="mcard"><div class="r1"><div><div style="font-size:12px;opacity:.85">スタンプカード</div><div style="font-family:var(--font-num);font-size:28px;font-weight:800">${S.stamps}<span style="font-size:14px;opacity:.8"> / ${MAX}</span></div></div><span class="lv">${r}</span></div>
         <div class="stamps">${Array.from({ length: MAX }, (_, i) => `<div class="st ${i < S.stamps ? "on" : ""} ${i === MAX - 1 && i >= S.stamps ? "gift" : ""} ${i < S.stamps && pop >= 0 && i >= pop ? "pop" : ""}">${i < S.stamps ? BREAD : i === MAX - 1 ? icon("gift", "i-sm") : i + 1}</div>`).join("")}</div>
         <div class="msg"><span>あと<b style="font-size:16px"> ${MAX - S.stamps} </b>個で「${fmt.esc($("gift").value)}」</span><span class="no">No.0388</span></div></div>
-      <div class="qrbox"><svg viewBox="0 0 21 21" shape-rendering="crispEdges">${qrish()}</svg><div><b>レジでこの画面をご提示ください</b><small>${r === "GOLD" ? "最高ランクです" : `あと${hi - S.visits}回の来店で ${r === "BRONZE" ? "SILVER" : "GOLD"} ランク`}</small></div></div>
-      <div class="sec"><h3>使えるクーポン</h3>${S.coupons.length ? S.coupons.map((c, i) => `<div class="cp ${c.used ? "used" : ""}"><span class="ic">${icon("gift")}</span><div><b>${fmt.esc(c.t)}</b><small>${c.used ? "使用済み" : c.exp}</small></div>${c.used ? "" : `<button class="btn btn-primary btn-sm" data-c="${i}">使う</button>`}</div>`).join("") : `<p style="font-size:12.5px;color:#9a7b5f">まだクーポンはありません</p>`}</div>
-      <div class="sec"><h3>来店の記録</h3><div class="hist">${S.hist.slice(0, 5).map(([o, n, a]) => { const d = new Date(); d.setDate(d.getDate() + o); return `<div><span>${d.getMonth() + 1}/${d.getDate()} ・ ¥${a.toLocaleString()}</span><b>+${n}</b></div>`; }).join("")}</div></div>
-      <div class="ov" id="ov"><div class="box"><div class="gift">${icon("gift", "i-lg")}</div><b style="font-size:16px">スタンプが満了しました</b><p style="font-size:13px;color:#7a5c42;margin:8px 0 16px;line-height:1.7">「${fmt.esc($("gift").value)}」のクーポンを<br>お届けしました。</p><button class="btn btn-primary btn-block" id="ovc">クーポンを見る</button></div></div>`;
-    $("ph").querySelectorAll("[data-c]").forEach((b) => (b.onclick = async () => { if (await ask("クーポンを使いますか？", "店員がこの画面を確認してから「使う」を押してください。", "使う")) { S.coupons[+b.dataset.c].used = true; save(); phone(); stats(); toast("クーポンを使用しました"); } }));
+      <div class="qrbox"><svg viewBox="0 0 21 21" shape-rendering="crispEdges">${qrish()}</svg><div><b>レジでこの画面をご提示ください</b><small>${r === "ゴールド" ? "最高ランクです" : `あと${hi - S.visits}回の来店で ${r === "ブロンズ" ? "シルバー" : "ゴールド"} ランク`}</small></div></div>
+      <div class="sec"><h3>クーポン</h3>${S.coupons.map((c, i) => {
+        const expired = c.exp < today, available = !c.used && !expired;
+        const expiry = c.exp.slice(0, 4) === today.slice(0, 4) ? fmt.md(c.exp) : c.exp.replaceAll("-", "/");
+        return `<div class="cp ${available ? "" : "used"}"><span class="ic">${icon("gift")}</span><div><b>${fmt.esc(c.t)}</b>
+          <small>${c.used ? "使用済み" : expired ? "期限切れ" : `${expiry}まで`}</small>
+          ${available && c.exp <= soon ? '<span class="badge badge-warning">期限間近</span>' : ""}</div>
+          ${available ? `<button class="btn btn-primary btn-sm" data-c="${i}" aria-label="${fmt.esc(c.t)}のクーポンを使う">使う</button>` : ""}</div>`;
+      }).join("") || '<div class="empty">クーポンはありません</div>'}</div>
+      <div class="sec"><h3>来店の記録</h3><div class="hist">${S.hist.slice(0, 5).map(([day, n, a]) =>
+        `<div><span>${fmt.md(day)} ・ ${fmt.yen(a)}</span><b>+${n}</b></div>`).join("") || '<div class="empty">来店の記録はありません</div>'}</div></div>`;
+    $("ph").querySelectorAll("[data-c]").forEach((b) => (b.onclick = async () => {
+      const coupon = S.coupons[+b.dataset.c];
+      const decision = ask("クーポンを使いますか？", "店員が確認してから「使う」を押してください。", "使う");
+      document.querySelector('.modal[open] [data-r="1"]').focus();
+      if (await decision && !coupon.used && S.coupons.includes(coupon) && coupon.exp >= addDays(0)) {
+        coupon.used = true;
+        save();
+        phone();
+        stats();
+        toast("クーポンを使用しました");
+      }
+    }));
   }
   function qrish() { let s = ""; const r = seeded(388); for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) { const f = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13); const fin = f && (x % 6 === 0 || y % 6 === 0 || (x > 1 && x < 5 && y > 1 && y < 5) || (x > 15 && x < 19 && y > 1 && y < 5) || (x > 1 && x < 5 && y > 15 && y < 19) || x === 20 || y === 20 || x === 14 || y === 14); if (f ? fin && !(x === 6 && y > 13 && false) : r() < .45) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="#2a1a0c"/>`; } return s; }
-  function give() {
-    const a = amount(), per = +$("per").value, n = per ? Math.floor(a / per) : 1;
-    if (!a) return toast("お会計の金額を入力してください", "error");
-    if (!n) return toast(`${per.toLocaleString()}円ごとに1個のため、今回は付与されません`, "error");
-    const before = S.stamps; S.stamps += n; S.visits++; S.spent += a; S.hist.unshift([0, n, a]);
-    if (S.stamps >= MAX) { S.stamps -= MAX; const x = new Date(); x.setMonth(x.getMonth() + 2); S.coupons.unshift({ t: $("gift").value, used: false, exp: `${x.getMonth() + 1}/${x.getDate()}まで` }); save(); phone(); stats(); $("ov").classList.add("on"); $("ovc").onclick = () => $("ov").classList.remove("on"); return; }
-    save(); phone(before); stats(); toast(`スタンプを${n}個押しました`);
+  function give(ev) {
+    ev.preventDefault();
+    const a = amount(), per = Number($("per").value), gift = $("gift").value.trim();
+    const n = per ? Math.floor(a / per) : 1;
+    const amountError = !Number.isSafeInteger(a) || a <= 0 || a > 999999 || !Number.isSafeInteger(S.spent + a)
+      ? "金額を1〜999,999円の整数で入力してください"
+      : !n ? `${fmt.num(per)}円以上でスタンプが付きます` : "";
+    const giftError = gift ? "" : "満了時の特典を入力してください";
+    showError("amount", amountError);
+    showError("gift", giftError);
+    if (amountError || giftError) {
+      $(amountError ? "amount" : "gift").focus();
+      return;
+    }
+    const before = S.stamps, coupons = Math.floor((before + n) / MAX);
+    S.undo = { before, coupons };
+    S.stamps = (before + n) % MAX;
+    S.visits++;
+    S.spent += a;
+    S.hist.unshift([addDays(0), n, a]);
+    if (coupons) {
+      const exp = expiryDate();
+      S.coupons.unshift(...Array.from({ length: coupons }, () => ({ t: gift, used: false, exp })));
+    }
+    save();
+    phone(coupons ? 0 : before);
+    stats();
+    if (coupons) {
+      $("rewardMessage").textContent = `「${gift}」のクーポンを${coupons}枚発行しました。`;
+      $("reward").showModal();
+      $("rewardClose").focus();
+    } else {
+      toast(`スタンプを${n}個押しました`);
+    }
+  }
+  async function undoGrant() {
+    const last = S.undo;
+    if (!last) return;
+    const decision = ask("直前の付与を取り消しますか？", last.coupons ? "この会計で発行したクーポンも取り消されます。" : "スタンプと来店記録を元に戻します。", "取り消す", true);
+    document.querySelector('.modal[open] [data-r="1"]').focus();
+    if (!await decision || S.undo !== last) return;
+    const [, , a] = S.hist.shift();
+    S.stamps = last.before;
+    S.visits--;
+    S.spent -= a;
+    S.coupons.splice(0, last.coupons);
+    delete S.undo;
+    save();
+    phone();
+    stats();
+    $("give").focus();
+    toast("直前の付与を取り消しました");
   }
   function stats() {
+    $("undo").disabled = !S.undo;
     $("kV").innerHTML = `${(486 + S.visits - 23).toLocaleString()}<small>回</small>`; $("kU").innerHTML = `${37 + S.coupons.filter((c) => c.used).length}<small>回</small>`;
     $("rule").textContent = +$("per").value ? `${(+$("per").value).toLocaleString()}円ごとに1個` : "来店1回につき1個";
     const m = [312, 355, 401, 380, 442, 486 + S.visits - 23], mx = Math.max(...m), now = new Date();
     $("bars").innerHTML = m.map((v, i) => { const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1); return `<div class="${i === 5 ? "cur" : ""}"><span class="num">${v}</span><i style="height:${(v / mx) * 110}px"></i><span>${d.getMonth() + 1}月</span></div>`; }).join("");
-    const T = [["0021", 48, "今日", 86400], ["0107", 36, "2日前", 61200], ["0012", 29, "昨日", 52800], ["0388", S.visits, "今日", S.spent], ["0254", 22, "5日前", 39600]].sort((a, b) => b[1] - a[1]);
-    $("top").innerHTML = T.map(([no, v, l, s]) => `<tr${no === "0388" ? ' style="background:var(--accent-soft)"' : ""}><td class="num">No.${no}${no === "0388" ? ' <span class="badge badge-accent">デモの会員</span>' : ""}</td><td><span class="badge ${rank(v)[0] === "GOLD" ? "badge-warning" : ""}">${rank(v)[0]}</span></td><td class="r">${v}回</td><td>${l}</td><td class="r">${fmt.yen(s)}</td></tr>`).join("");
+    const T = [["0021", 48, "今日", 86400], ["0107", 36, "2日前", 61200], ["0012", 29, "昨日", 52800], ["0388", S.visits, S.hist[0] ? fmt.md(S.hist[0][0]) : "—", S.spent], ["0254", 22, "5日前", 39600]].sort((a, b) => b[1] - a[1]);
+    $("top").innerHTML = T.map(([no, v, l, s]) => `<tr${no === "0388" ? ' style="background:var(--accent-soft)"' : ""}><td class="num">No.${no}${no === "0388" ? ' <span class="badge badge-accent">表示中の会員</span>' : ""}</td><td><span class="badge ${rank(v)[0] === "ゴールド" ? "badge-warning" : ""}">${rank(v)[0]}</span></td><td class="r">${v}回</td><td>${l}</td><td class="r">${fmt.yen(s)}</td></tr>`).join("");
   }
-  $("give").onclick = give; $("amount").onkeydown = (ev) => ev.key === "Enter" && give();
-  $("amount").onblur = () => { const a = amount(); $("amount").value = a ? a.toLocaleString() : ""; };
+  $("register").onsubmit = give;
+  $("undo").onclick = undoGrant;
+  $("rewardClose").onclick = () => {
+    $("reward").close();
+    $("ph").querySelector("[data-c]")?.focus();
+  };
+  $("amount").onblur = () => {
+    const a = amount();
+    if (Number.isSafeInteger(a) && a > 0) $("amount").value = fmt.num(a);
+  };
   $("per").onchange = () => { stats(); phone(); }; $("gift").oninput = () => phone();
   phone(); stats();
 </script>

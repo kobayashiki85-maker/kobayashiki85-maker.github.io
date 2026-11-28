@@ -27,6 +27,16 @@
   .pain { display: inline-flex; gap: 2px; vertical-align: middle; margin-left: 6px; } .pain i { width: 10px; height: 6px; border-radius: 2px; background: var(--gray-150); } .pain i.on { background: var(--warning); }
   .chart text { fill: var(--text-3); font-size: 10px; font-family: var(--font-num); }
   .follow { display: grid; gap: 8px; } .follow .item { display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+  .head, .caution, .p-row, .follow .item, .bodymap, .visit { overflow-wrap: anywhere; }
+  .tags .badge { height: auto; min-height: 22px; white-space: normal; }
+  .bodymap .memo { white-space: pre-wrap; }
+  .bodymap [role="button"]:focus-visible { outline: 2px solid var(--accent); }
+  @media (max-width: 520px) {
+    .bodymap { grid-template-columns: 100px minmax(0, 1fr); gap: 12px; }
+    .follow .item { grid-template-columns: 36px minmax(0, 1fr); }
+    .follow .item > :last-child { grid-column: 2; justify-self: start; }
+    .p-row { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  }
 </style>
 </head>
 <body data-work="customer-karte">
@@ -49,34 +59,57 @@
   const PARTS = { neck: "首", shoulder: "肩", back: "背中", waist: "腰", knee: "ひざ", foot: "足" };
   const NOTE = ["可動域が広がってきた。ストレッチは継続。", "張りは残るが、痛みは軽減している。", "前回より姿勢が安定。", "デスクワークの時間が長い週だった様子。"];
   const mk = (i, name, kana, age, tel, iv, parts, memo, caution, likes) => { let d = 0; const v = iv.map((x, k) => { d += x; return { date: ago(d), menu: MENU[(k + i) % 4], pain: Math.min(5, 2 + Math.floor(k / 1.5)), note: k === iv.length - 1 ? "初回。問診と全身の確認。" : NOTE[(k + i) % NOTE.length] }; }); return { i, name, kana, age, tel, visits: v, parts, memo, caution, likes }; };
-  const C = [mk(0, "佐藤 美咲", "さとう みさき", 34, "090-1111-0001", [12, 14, 14, 21, 14, 30], ["shoulder", "neck"], "デスクワーク中心。スマホを見る時間が長い。", "", ["強めの圧", "アロマなし"]),
-    mk(1, "田中 健一", "たなか けんいち", 52, "090-1111-0002", [48, 30, 30, 28], ["waist", "knee"], "週末にゴルフ。起床時に腰が痛む。", "高血圧の薬を服用中", ["会話は少なめ"]),
-    mk(2, "鈴木 花子", "すずき はなこ", 68, "090-1111-0003", [6, 7, 7, 10, 7, 7, 14], ["knee", "foot"], "孫の世話で立ち仕事が多い。", "骨粗しょう症のため強い圧は禁止", ["やさしい圧", "世間話が好き"]),
-    mk(3, "高橋 翔", "たかはし しょう", 27, "090-1111-0004", [95, 21], ["back"], "ジムのトレーニングで背中を痛めた。", "", ["スポーツの話"]),
-    mk(4, "伊藤 由美", "いとう ゆみ", 45, "090-1111-0005", [20, 21, 21, 20, 22], ["shoulder", "waist"], "立ち仕事（美容師）。", "", ["ホットタオル"]),
-    mk(5, "渡辺 大輔", "わたなべ だいすけ", 39, "090-1111-0006", [62, 35, 30], ["neck", "back"], "長距離運転の仕事。", "", []),
-    mk(6, "山本 さくら", "やまもと さくら", 31, "090-1111-0007", [3, 28, 30, 30], ["waist"], "産後の骨盤ケア。", "", ["子連れ可の時間帯"])];
-  C.forEach((c) => { const ds = c.visits.map((v) => new Date(v.date)), gaps = ds.slice(0, -1).map((d, i) => (d - ds[i + 1]) / 864e5); c.avg = gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 30; });
-  const late = (c) => days(c.visits[0].date) - c.avg;
-  const status = (c) => late(c) > 30 ? ["danger", "しばらく来院なし"] : late(c) > 0 ? ["warning", "連絡の目安"] : ["success", "通院中"];
-  let view = "karte", cur = 0, q = "", contacted = new Set();
+  const initial = [mk(0, "佐藤 美咲", "さとう みさき", 34, "000-0000-0001", [12, 14, 14, 21, 14, 30], ["shoulder", "neck"], "デスクワーク中心。スマホを見る時間が長い。", "", ["強めの圧", "アロマなし"]),
+    mk(1, "田中 健一", "たなか けんいち", 52, "000-0000-0002", [48, 30, 30, 28], ["waist", "knee"], "週末にゴルフ。起床時に腰が痛む。", "高血圧の薬を服用中", ["会話は少なめ"]),
+    mk(2, "鈴木 花子", "すずき はなこ", 68, "000-0000-0003", [6, 7, 7, 10, 7, 7, 14], ["knee", "foot"], "孫の世話で立ち仕事が多い。", "骨粗しょう症のため強い圧は禁止", ["やさしい圧", "世間話が好き"]),
+    mk(3, "高橋 翔", "たかはし しょう", 27, "000-0000-0004", [95, 21], ["back"], "ジムのトレーニングで背中を痛めた。", "", ["スポーツの話"]),
+    mk(4, "伊藤 由美", "いとう ゆみ", 45, "000-0000-0005", [20, 21, 21, 20, 22], ["shoulder", "waist"], "立ち仕事（美容師）。", "", ["ホットタオル"]),
+    mk(5, "渡辺 大輔", "わたなべ だいすけ", 39, "000-0000-0006", [62, 35, 30], ["neck", "back"], "長距離運転の仕事。", "", []),
+    mk(6, "山本 さくら", "やまもと さくら", 31, "000-0000-0007", [3, 28, 30, 30], ["waist"], "産後の骨盤ケア。", "", ["子連れ可の時間帯"])];
+  const KEY = "pf2-customer-karte", stored = store.get(KEY, null);
+  const validDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && fmt.iso(new Date(value + "T00:00")) === value;
+  const strings = (items) => items.every((item) => typeof item === "string");
+  const validAge = (age) => Number.isInteger(age) && age >= 0 && age <= 120;
+  const C = Array.isArray(stored?.customers) && stored.customers.length && stored.customers.every((c) =>
+    c && Number.isSafeInteger(c.i) && c.i >= 0 && validAge(c.age) &&
+    strings([c.name, c.kana, c.tel, c.caution, c.memo]) && c.name.trim() && c.kana.trim() &&
+    Array.isArray(c.likes) && strings(c.likes) && Array.isArray(c.parts) && c.parts.every((p) => Object.hasOwn(PARTS, p)) &&
+    Array.isArray(c.visits) && c.visits.every((v) => v && validDate(v.date) && MENU.includes(v.menu) &&
+      Number.isInteger(v.pain) && v.pain >= 1 && v.pain <= 5 && typeof v.note === "string")) &&
+    new Set(stored.customers.map((c) => c.i)).size === stored.customers.length ? stored.customers : initial;
+  const contacted = new Set(C === stored?.customers && Array.isArray(stored.contacted) ? stored.contacted.filter((id) => C.some((c) => c.i === id)) : []);
+  const save = () => store.set(KEY, { customers: C, contacted: [...contacted] });
+  const updateAverage = (c) => {
+    const dates = [...new Set(c.visits.map((v) => v.date))];
+    c.avg = dates.length > 1 ? Math.round((new Date(dates[0]) - new Date(dates.at(-1))) / 864e5 / (dates.length - 1)) : 30;
+  };
+  C.forEach((c) => { c.visits.sort((a, b) => b.date.localeCompare(a.date)); updateAverage(c); });
+  const byId = (id) => C.find((c) => c.i === id);
+  const color = (id) => COLORS[id % COLORS.length];
+  const lastVisit = (c) => c.visits[0]?.date;
+  const late = (c) => lastVisit(c) ? days(lastVisit(c)) - c.avg : 0;
+  const status = (c) => !lastVisit(c) ? ["neutral", "来院記録なし"] : late(c) > 30 ? ["danger", "しばらく来院なし"] : late(c) > 0 ? ["warning", "連絡の目安"] : ["success", "通院中"];
+  const byName = (a, b) => a.kana.localeCompare(b.kana, "ja") || a.name.localeCompare(b.name, "ja");
+  let view = "karte", cur = C[0].i, q = "", sort = "oldest";
   function go(v) { view = v; document.querySelectorAll(".nav-item").forEach((n) => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")); render(); }
   document.querySelectorAll(".nav-item").forEach((n) => (n.onclick = () => go(n.dataset.v)));
   function render() { $("cF").textContent = C.filter((c) => late(c) > 0 && !contacted.has(c.i)).length || ""; (view === "karte" ? karte : follow)(); fillIcons(); }
   function karte() {
-    const c = C[cur], [lv, lb] = status(c), next = new Date(c.visits[0].date); next.setDate(next.getDate() + c.avg);
-    $("crumb").textContent = "カルテ"; $("title").textContent = "お客さまカルテ"; $("acts").innerHTML = `<button class="btn btn-primary" id="rec"><span data-icon="plus"></span>今日の施術を記録</button>`;
-    const rows = C.filter((x) => !q || (x.name + x.kana + x.tel).replace(/\s/g, "").includes(q.replace(/\s/g, "")));
+    const c = byId(cur), [lv, lb] = status(c);
+    const last = lastVisit(c), next = last ? new Date(last + "T00:00:00") : null;
+    if (next) next.setDate(next.getDate() + c.avg);
+    $("crumb").textContent = "カルテ"; $("title").textContent = "お客さまカルテ"; $("acts").innerHTML = `<button class="btn btn-primary" id="rec"><span data-icon="plus"></span>今日の施術を記録</button><button class="btn btn-secondary" id="newCustomer"><span data-icon="user"></span>お客さまを登録</button>`;
+    const rows = C.filter((x) => !q || (x.name + x.kana + x.tel).replace(/\s/g, "").includes(q.replace(/\s/g, ""))).sort(sort === "name" ? byName : (a, b) => (lastVisit(a) || "9999").localeCompare(lastVisit(b) || "9999") || byName(a, b));
     const pts = c.visits.slice().reverse(), W = 460, H = 150, X = (i) => 30 + (i * (W - 50)) / Math.max(1, pts.length - 1), Y = (p) => 14 + (5 - p) * ((H - 36) / 4);
     const hot = (p) => c.parts.includes(p) ? "#f59f00" : "#e9ecf1";
-    $("view").innerHTML = `<div class="split"><div class="card"><div class="card-head" style="padding:12px"><div class="input-group" style="flex:1"><span data-icon="search"></span><input id="q" placeholder="名前・ふりがな・電話" value="${e(q)}"></div></div><div class="plist">
-      ${rows.map((x) => { const [l2, b2] = status(x); return `<button class="p-row" data-i="${x.i}" aria-current="${x.i === cur}"><span class="avatar" style="background:${COLORS[x.i]}">${x.name[0]}</span><span><b>${x.name}</b><small>最終 ${days(x.visits[0].date)}日前 ・ ${x.visits.length}回</small></span>${x.caution ? `<span class="badge badge-danger" title="注意事項あり">${icon("alert", "i-sm")}</span>` : `<span class="badge badge-${l2}"><span class="dot"></span></span>`}</button>`; }).join("") || `<div class="empty">見つかりません</div>`}</div></div>
-      <div class="stack"><div class="card card-pad stack"><div class="head"><span class="avatar" style="background:${COLORS[c.i]}">${c.name[0]}</span><div><h2>${c.name} 様</h2><div class="sub">${c.kana} ・ ${c.age}歳 ・ ${c.tel}</div></div><span class="spacer"></span><span class="badge badge-${lv}"><span class="dot"></span>${lb}</span></div>
-        ${c.caution ? `<div class="caution">${icon("alert")}注意：${c.caution}</div>` : ""}
-        <div class="kpis"><div class="card kpi" style="box-shadow:none;background:var(--gray-50);border:0"><div class="k-label">来院回数</div><div class="k-value">${c.visits.length}<small>回</small></div></div><div class="card kpi" style="box-shadow:none;background:var(--gray-50);border:0"><div class="k-label">いつもの間隔</div><div class="k-value">${c.avg}<small>日</small></div></div>
-          <div class="card kpi" style="box-shadow:none;background:var(--gray-50);border:0"><div class="k-label">最後の来院</div><div class="k-value">${days(c.visits[0].date)}<small>日前</small></div></div>
-          <div class="card kpi" style="box-shadow:none;background:var(--gray-50);border:0">${late(c) > 0 ? `<div class="k-label">いつもより</div><div class="k-value" style="color:var(--warning)">${late(c)}<small>日 遅れ</small></div>` : `<div class="k-label">次回の目安</div><div class="k-value">${next.getMonth() + 1}/${next.getDate()}</div>`}</div></div></div>
-        <div class="cols"><div class="card"><div class="card-head"><h2>つらい部位と好み</h2><span class="sub">図を押して切り替え</span></div><div class="card-body bodymap">
+    $("view").innerHTML = `<div class="split"><div class="card"><div class="card-head" style="padding:12px"><div class="input-group" style="flex:1"><span data-icon="search"></span><input id="q" aria-label="名前・ふりがな・電話で検索" placeholder="名前・ふりがな・電話" value="${e(q)}"></div><select class="select" id="sort" aria-label="お客さまの並び順"><option value="oldest" ${sort === "oldest" ? "selected" : ""}>最終来院が古い順</option><option value="name" ${sort === "name" ? "selected" : ""}>名前順</option></select></div><div class="plist">
+      ${rows.map((x) => { const [l2] = status(x); return `<button class="p-row" data-i="${x.i}" aria-current="${x.i === cur}"><span class="avatar" style="background:${color(x.i)}">${e(x.name[0])}</span><span><b>${e(x.name)}</b><small>${lastVisit(x) ? `最終 ${days(lastVisit(x))}日前 ・ ${x.visits.length}回` : "来院記録なし"}</small></span>${x.caution ? `<span class="badge badge-danger" title="注意事項あり">${icon("alert", "i-sm")}</span>` : `<span class="badge badge-${l2}"><span class="dot"></span></span>`}</button>`; }).join("") || `<div class="empty">条件に合うお客さまはいません</div>`}</div></div>
+      <div class="stack"><div class="card card-pad stack"><div class="head"><span class="avatar" style="background:${color(c.i)}">${e(c.name[0])}</span><div><h2>${e(c.name)} 様</h2><div class="sub">${e(c.kana)} ・ ${c.age}歳 ・ ${e(c.tel)}</div></div><span class="spacer"></span><span class="badge badge-${lv}"><span class="dot"></span>${lb}</span></div>
+        ${c.caution ? `<div class="caution">${icon("alert")}注意：${e(c.caution)}</div>` : ""}
+        <div class="kpis"><div class="card kpi" style="box-shadow:none;background:var(--gray-50);border:0"><div class="k-label">来院回数</div><div class="k-value">${c.visits.length}<small>回</small></div></div><div class="card kpi" style="box-shadow:none;background:var(--gray-50);border:0"><div class="k-label">いつもの間隔</div><div class="k-value">${last ? `${c.avg}<small>日</small>` : "—"}</div></div>
+          <div class="card kpi" style="box-shadow:none;background:var(--gray-50);border:0"><div class="k-label">最後の来院</div><div class="k-value">${last ? `${days(last)}<small>日前</small>` : "—"}</div></div>
+          <div class="card kpi" style="box-shadow:none;background:var(--gray-50);border:0">${late(c) > 0 ? `<div class="k-label">いつもより</div><div class="k-value" style="color:var(--warning)">${late(c)}<small>日 遅れ</small></div>` : `<div class="k-label">次回の目安</div><div class="k-value">${next ? fmt.md(next) : "—"}</div>`}</div></div></div>
+        <div class="cols"><div class="card"><div class="card-head"><h2>つらい部位と好み</h2><button class="btn btn-secondary btn-sm" id="editNotes">好み・メモを編集</button></div><div class="card-body bodymap">
           <svg viewBox="0 0 120 240" width="150" aria-label="体の図"><g stroke="#fff" stroke-width="2">
             <circle cx="60" cy="24" r="16" fill="#e9ecf1"/><rect x="53" y="40" width="14" height="12" rx="3" fill="${hot("neck")}" data-p="neck"/>
             <path d="M28 54 Q60 46 92 54 L88 70 Q60 64 32 70 Z" fill="${hot("shoulder")}" data-p="shoulder"/><path d="M33 72 Q60 66 87 72 L84 108 L36 108 Z" fill="${hot("back")}" data-p="back"/>
@@ -84,36 +117,130 @@
             <rect x="37" y="136" width="20" height="44" rx="6" fill="#e9ecf1"/><rect x="63" y="136" width="20" height="44" rx="6" fill="#e9ecf1"/>
             <circle cx="47" cy="178" r="9" fill="${hot("knee")}" data-p="knee"/><circle cx="73" cy="178" r="9" fill="${hot("knee")}" data-p="knee"/>
             <rect x="39" y="188" width="16" height="36" rx="5" fill="#e9ecf1"/><rect x="65" y="188" width="16" height="36" rx="5" fill="#e9ecf1"/><rect x="34" y="222" width="22" height="10" rx="4" fill="${hot("foot")}" data-p="foot"/><rect x="64" y="222" width="22" height="10" rx="4" fill="${hot("foot")}" data-p="foot"/></g></svg>
-          <div class="stack-sm"><div class="tags">${c.parts.map((p) => `<span class="badge badge-warning">${PARTS[p]}</span>`).join("") || '<span class="muted">未設定</span>'}</div><p style="font-size:13.5px;line-height:1.8;margin-top:6px">${c.memo}</p><span class="label" style="margin-top:8px">施術の好み</span><div class="tags">${c.likes.map((l) => `<span class="badge">${l}</span>`).join("") || '<span class="muted">未記入</span>'}</div></div></div></div>
-        <div class="card"><div class="card-head"><h2>痛みの推移</h2><span class="sub">5段階（来院ごと）</span></div><div class="card-body chart"><svg viewBox="0 0 ${W} ${H}" width="100%">
+          <div class="stack-sm"><div class="tags">${c.parts.map((p) => `<span class="badge badge-warning">${PARTS[p]}</span>`).join("") || '<span class="muted">部位を選択してください</span>'}</div><p class="memo" style="font-size:13.5px;line-height:1.8;margin-top:6px">${e(c.memo) || '<span class="muted">メモなし</span>'}</p><span class="label" style="margin-top:8px">施術の好み</span><div class="tags">${c.likes.map((l) => `<span class="badge">${e(l)}</span>`).join("") || '<span class="muted">未記入</span>'}</div></div></div></div>
+        <div class="card"><div class="card-head"><h2>痛みの推移</h2><span class="sub">5段階（来院ごと）</span></div><div class="card-body chart">${pts.length ? `<svg viewBox="0 0 ${W} ${H}" width="100%">
           ${[1, 2, 3, 4, 5].map((p) => `<line x1="24" x2="${W - 10}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--gray-100)"/><text x="10" y="${Y(p) + 3}">${p}</text>`).join("")}
           <path d="M${pts.map((v, i) => `${X(i)} ${Y(v.pain)}`).join(" L")} L${X(pts.length - 1)} ${H - 20} L${X(0)} ${H - 20}Z" fill="color-mix(in srgb, var(--accent) 10%, transparent)"/>
           <polyline points="${pts.map((v, i) => `${X(i)},${Y(v.pain)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
-          ${pts.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v.pain)}" r="4" fill="#fff" stroke="var(--accent)" stroke-width="2"><title>${v.date} 痛み${v.pain}</title></circle><text x="${X(i)}" y="${H - 4}" text-anchor="middle">${fmt.md(v.date)}</text>`).join("")}</svg></div></div></div>
-        <div class="card"><div class="card-head"><h2>施術の記録</h2><span class="sub">${c.visits.length}件</span></div><div class="card-body">${c.visits.map((v) => `<div class="visit"><span class="rail"></span><div class="c"><div class="d">${fmt.jdate(v.date)} ・ ${days(v.date)}日前</div><b>${v.menu}</b><span class="pain" title="痛み ${v.pain}">${[1, 2, 3, 4, 5].map((n) => `<i class="${n <= v.pain ? "on" : ""}"></i>`).join("")}</span><p>${e(v.note)}</p></div></div>`).join("")}</div></div></div></div>`;
-    $("q").oninput = (ev) => { q = ev.target.value; karte(); fillIcons(); const i = $("q"); i.focus(); i.setSelectionRange(q.length, q.length); };
-    $("view").querySelectorAll(".p-row").forEach((b) => (b.onclick = () => { cur = +b.dataset.i; render(); }));
-    $("view").querySelectorAll("[data-p]").forEach((el) => (el.onclick = () => { const p = el.dataset.p, k = c.parts.indexOf(p); k >= 0 ? c.parts.splice(k, 1) : c.parts.push(p); render(); }));
+          ${pts.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v.pain)}" r="4" fill="#fff" stroke="var(--accent)" stroke-width="2"><title>${v.date} 痛み${v.pain}</title></circle><text x="${X(i)}" y="${H - 4}" text-anchor="middle">${fmt.md(v.date)}</text>`).join("")}</svg>` : '<div class="empty">痛みの記録はありません</div>'}</div></div></div>
+        <div class="card"><div class="card-head"><h2>施術の記録</h2><span class="sub">${c.visits.length}件</span></div><div class="card-body">${c.visits.map((v) => `<div class="visit"><span class="rail"></span><div class="c"><div class="d">${fmt.jdate(v.date)} ・ ${days(v.date)}日前</div><b>${v.menu}</b><span class="pain" title="痛み ${v.pain}">${[1, 2, 3, 4, 5].map((n) => `<i class="${n <= v.pain ? "on" : ""}"></i>`).join("")}</span><p>${e(v.note)}</p></div></div>`).join("") || '<div class="empty">施術の記録はありません</div>'}</div></div></div></div>`;
+    $("q").oninput = (ev) => {
+      if (ev.isComposing) return;
+      const { value, selectionStart, selectionEnd } = ev.target;
+      q = value;
+      render();
+      $("q").focus();
+      $("q").setSelectionRange(selectionStart, selectionEnd);
+    };
+    $("q").oncompositionend = $("q").oninput;
+    $("sort").onchange = (ev) => { sort = ev.target.value; render(); $("sort").focus(); };
+    $("view").querySelectorAll(".p-row").forEach((b) => (b.onclick = () => {
+      cur = +b.dataset.i;
+      render();
+      $("view").querySelector(`[data-i="${cur}"]`).focus();
+      if (matchMedia("(max-width: 1000px)").matches) $("view").querySelector(".head").scrollIntoView({ block: "nearest" });
+    }));
+    const labeled = new Set();
+    $("view").querySelectorAll("[data-p]").forEach((el) => {
+      const p = el.dataset.p;
+      if (!labeled.has(p)) {
+        labeled.add(p);
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("aria-label", PARTS[p]);
+        el.setAttribute("aria-pressed", c.parts.includes(p));
+        el.onkeydown = (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); el.onclick(); }
+        };
+      } else {
+        el.setAttribute("aria-hidden", "true");
+      }
+      el.onclick = () => {
+        const index = c.parts.indexOf(p);
+        if (index >= 0) c.parts.splice(index, 1);
+        else c.parts.push(p);
+        save();
+        render();
+        $("view").querySelector(`[data-p="${p}"]`).focus();
+      };
+    });
     $("rec").onclick = recordDlg;
+    $("newCustomer").onclick = () => customerDlg();
+    $("editNotes").onclick = () => customerDlg(c);
+  }
+  function customerDlg(customer) {
+    const d = document.createElement("dialog");
+    d.className = "modal";
+    d.setAttribute("aria-labelledby", "customerDialogTitle");
+    const field = (id, label, attrs) => `<div class="field"><label class="label" for="${id}">${label}</label>
+      <input class="input" id="${id}" ${attrs} required><span id="${id}Error" class="error" hidden></span></div>`;
+    d.innerHTML = `<form novalidate><div class="modal-head"><h3 id="customerDialogTitle">${customer ? "好み・メモを編集" : "お客さまを登録"}</h3></div>
+      <div class="modal-body stack">${customer ? `
+        <label class="field"><span class="label">施術の好み（1行に1つ）</span><textarea class="textarea" id="likes" rows="3">${e(customer.likes.join("\n"))}</textarea></label>
+        <label class="field"><span class="label">メモ</span><textarea class="textarea" id="memo" rows="3">${e(customer.memo)}</textarea></label>` : `
+        ${field("name", "名前", 'autocomplete="name"')}${field("kana", "ふりがな", "")}
+        ${field("age", "年齢", 'inputmode="numeric"')}${field("tel", "電話番号", 'type="tel" autocomplete="tel"')}
+        <label class="field"><span class="label">注意事項</span><textarea class="textarea" id="caution" rows="2"></textarea></label>`}</div>
+      <div class="modal-foot"><button type="button" class="btn btn-secondary" data-x>キャンセル</button><button class="btn btn-primary">${customer ? "変更を保存" : "登録する"}</button></div></form>`;
+    document.body.appendChild(d);
+    d.querySelector("[data-x]").onclick = () => d.close();
+    d.addEventListener("close", () => d.remove());
+    d.querySelector("form").onsubmit = (ev) => {
+      ev.preventDefault();
+      if (customer) {
+        customer.likes = $("likes").value.split("\n").map((v) => v.trim()).filter(Boolean);
+        customer.memo = $("memo").value.trim();
+      } else {
+        const name = $("name").value.trim(), kana = $("kana").value.trim(), age = parseNum($("age").value);
+        const tel = $("tel").value.trim().normalize("NFKC"), digits = tel.replace(/[\s()-]/g, "");
+        const checks = [["name", name, "名前を入力してください"], ["kana", kana, "ふりがなを入力してください"],
+          ["age", validAge(age), "年齢を0〜120歳の整数で入力してください"], ["tel", /^\+?\d{10,15}$/.test(digits), "電話番号を入力してください"]];
+        let first;
+        for (const [id, valid, message] of checks) {
+          const input = $(id), error = $(id + "Error");
+          error.hidden = !!valid;
+          error.textContent = valid ? "" : message;
+          if (valid) {
+            input.removeAttribute("aria-invalid");
+            input.removeAttribute("aria-describedby");
+          } else {
+            input.setAttribute("aria-invalid", "true");
+            input.setAttribute("aria-describedby", error.id);
+            first ||= input;
+          }
+        }
+        if (first) { first.focus(); return; }
+        cur = C.reduce((max, c) => Math.max(max, c.i), -1) + 1;
+        C.push({ i: cur, name, kana, age, tel, caution: $("caution").value.trim(), memo: "", likes: [], parts: [], visits: [], avg: 30 });
+        q = "";
+      }
+      save();
+      d.close();
+      render();
+      $(customer ? "editNotes" : "newCustomer").focus();
+      toast(customer ? "好み・メモを更新しました" : "お客さまを登録しました");
+    };
+    d.showModal();
+    d.querySelector("input, textarea").focus();
   }
   function recordDlg() {
-    const c = C[cur], d = document.createElement("dialog"); d.className = "modal";
-    d.innerHTML = `<div class="modal-head"><h3>${c.name} 様 ・ 今日の施術</h3></div><div class="modal-body stack"><label class="field"><span class="label">メニュー</span><select class="select" id="rM">${MENU.map((m) => `<option>${m}</option>`).join("")}</select></label>
-      <div class="field"><span class="label">施術後の痛み（5段階）</span><div class="seg" id="rP">${[1, 2, 3, 4, 5].map((n) => `<button type="button" aria-pressed="${n === 2}" style="width:44px">${n}</button>`).join("")}</div></div>
+    const c = byId(cur), d = document.createElement("dialog"); d.className = "modal";
+    d.innerHTML = `<div class="modal-head"><h3>${e(c.name)} 様 ・ 今日の施術</h3></div><div class="modal-body stack"><label class="field"><span class="label">メニュー</span><select class="select" id="rM">${MENU.map((m) => `<option>${m}</option>`).join("")}</select></label>
+      <div class="field"><span class="label">施術後の痛み（5段階）</span><div class="seg" id="rP" role="group" aria-label="施術後の痛み（5段階）">${[1, 2, 3, 4, 5].map((n) => `<button type="button" aria-pressed="${n === 2}" style="width:44px">${n}</button>`).join("")}</div></div>
       <label class="field"><span class="label">メモ</span><textarea class="textarea" id="rN" rows="3" placeholder="例：右肩の張りが強い。次回は肩甲骨まわりを中心に。"></textarea></label></div>
       <div class="modal-foot"><button class="btn btn-secondary" data-x>キャンセル</button><button class="btn btn-primary" data-ok>記録する</button></div>`;
-    document.body.appendChild(d); d.showModal(); let pain = 2;
+    document.body.appendChild(d); d.showModal(); $("rM").focus(); let pain = 2;
     d.querySelectorAll("#rP button").forEach((b) => (b.onclick = () => { pain = +b.textContent; d.querySelectorAll("#rP button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
     d.querySelector("[data-x]").onclick = () => d.close(); d.addEventListener("close", () => d.remove());
-    d.querySelector("[data-ok]").onclick = () => { c.visits.unshift({ date: fmt.iso(new Date()), menu: d.querySelector("#rM").value, pain, note: d.querySelector("#rN").value.trim() || "（メモなし）" }); const ds = c.visits.map((v) => new Date(v.date)), g = ds.slice(0, -1).map((x, i) => (x - ds[i + 1]) / 864e5); c.avg = Math.round(g.reduce((a, b) => a + b, 0) / g.length); d.close(); render(); toast("施術を記録しました"); };
+    d.querySelector("[data-ok]").onclick = () => { c.visits.unshift({ date: fmt.iso(new Date()), menu: d.querySelector("#rM").value, pain, note: d.querySelector("#rN").value.trim() || "（メモなし）" }); updateAverage(c); contacted.delete(c.i); save(); d.close(); render(); $("rec").focus(); toast("施術を記録しました"); };
   }
   function follow() {
     $("crumb").textContent = "お客さま"; $("title").textContent = "再来院のご案内"; $("acts").innerHTML = "";
     const list = C.filter((c) => late(c) > 0).sort((a, b) => late(b) - late(a));
     $("view").innerHTML = `<div class="stack" style="max-width:860px"><p class="muted" style="font-size:13.5px">いつもの来院間隔を過ぎているお客さまです。案内文をコピーしてLINEやSMSで送れます。</p><div class="follow">
-      ${list.map((c) => { const [lv, lb] = status(c); return `<div class="item"><span class="avatar" style="background:${COLORS[c.i]}">${c.name[0]}</span><div><b>${c.name} 様</b> <span class="badge badge-${lv}">${lb}</span><div class="muted">最終来院 ${days(c.visits[0].date)}日前 ・ いつもの間隔 ${c.avg}日 ・ ${c.parts.map((p) => PARTS[p]).join("・")}</div></div>${contacted.has(c.i) ? `<span class="badge badge-success">${icon("check", "i-sm")}連絡済み</span>` : `<button class="btn btn-secondary btn-sm" data-c="${c.i}">${icon("copy", "i-sm")}案内文をコピー</button>`}</div>`; }).join("")}</div></div>`;
-    $("view").querySelectorAll("[data-c]").forEach((b) => (b.onclick = async () => { const c = C[+b.dataset.c], msg = `${c.name.split(" ")[0]}様\n整体院ゆるりです。前回のご来院から${days(c.visits[0].date)}日ほど経ちましたが、${c.parts.map((p) => PARTS[p]).join("や")}の調子はいかがでしょうか。\nご都合のよいときに、またお顔を見せていただけたらうれしいです。ご予約はこちらのLINEからどうぞ。`;
-      try { await navigator.clipboard.writeText(msg); } catch {} contacted.add(c.i); render(); toast("案内文をコピーしました"); }));
+      ${list.map((c) => { const [lv, lb] = status(c); return `<div class="item"><span class="avatar" style="background:${color(c.i)}">${e(c.name[0])}</span><div><b>${e(c.name)} 様</b> <span class="badge badge-${lv}">${lb}</span><div class="muted">最終来院 ${days(lastVisit(c))}日前 ・ いつもの間隔 ${c.avg}日 ・ ${c.parts.map((p) => PARTS[p]).join("・")}</div></div>${contacted.has(c.i) ? `<span class="badge badge-success">${icon("check", "i-sm")}連絡済み</span>` : `<button class="btn btn-secondary btn-sm" data-c="${c.i}">${icon("copy", "i-sm")}案内文をコピー</button>`}</div>`; }).join("") || '<div class="empty">ご案内が必要なお客さまはいません</div>'}</div></div>`;
+    $("view").querySelectorAll("[data-c]").forEach((b) => (b.onclick = async () => { const c = byId(+b.dataset.c), msg = `${c.name.split(" ")[0]}様\n整体院ゆるりです。前回のご来院から${days(lastVisit(c))}日ほど経ちましたが、${c.parts.map((p) => PARTS[p]).join("や") || "お体"}の調子はいかがでしょうか。\nご都合のよいときに、またお顔を見せていただけたらうれしいです。ご予約はこちらのLINEからどうぞ。`;
+      try { await navigator.clipboard.writeText(msg); } catch { return toast("案内文をコピーできませんでした", "error"); } contacted.add(c.i); save(); render(); toast("案内文をコピーしました"); }));
   }
   go("karte");
 </script>
