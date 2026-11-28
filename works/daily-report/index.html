@@ -70,7 +70,7 @@
   const COL = ["--c1", "--c2", "--c3", "--c4", "--c5"];
   const TASKS = ["床清掃", "窓ガラス清掃", "トイレ清掃", "ゴミ回収", "ワックスがけ", "空調フィルター清掃"];
   const NOTES = ["3階男子トイレの水の流れが悪い。管理会社に連絡済み", "洗剤の在庫が残り2本。発注をお願いします", "エレベーターホールの照明が1本切れていた", "ワックスの乾燥に時間がかかり30分延長", "入館手続きで15分待機"];
-  const today = fmt.iso(new Date()), KEY = "pf2-daily";
+  const today = () => fmt.iso(new Date()), KEY = "pf2-daily";
   function seed() { const rnd = seeded(77), out = [];
     for (let i = 50; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); if (d.getDay() === 0) continue;
       STAFF.forEach((s, si) => { if (i === 0 && si >= 2) return; if (rnd() < .1) return; const st = 7 + Math.floor(rnd() * 3), len = 5 + Math.floor(rnd() * 4), tr = rnd() < .09;
@@ -83,20 +83,21 @@
     && Array.isArray(x.tasks) && x.tasks.every((t) => TASKS.includes(t)) && typeof x.issue === "string"
     && typeof x.resolved === "boolean" && Number.isSafeInteger(x.photos) && x.photos >= 0;
   let S = store.get(KEY, null);
-  if (!Array.isArray(S?.list) || !S.list.every(validReport)) S = { day: today, list: seed() };
+  if (!Array.isArray(S?.list) || !S.list.every(validReport)) S = { list: seed() };
   const save = () => store.set(KEY, S);
   const hrs = (x) => { const [a, b] = [x.start, x.end].map((t) => +t.slice(0, 2) + +t.slice(3) / 60); return Math.max(0, b - a); };
-  let view = "dash", month = today.slice(0, 7), lastNew = null;
+  let view = "dash", month = today().slice(0, 7), lastNew = null;
   function go(v) { view = v; document.querySelectorAll(".nav-item").forEach((n) => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")); render(); }
   document.querySelectorAll(".nav-item").forEach((n) => (n.onclick = () => go(n.dataset.v)));
   function render() { $("cIss").textContent = S.list.filter((x) => x.issue && !x.resolved).length || ""; ({ dash, list, issues, phone: phoneView })[view](); fillIcons(); }
   const FILTER_KEY = "pf2-daily-filters";
-  const months = () => [...new Set([today.slice(0, 7), ...S.list.map((x) => x.date.slice(0, 7))])].sort().reverse();
+  const months = (current) => [...new Set([current, today().slice(0, 7), ...S.list.map((x) => x.date.slice(0, 7))])].sort().reverse();
   const filters = store.get(FILTER_KEY, null);
   let fStaff = STAFF.includes(filters?.staff) ? filters.staff : "";
-  let fMonth = months().includes(filters?.month) ? filters.month : today.slice(0, 7);
+  let fMonth = typeof filters?.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(filters.month)
+    ? filters.month : today().slice(0, 7);
   const saveFilters = () => store.set(FILTER_KEY, { staff: fStaff, month: fMonth });
-  const monthSel = (current) => `<select class="select" id="month" aria-label="対象月" style="width:auto">${months().map((m) => `<option value="${m}" ${m === current ? "selected" : ""}>${+m.slice(0, 4)}年${+m.slice(5)}月</option>`).join("")}</select>`;
+  const monthSel = (current) => `<select class="select" id="month" aria-label="対象月" style="width:auto">${months(current).map((m) => `<option value="${m}" ${m === current ? "selected" : ""}>${+m.slice(0, 4)}年${+m.slice(5)}月</option>`).join("")}</select>`;
   function bindMonth() {
     $("month").onchange = (ev) => {
       if (view === "list") { fMonth = ev.target.value; saveFilters(); }
@@ -108,7 +109,8 @@
     $("crumb").textContent = "事務所"; $("title").textContent = "日報の集計";
     $("acts").innerHTML = monthSel(month) + `<button class="btn btn-secondary" id="csv"><span data-icon="download"></span>CSVを保存</button>`; bindMonth();
     const rows = S.list.filter((x) => x.date.startsWith(month)), total = rows.reduce((a, x) => a + hrs(x), 0);
-    const sent = new Set(S.list.filter((x) => x.date === today).map((x) => x.staff)), isSun = new Date().getDay() === 0;
+    const date = today();
+    const sent = new Set(S.list.filter((x) => x.date === date).map((x) => x.staff)), isSun = fmt.wd(date) === "日";
     const by = {}; rows.forEach((x) => { by[x.staff] ??= {}; by[x.staff][x.site] = (by[x.staff][x.site] || 0) + hrs(x); });
     const mx = Math.max(1, ...STAFF.map((s) => Object.values(by[s] || {}).reduce((a, b) => a + b, 0)));
     const bs = {}; rows.forEach((x) => (bs[x.site] = (bs[x.site] || 0) + hrs(x))); const ms = Math.max(1, ...Object.values(bs));
@@ -117,7 +119,7 @@
       <div class="card kpi"><div class="k-label" data-icon="clock">作業時間の合計</div><div class="k-value">${fmt.num(total)}<small>時間</small></div><div class="k-foot">1件あたり ${(total / (rows.length || 1)).toFixed(1)}時間</div></div>
       <div class="card kpi"><div class="k-label" data-icon="alert">未対応の報告</div><div class="k-value ${S.list.some((x) => x.issue && !x.resolved) ? "delta-down" : ""}">${S.list.filter((x) => x.issue && !x.resolved).length}<small>件</small></div><div class="k-foot">要確認の報告</div></div>
       <div class="card kpi"><div class="k-label" data-icon="users">本日の提出</div><div class="k-value">${isSun ? "—" : sent.size}<small>${isSun ? "" : "/ " + STAFF.length + "人"}</small></div><div class="k-foot">${isSun ? "本日は休業日" : STAFF.length - sent.size + "人が未提出"}</div></div></div>
-      <div class="card card-pad"><div class="row" style="margin-bottom:10px"><b style="font-size:14px">本日の提出状況</b><span class="muted">${fmt.jdate(today)}</span></div><div class="sub-list">${STAFF.map((s) => sent.has(s) ? `<span class="badge badge-success">${icon("check", "i-sm")}${s}</span>` : `<span class="badge badge-warning">${icon("clock", "i-sm")}${s} ・ 未提出</span>`).join("")}</div></div>
+      <div class="card card-pad"><div class="row" style="margin-bottom:10px"><b style="font-size:14px">本日の提出状況</b><span class="muted">${fmt.jdate(date)}</span></div><div class="sub-list">${STAFF.map((s) => sent.has(s) ? `<span class="badge badge-success">${icon("check", "i-sm")}${s}</span>` : `<span class="badge badge-warning">${icon("clock", "i-sm")}${s} ・ 未提出</span>`).join("")}</div></div>
       ${rows.length ? "" : `<div class="card empty"><b>この月の日報はありません</b></div>`}<div class="two-col"><div class="card"><div class="card-head"><h2>スタッフ別の作業時間</h2><span class="sub">色は現場</span></div><div class="card-body">
         ${STAFF.map((s) => { const v = by[s] || {}, t = Object.values(v).reduce((a, b) => a + b, 0); return `<div class="hb"><span>${s}</span><div class="tr" style="width:${(t / mx) * 100}%">${SITES.map((x, i) => v[x] ? `<i style="width:${(v[x] / t) * 100}%;background:var(${COL[i]})" title="${x} ${v[x].toFixed(1)}時間"></i>` : "").join("")}</div><b>${t.toFixed(0)}h</b></div>`; }).join("")}
         <div class="legend">${SITES.map((x, i) => `<span><i style="background:var(${COL[i]})"></i>${x}</span>`).join("")}</div></div></div>
@@ -145,7 +147,7 @@
     $("view").querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => { S.list.find((x) => x.id === +b.dataset.r).resolved = true; save(); render(); toast("対応済みにしました"); }));
   }
   // ===== スマホ入力 =====
-  const F = { staff: STAFF[2], site: SITES[0], start: "09:00", end: "16:30", tasks: new Set(["床清掃"]), issue: false, note: "", photos: [], sent: false };
+  const F = { staff: STAFF[2], site: SITES[0], start: "09:00", end: "16:30", tasks: new Set(["床清掃"]), issue: false, note: "", photos: [], photoError: false, sent: false };
   function phoneView() {
     $("crumb").textContent = "現場スタッフ"; $("title").textContent = "日報の入力（スマホ）"; $("acts").innerHTML = "";
     $("view").innerHTML = `<div class="phone-wrap"><div class="stack explain"><div class="card"><h3>${icon("phone")}現場のスタッフが使う画面です</h3><p>右の画面から日報を送ると、事務所の「集計」「日報一覧」にすぐ反映されます。紙の日報を入力し直す作業がなくなります。</p></div>
@@ -157,7 +159,7 @@
   function phone() {
     const ph = $("ph"); const d = new Date();
     if (F.sent) { ph.innerHTML = `<div class="ph-head"><b>作業日報</b></div><div class="sent"><div class="ok">${icon("check", "i-lg")}</div><b style="font-size:16px">送信しました</b><p class="muted" style="margin-top:8px;line-height:1.8">おつかれさまでした。<br>事務所の集計に反映されています。</p><div class="stack-sm" style="margin-top:24px"><button class="btn btn-primary btn-block" id="toList">日報一覧で確認する</button><button class="btn btn-secondary btn-block" id="again">別の日報を書く</button></div></div>`;
-      $("toList").onclick = () => { F.sent = false; fMonth = today.slice(0, 7); if (fStaff && fStaff !== F.staff) fStaff = F.staff; saveFilters(); go("list"); }; $("again").onclick = () => { F.sent = false; F.issue = false; F.note = ""; phone(); }; return; }
+      $("toList").onclick = () => { fMonth = F.sent.slice(0, 7); F.sent = false; if (fStaff && fStaff !== F.staff) fStaff = F.staff; saveFilters(); go("list"); }; $("again").onclick = () => { F.sent = false; F.issue = false; F.note = ""; phone(); }; return; }
     const scroll = ph.querySelector(".ph-body")?.scrollTop ?? 0;
     ph.innerHTML = `<div class="ph-head"><b>作業日報</b><small>${d.getMonth() + 1}月${d.getDate()}日（${fmt.wd(d)}）</small></div><div class="ph-body">
       <div class="blk"><span class="label">名前</span><select class="select" id="pS" aria-label="名前">${STAFF.map((s) => `<option ${s === F.staff ? "selected" : ""}>${s}</option>`).join("")}</select></div>
@@ -165,7 +167,8 @@
       <div class="blk"><span class="label">作業時間</span><div class="time-row"><input class="input" type="time" id="pA" value="${F.start}" aria-label="開始時刻" aria-describedby="pAError"><span class="muted">〜</span><input class="input" type="time" id="pB" value="${F.end}" aria-label="終了時刻" aria-describedby="pBError"></div><span class="field-error" id="pAError" hidden></span><span class="field-error" id="pBError" hidden></span></div>
       <div class="blk"><span class="label">作業内容</span><div class="chips" id="pTasks" role="group" tabindex="-1" aria-label="作業内容" aria-describedby="pTasksError">${TASKS.map((t) => `<button data-t="${t}" aria-pressed="${F.tasks.has(t)}">${t}</button>`).join("")}</div><span class="field-error" id="pTasksError" hidden></span></div>
       <div class="blk"><span class="label">気づいたこと・トラブル</span><div class="seg" style="width:100%"><button style="flex:1" data-is="0" aria-pressed="${!F.issue}">特になし</button><button style="flex:1" data-is="1" aria-pressed="${F.issue}">報告あり</button></div>${F.issue ? `<textarea class="textarea" id="pN" aria-label="報告内容" aria-describedby="pNError" rows="3" placeholder="例：3階トイレの水の流れが悪い">${e(F.note)}</textarea><span class="field-error" id="pNError" hidden></span>` : ""}</div>
-      <div class="blk"><span class="label">写真（作業前・作業後）</span><button type="button" class="drop" id="choosePhoto">${icon("camera")}撮影する・選ぶ</button><input type="file" accept="image/*" multiple hidden id="pP" aria-label="作業写真">
+      <div class="blk"><span class="label">写真（作業前・作業後）</span><button type="button" class="drop" id="choosePhoto" aria-describedby="photoError" ${F.photoError ? 'aria-invalid="true"' : ""}>${icon("camera")}撮影する・選ぶ</button><input type="file" accept="image/*" multiple hidden id="pP" aria-label="作業写真">
+        <span class="field-error" id="photoError" ${F.photoError ? "" : "hidden"}>写真には画像ファイルを選んでください</span>
         ${F.photos.length ? `<div class="thumbs">${F.photos.map((url, i) => `<div class="photo"><img src="${url}" alt="写真 ${i + 1}"><button class="btn btn-secondary btn-icon btn-sm" data-photo="${i}" aria-label="写真 ${i + 1}を削除">${icon("x", "i-sm")}</button></div>`).join("")}</div>` : ""}</div>
     </div><div class="ph-foot"><button class="btn btn-primary btn-block btn-lg" id="send">日報を送信する</button></div>`;
     ph.querySelector(".ph-body").scrollTop = scroll;
@@ -177,7 +180,7 @@
     $("pP").onchange = (ev) => {
       const files = [...ev.target.files].filter((f) => f.type.startsWith("image/"));
       files.forEach((f) => F.photos.push(URL.createObjectURL(f)));
-      if (files.length !== ev.target.files.length) toast("画像ファイルを選んでください", "error");
+      F.photoError = files.length !== ev.target.files.length;
       phone(); $("choosePhoto").focus();
     };
     ph.querySelectorAll("[data-photo]").forEach((button) => {
@@ -205,9 +208,9 @@
       }
       if (first) { first.focus(); return; }
       const id = S.list.reduce((max, report) => Math.max(max, report.id), 0) + 1;
-      const x = { id, date: today, staff: F.staff, site: F.site, start: F.start, end: F.end, tasks: [...F.tasks], issue: F.issue ? F.note.trim() : "", resolved: false, photos: F.photos.length };
-      F.photos.forEach((url) => URL.revokeObjectURL(url)); F.photos = [];
-      S.list.push(x); save(); lastNew = x.id; F.sent = true; render();
+      const x = { id, date: today(), staff: F.staff, site: F.site, start: F.start, end: F.end, tasks: [...F.tasks], issue: F.issue ? F.note.trim() : "", resolved: false, photos: F.photos.length };
+      F.photos.forEach((url) => URL.revokeObjectURL(url)); F.photos = []; F.photoError = false;
+      S.list.push(x); save(); lastNew = x.id; F.sent = x.date; render();
     };
   }
   go("dash");

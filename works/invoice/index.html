@@ -52,7 +52,17 @@
   .paper .sum tr.g td { font-weight: 700; font-size: 14px; border-bottom: 2px solid #111; }
   .paper .note { margin-top: 28px; border: 1px solid #d5dbe3; padding: 12px; min-height: 80px; white-space: pre-wrap; }
   .status { display: inline-flex; }
-  @media print { .demo-bar, .app-side, .app-top, .form, .stage .bar { display: none !important; } .app { display: block; } .app-content { padding: 0; } .editor { display: block; } .stage { padding: 0; background: none; position: static; max-height: none; overflow: visible; } .paper-box { height: auto !important; overflow: visible; } .paper tr, .paper .sum { break-inside: avoid; } .paper { transform: none !important; box-shadow: none; width: 210mm; min-height: 297mm; } @page { size: A4; margin: 0; } }
+  @media print {
+    @page { size: A4; margin: 17mm; }
+    .demo-bar, .app-side, .app-top, .form, .stage .bar { display: none !important; }
+    body, .stage { background: #fff; }
+    .app, .editor { display: block; }
+    .app-content, .stage { padding: 0; }
+    .stage { position: static; max-height: none; overflow: visible; }
+    .paper-box { height: auto !important; overflow: visible; }
+    .paper { width: auto; min-height: 0; padding: 0; transform: none !important; box-shadow: none; }
+    .paper tr, .paper .sum { break-inside: avoid; }
+  }
 </style>
 </head>
 <body data-work="invoice">
@@ -128,7 +138,9 @@
 
   // ===== 書類の作成 =====
   function edit() {
-    const d = doc(); $("crumb").textContent = "書類"; $("title").textContent = `${d.kind}の作成`;
+    const d = doc();
+    if (!d) { addDocument("見積書"); return; }
+    $("crumb").textContent = "書類"; $("title").textContent = `${d.kind}の作成`;
     $("topActions").innerHTML = `<span class="badge ${ST[status(d)][1]}">${ST[status(d)][0]}</span>${d.kind === "見積書" ? `<button class="btn btn-secondary" id="toInv"><span data-icon="refresh"></span>請求書に変換</button>` : ""}<button class="btn btn-primary" id="printDoc"><span data-icon="printer"></span>印刷・PDF保存</button>`;
     $("view").innerHTML = `<div class="editor">
       <div class="card form"><div class="card-body">
