@@ -55,9 +55,17 @@
   .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
   .cal .w { font-size: 11.5px; color: var(--text-3); padding: 6px 0; }
   .cal button { aspect-ratio: 1; border: 0; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); font-family: var(--font-num); font-weight: 600; cursor: pointer; font-size: 14px; position: relative; }
-  .cal button:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 18%, #fff); }
-  .cal button:disabled { background: transparent; color: var(--gray-300); cursor: default; font-weight: 400; }
+  .cal button:hover:not([aria-disabled="true"]) { background: color-mix(in srgb, var(--accent) 18%, #fff); }
+  .cal button[aria-disabled="true"] { background: transparent; color: var(--gray-300); cursor: default; font-weight: 400; }
   .cal button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .cal button[aria-current="date"] { color: var(--accent); border: 1px solid var(--accent); font-weight: 700; }
+  .cal button[aria-current="date"]::before { content: ""; position: absolute; bottom: 4px; left: 30%; right: 30%; height: 2px; border-radius: 2px; background: currentColor; }
+  #book, #consultation { scroll-margin-top: calc(var(--bar-h) + 84px); }
+  #slots:has(.empty) { grid-template-columns: 1fr; }
+  #slots .empty { padding: 12px 0; }
+  .book form[hidden] { display: none; }
+  .book .choice:focus-within { box-shadow: var(--ring); }
+  @media (max-width: 480px) { nav.site .wrap { gap: 10px; } .logo { font-size: 16px; } .logo i { flex: none; } }
   .cal button.few::after { content: ""; position: absolute; bottom: 6px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--warning); }
   .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
   .slots button { height: 42px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-family: var(--font-num); font-weight: 600; cursor: pointer; }
@@ -89,7 +97,7 @@
 
 <section id="price" style="background:var(--cream)"><div class="wrap"><div class="sh"><div class="k">PRICE</div><h2>料金シミュレーション</h2></div>
   <div class="calc"><div id="qs"></div>
-    <aside class="result"><div class="lbl">月額の目安（税込）</div><div class="big" id="monthly"></div><table id="detail"></table><div class="year"><span>年間の合計</span><b class="num" id="yearly"></b></div><a class="btn btn-primary" href="#book">この内容で相談する</a></aside>
+    <aside class="result"><div class="lbl">月額の目安（税込）</div><div class="big" id="monthly"></div><table id="detail"></table><div class="year"><span>年間の合計</span><b class="num" id="yearly"></b></div><a class="btn btn-primary" href="#book" id="consult">この内容で相談する</a></aside>
   </div></div></section>
 
 <section id="profile"><div class="wrap"><div class="sh"><div class="k">PROFILE</div><h2>税理士紹介</h2></div>
@@ -104,16 +112,18 @@
 <section id="book" style="background:var(--cream)"><div class="wrap"><div class="sh"><div class="k">RESERVATION</div><h2>無料相談のご予約</h2></div>
   <div class="book">
     <div class="card card-pad"><div class="cal-head"><button class="btn btn-ghost btn-icon btn-sm" id="prev" aria-label="前の月" data-icon="left"></button><b id="mtitle"></b><button class="btn btn-ghost btn-icon btn-sm" id="next" aria-label="次の月" data-icon="right"></button></div>
-      <div class="cal" id="days"></div><div class="slots" id="slots"></div>
-      <p class="muted" style="margin-top:14px">土日・祝日は休業です。オレンジの点は残りわずかの日です。</p></div>
+      <div class="cal" id="days" role="group" aria-labelledby="mtitle"></div><div class="slots" id="slots" role="group" aria-label="予約時間"></div>
+      <p class="muted" style="margin-top:14px">土日は休業です。オレンジの点は残りわずかの日です。</p></div>
     <form class="card card-pad stack" id="form" novalidate>
       <div class="field"><span class="label">ご相談の方法</span><div class="row"><label class="choice" style="flex:1"><input type="radio" name="how" value="事務所で" checked>事務所で（森野駅 徒歩3分）</label><label class="choice" style="flex:1"><input type="radio" name="how" value="オンライン">オンライン（ビデオ通話）</label></div></div>
-      <label class="field"><span class="label">お名前</span><input class="input" name="name" autocomplete="name" required><span class="error"></span></label>
-      <label class="field"><span class="label">メールアドレス</span><input class="input" name="mail" type="email" autocomplete="email" required><span class="error"></span></label>
-      <label class="field"><span class="label">ご相談の内容</span><select class="select" name="topic"><option>確定申告について</option><option>開業・法人化について</option><option>記帳・会計ソフトについて</option><option>インボイス制度について</option><option>その他</option></select></label>
-      <div class="picked" id="picked"></div>
+      <label class="field"><span class="label">お名前</span><input class="input" name="name" aria-describedby="nameError" autocomplete="name" required><span class="error" id="nameError"></span></label>
+      <label class="field"><span class="label">メールアドレス</span><input class="input" name="mail" type="email" aria-describedby="mailError" autocomplete="email" required><span class="error" id="mailError"></span></label>
+      <label class="field"><span class="label">ご相談の分類</span><select class="select" name="topic"><option>確定申告について</option><option>開業・法人化について</option><option>記帳・会計ソフトについて</option><option>インボイス制度について</option><option>その他</option></select></label>
+      <label class="field"><span class="label">ご相談の内容（任意）</span><textarea class="textarea" name="consultation" id="consultation" rows="4"></textarea></label>
+      <div class="picked" id="picked" aria-live="polite"></div>
       <button class="btn btn-primary btn-lg" id="submit" disabled>予約を確定する</button>
     </form>
+    <div class="card card-pad" id="bookDone" hidden></div>
   </div></div></section>
 <footer><div class="wrap"><span>あおば税理士事務所　森野市中央2-3-4 森野ビル3F</span><span>© AOBA TAX OFFICE</span></div></footer>
 <script>
@@ -121,51 +131,155 @@
   // ===== 料金 =====
   const Q = [{ k: "type", t: "事業の形態", o: ["個人事業主", "法人（会社）"] }, { k: "sales", t: "年間の売上", o: ["500万円まで", "500〜1,000万円", "1,000〜3,000万円", "3,000万円以上"] }, { k: "book", t: "帳簿づけ（記帳）", o: ["自分で入力する", "任せたい"] }, { k: "meet", t: "打ち合わせの頻度", o: ["決算・申告の時期だけ", "毎月"] }];
   const A = { type: 0, sales: 1, book: 1, meet: 0 };
+  $("qs").innerHTML = Q.map((q) => `<div class="q"><span class="label">${q.t}</span><div class="opts">${q.o.map((o, i) => `<button type="button" class="choice" data-k="${q.k}" data-v="${i}" aria-pressed="${A[q.k] === i}">${o}</button>`).join("")}</div></div>`).join("");
+  const priceOptions = [...$("qs").querySelectorAll("button")];
+  priceOptions.forEach((b) => (b.onclick = () => { A[b.dataset.k] = Number(b.dataset.v); drawQ(); }));
+  let estimate;
   function drawQ() {
-    $("qs").innerHTML = Q.map((q) => `<div class="q"><span class="label">${q.t}</span><div class="opts">${q.o.map((o, i) => `<button type="button" class="choice" data-k="${q.k}" data-v="${i}" aria-pressed="${A[q.k] === i}">${o}</button>`).join("")}</div></div>`).join("");
-    $("qs").querySelectorAll("button").forEach((b) => (b.onclick = () => { A[b.dataset.k] = +b.dataset.v; drawQ(); }));
+    priceOptions.forEach((b) => b.setAttribute("aria-pressed", String(A[b.dataset.k] === Number(b.dataset.v))));
     const base = [[5500, 8800, 13200, 19800], [22000, 27500, 33000, 44000]][A.type][A.sales];
     const book = A.book ? [5500, 8800, 13200, 22000][A.sales] : 0, meet = A.meet ? 5500 : 0;
     const settle = (A.type ? [110000, 132000, 165000, 220000] : [55000, 66000, 88000, 121000])[A.sales];
     const m = base + book + meet;
     $("monthly").innerHTML = `${fmt.yen(m)}<small> / 月</small>`;
     $("detail").innerHTML = `<tr><td>顧問料</td><td>${fmt.yen(base)}</td></tr>${book ? `<tr><td>記帳代行</td><td>${fmt.yen(book)}</td></tr>` : ""}${meet ? `<tr><td>毎月の打ち合わせ</td><td>${fmt.yen(meet)}</td></tr>` : ""}<tr><td>${A.type ? "決算・法人税申告" : "確定申告"}（年1回）</td><td>${fmt.yen(settle)}</td></tr>`;
-    $("yearly").textContent = fmt.yen(m * 12 + settle);
+    const yearly = m * 12 + settle;
+    $("yearly").textContent = fmt.yen(yearly);
+    estimate = [
+      "料金シミュレーション（税込）",
+      ...Q.map(({ k, t, o }) => `${t}：${o[A[k]]}`),
+      `月額の目安：${fmt.yen(m)}、年間の目安：${fmt.yen(yearly)}`,
+    ].join("\n");
   }
   // ===== よくある質問 =====
   const FAQ = [["相談だけでも大丈夫ですか？", "はい。初回の60分は無料で、その場で契約をお願いすることはありません。お話をうかがったうえで、必要な支援と料金をご提案します。"], ["レシートの整理がまったくできていません。", "よくあるご相談です。箱や袋に入ったままの状態でお持ちいただければ、整理のしかたから一緒に考えます。"], ["オンラインでも相談できますか？", "はい。ビデオ通話で全国どこからでもご相談いただけます。書類のやりとりもクラウドで完結します。"], ["途中で契約を解約できますか？", "いつでも解約いただけます。解約時の手数料もかかりません。"]];
   $("faqList").innerHTML = FAQ.map(([q, a], i) => `<details ${i === 0 ? "open" : ""}><summary>${q}${icon("down")}</summary><p>${a}</p></details>`).join("");
   // ===== 予約カレンダー =====
-  let view = new Date(); view.setDate(1); let sel = null, time = null;
+  const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const monthOf = (d) => new Date(d.getFullYear(), d.getMonth(), 1);
+  let activeDay = today(), view = monthOf(activeDay), sel = null, time = null;
   const TIMES = ["10:00", "11:00", "13:30", "14:30", "15:30", "16:30"];
-  const taken = (d, t) => (d.getDate() * 7 + TIMES.indexOf(t) * 5 + d.getMonth()) % 4 === 0;
-  const HOL = (d) => d.getDay() === 0 || d.getDay() === 6;
+  const taken = (d, t) => {
+    const slot = TIMES.indexOf(t);
+    const seed = d.getDate() + d.getMonth();
+    return seed % 5 === 0 ? (slot + seed) % 3 !== 0 : (d.getDate() * 7 + slot * 5 + d.getMonth()) % 4 === 0;
+  };
+  const isWeekend = (d) => d.getDay() === 0 || d.getDay() === 6;
+  const available = (d, now) => d > now && !isWeekend(d) && TIMES.some((t) => !taken(d, t));
+  const days = $("days");
+  const form = $("form");
   function drawCal() {
-    const y = view.getFullYear(), m = view.getMonth(), first = new Date(y, m, 1).getDay(), last = new Date(y, m + 1, 0).getDate(), today = new Date(); today.setHours(0, 0, 0, 0);
+    const y = view.getFullYear(), m = view.getMonth(), last = new Date(y, m + 1, 0).getDate(), now = today();
     $("mtitle").textContent = `${y}年 ${m + 1}月`;
-    let h = "日月火水木金土".split("").map((w) => `<div class="w">${w}</div>`).join("") + "<div></div>".repeat(first);
-    for (let d = 1; d <= last; d++) { const dt = new Date(y, m, d), free = TIMES.filter((t) => !taken(dt, t)).length, ok = dt > today && !HOL(dt) && free > 0;
-      h += `<button type="button" data-d="${d}" class="${ok && free <= 2 ? "few" : ""}" ${ok ? "" : "disabled"} aria-pressed="${!!sel && +sel === +dt}">${d}</button>`; }
-    $("days").innerHTML = h;
-    $("days").querySelectorAll("button:not(:disabled)").forEach((b) => (b.onclick = () => { sel = new Date(y, m, +b.dataset.d); time = null; drawCal(); }));
-    $("slots").innerHTML = sel ? TIMES.map((t) => `<button type="button" ${taken(sel, t) ? "disabled" : ""} aria-pressed="${t === time}">${t}</button>`).join("") : "";
-    $("slots").querySelectorAll("button:not(:disabled)").forEach((b) => (b.onclick = () => { time = b.textContent; drawCal(); }));
+    let h = "日月火水木金土".split("").map((w) => `<div class="w" aria-hidden="true">${w}</div>`).join("") + "<div></div>".repeat(view.getDay());
+    for (let d = 1; d <= last; d++) {
+      const dt = new Date(y, m, d), free = TIMES.filter((t) => !taken(dt, t)).length;
+      const ok = available(dt, now), few = ok && free <= 2;
+      h += `<button type="button" data-d="${d}" class="${few ? "few" : ""}" tabindex="${+activeDay === +dt ? 0 : -1}" aria-label="${fmt.jdate(dt)}${few ? "、残りわずか" : ""}" ${+dt === +now ? 'aria-current="date"' : ""} aria-disabled="${!ok}" aria-pressed="${!!sel && +sel === +dt}">${d}</button>`;
+    }
+    days.innerHTML = h;
+    $("prev").disabled = view <= monthOf(now);
+  }
+  function moveTo(date, focus) {
+    activeDay = date;
+    view = monthOf(date);
+    drawCal();
+    if (focus) days.querySelector('[tabindex="0"]').focus();
+  }
+  function showForm() {
+    form.hidden = false;
+    $("bookDone").hidden = true;
+  }
+  function drawTimes() {
+    $("slots").innerHTML = sel ? TIMES.map((t) => `<button type="button" data-time="${t}" ${taken(sel, t) ? "disabled" : ""} aria-pressed="${t === time}">${t}</button>`).join("") : '<p class="empty">日にちを選ぶと予約時間が表示されます。</p>';
     $("picked").innerHTML = sel && time ? `${icon("calendar")} ${fmt.jdate(sel)} ${time}〜（60分）` : `${icon("info")} カレンダーから日時を選んでください`;
     $("submit").disabled = !(sel && time);
-    const now = new Date(); $("prev").disabled = y * 12 + m <= now.getFullYear() * 12 + now.getMonth();
   }
-  $("prev").onclick = () => { view.setMonth(view.getMonth() - 1); drawCal(); };
-  $("next").onclick = () => { view.setMonth(view.getMonth() + 1); drawCal(); };
-  $("form").onsubmit = (e) => {
-    e.preventDefault(); const f = e.target; let ok = true;
-    const set = (n, msg) => { f.elements[n].setAttribute("aria-invalid", msg ? "true" : "false"); f.elements[n].parentElement.querySelector(".error").textContent = msg; if (msg) ok = false; };
-    set("name", f.elements.name.value.trim() ? "" : "お名前を入力してください");
-    set("mail", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.elements.mail.value) ? "" : "メールアドレスの形式をご確認ください");
-    if (!ok) return;
-    const how = f.elements.how.value;
-    f.innerHTML = `<div style="text-align:center;padding:24px 0"><div style="width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin:0 auto 14px">${icon("check", "i-lg")}</div><h3>ご予約を承りました</h3><p class="muted" style="margin-top:10px;font-size:14px;line-height:1.9">${fmt.jdate(sel)} ${time}〜 ／ ${how}<br>確認のメールをお送りしました。${how === "オンライン" ? "前日にビデオ通話のURLをお送りします。" : ""}</p></div>`;
+  days.onclick = (event) => {
+    const button = event.target.closest("[data-d]");
+    if (!button) return;
+    const date = new Date(view.getFullYear(), view.getMonth(), Number(button.dataset.d));
+    if (available(date, today()) && (!sel || +date !== +sel || form.hidden)) {
+      sel = date;
+      time = null;
+      showForm();
+      drawTimes();
+    }
+    moveTo(date, true);
   };
-  drawQ(); drawCal();
+  days.onkeydown = (event) => {
+    const button = event.target.closest("[data-d]");
+    const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+    if (!button || offset === undefined) return;
+    event.preventDefault();
+    const date = new Date(view.getFullYear(), view.getMonth(), Number(button.dataset.d) + offset);
+    const earliest = monthOf(today());
+    moveTo(date < earliest ? earliest : date, true);
+  };
+  $("slots").onclick = (event) => {
+    const button = event.target.closest("[data-time]");
+    if (!sel || !button || button.disabled) return;
+    time = button.dataset.time;
+    showForm();
+    drawTimes();
+    $("slots").querySelector('[aria-pressed="true"]').focus();
+  };
+  $("prev").onclick = () => {
+    moveTo(new Date(view.getFullYear(), view.getMonth() - 1, 1), false);
+    if ($("prev").disabled) $("next").focus();
+  };
+  $("next").onclick = () => moveTo(new Date(view.getFullYear(), view.getMonth() + 1, 1), false);
+  let lastEstimate = "";
+  $("consult").onclick = (event) => {
+    event.preventDefault();
+    showForm();
+    const field = $("consultation");
+    const previous = lastEstimate && field.value.indexOf(lastEstimate);
+    field.value = lastEstimate && previous >= 0
+      ? field.value.slice(0, previous) + estimate + field.value.slice(previous + lastEstimate.length)
+      : [estimate, field.value].filter(Boolean).join("\n\n");
+    lastEstimate = estimate;
+    field.focus({ preventScroll: true });
+    $("book").scrollIntoView({ block: "start" });
+    const rect = field.getBoundingClientRect();
+    if (rect.bottom > innerHeight) field.scrollIntoView({ block: "center" });
+  };
+  function showError(field, message) {
+    if (message) field.setAttribute("aria-invalid", "true");
+    else field.removeAttribute("aria-invalid");
+    $(field.getAttribute("aria-describedby")).textContent = message;
+  }
+  form.oninput = (event) => {
+    if (event.target.hasAttribute("aria-invalid")) showError(event.target, "");
+  };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const { name, mail, how } = form.elements;
+    showError(name, name.value.trim() ? "" : "お名前を入力してください。");
+    showError(mail, !mail.validity.valueMissing && !mail.validity.typeMismatch ? "" : "メールアドレスをご確認ください。");
+    const invalid = form.querySelector('[aria-invalid="true"]');
+    if (invalid) { invalid.focus(); return; }
+    if (!sel || !time || !available(sel, today()) || taken(sel, time)) {
+      sel = null;
+      time = null;
+      moveTo(today(), true);
+      drawTimes();
+      toast("予約できる日時が変わりました。選び直してください。", "error");
+      return;
+    }
+    const done = $("bookDone");
+    done.innerHTML = `<div style="text-align:center;padding:24px 0"><div style="width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin:0 auto 14px">${icon("check", "i-lg")}</div><h3 tabindex="-1">ご予約を承りました</h3><p class="muted" style="margin-top:10px;font-size:14px;line-height:1.9">${fmt.jdate(sel)} ${time}〜 ／ ${fmt.esc(how.value)}</p></div>`;
+    form.reset();
+    lastEstimate = "";
+    sel = null;
+    time = null;
+    drawCal();
+    drawTimes();
+    form.hidden = true;
+    done.hidden = false;
+    done.querySelector("h3").focus();
+  };
+  drawQ(); drawCal(); drawTimes();
 </script>
 </body>
 </html>
