@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>売上・在庫ダッシュボード | 雑貨店 kinoe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --bg: #f4f4f7; --panel: #fff; --ink: #1c1b22; --muted: #6e6c7b; --line: #e3e2ea; --grid: #eeedf3;
+    --p: #6d4fd8; --p-soft: #efeafd; --up: #0f8a5f; --down: #c2412d; --warn: #b45309; --warn-soft: #fff4e0;
+    --c1: #6d4fd8; --c2: #2f8fb0; --c3: #d0743c; --c4: #3c9a6b; --c5: #c2477e; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #121118; --panel: #1b1a23; --ink: #ecebf3; --muted: #9a98a8; --line: #2c2a37; --grid: #24222e;
+    --p: #9b84f0; --p-soft: #2a2440; --up: #3fc590; --down: #ef7a63; --warn: #f5a63a; --warn-soft: #33260f;
+    --c1: #9b84f0; --c2: #5cb6d4; --c3: #ec9a62; --c4: #63c08f; --c5: #e57aa8; } }
+  body { background: var(--bg); color: var(--ink); }
+  header.top { max-width: 1240px; margin: 0 auto; padding: 18px 16px 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  header h1 { font-size: 20px; margin: 0; margin-right: auto; }
+  header h1 small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .seg { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; font-size: 13px; cursor: pointer; color: var(--muted); font-weight: 700; }
+  .seg button[aria-pressed="true"] { background: var(--p); color: #fff; }
+  .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.pri { background: var(--p); color: #fff; border-color: var(--p); }
+  main { max-width: 1240px; margin: 0 auto; padding: 10px 16px 60px; display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; min-width: 0; }
+  .card h2 { font-size: 14px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card h2 span { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .kpi { grid-column: span 3; }
+  .kpi .label { font-size: 12px; color: var(--muted); }
+  .kpi .v { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .kpi .d { font-size: 12px; font-weight: 700; }
+  .kpi .d.up { color: var(--up); } .kpi .d.down { color: var(--down); }
+  .kpi svg { margin-top: 6px; }
+  .wide { grid-column: span 8; } .side { grid-column: span 4; } .half { grid-column: span 6; } .full { grid-column: 1 / -1; }
+  @media (max-width: 980px) { .kpi { grid-column: span 6; } .wide, .side, .half { grid-column: 1 / -1; } }
+  @media (max-width: 480px) { .kpi { grid-column: 1 / -1; } }
+  svg text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+  .bar { fill: var(--p); } .bar.prev { fill: var(--p-soft); }
+  .bar:hover { opacity: .8; }
+  .rank { display: grid; gap: 10px; }
+  .rank .r { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+  .rank .r i { font-style: normal; font-weight: 700; color: var(--muted); text-align: center; }
+  .rank .track { height: 8px; background: var(--grid); border-radius: 99px; overflow: hidden; grid-column: 2 / 3; }
+  .rank .fill { height: 100%; border-radius: 99px; }
+  .rank .nm { grid-column: 2; display: flex; justify-content: space-between; gap: 8px; }
+  .rank b { font-variant-numeric: tabular-nums; grid-row: span 2; align-self: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 700; padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 9px 6px; border-bottom: 1px solid var(--grid); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.ok { background: var(--grid); color: var(--muted); }
+  .pill.danger { background: var(--down); color: #fff; }
+  .scroll { overflow-x: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 16px; text-align: center; font-size: 13px; color: var(--muted); }
+  .drop.over { border-color: var(--p); background: var(--p-soft); }
+  .insight { display: grid; gap: 8px; font-size: 14px; }
+  .insight div { padding: 10px 12px; background: var(--bg); border-radius: 10px; border-left: 3px solid var(--p); }
+  #tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; padding: 6px 10px; border-radius: 8px; opacity: 0; transition: opacity .1s; z-index: 200; white-space: nowrap; }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="dashboard"></script>
+<header class="top">
+  <h1>売上・在庫ダッシュボード<small id="src">雑貨店 kinoe（架空）の見本データを表示中</small></h1>
+  <div class="seg" role="group" aria-label="期間" id="period">
+    <button data-d="30" aria-pressed="true">直近30日</button><button data-d="90" aria-pressed="false">90日</button><button data-d="365" aria-pressed="false">1年</button>
+  </div>
+  <button class="btn" id="dl">見本CSVを保存</button>
+  <label class="btn pri" style="cursor:pointer">CSVを読み込む<input type="file" accept=".csv,text/csv" id="file" hidden></label>
+</header>
+
+<main>
+  <div class="card kpi"><div class="label">売上</div><div class="v" id="k1"></div><div class="d" id="k1d"></div><svg id="s1" width="100%" height="34"></svg></div>
+  <div class="card kpi"><div class="label">販売点数</div><div class="v" id="k2"></div><div class="d" id="k2d"></div><svg id="s2" width="100%" height="34"></svg></div>
+  <div class="card kpi"><div class="label">1点あたりの平均価格</div><div class="v" id="k3"></div><div class="d" id="k3d"></div><svg id="s3" width="100%" height="34"></svg></div>
+  <div class="card kpi"><div class="label">在庫切れが近い商品</div><div class="v" id="k4"></div><div class="d" id="k4d" style="color:var(--muted)">7日以内に無くなる見込み</div></div>
+
+  <div class="card wide"><h2>売上の推移 <span id="trendNote"></span></h2><div id="trend"></div></div>
+  <div class="card side"><h2>気づいたこと <span>データから自動で作成</span></h2><div class="insight" id="insight"></div></div>
+
+  <div class="card half"><h2>売れ筋ランキング <span>売上順</span></h2><div class="rank" id="rank"></div></div>
+  <div class="card half"><h2>カテゴリ別の売上 <span>期間合計</span></h2><div id="cat"></div><div class="legend" id="catLegend"></div><h2 style="margin-top:18px">曜日別の平均売上</h2><div id="wd"></div></div>
+
+  <div class="card full"><h2>在庫の状況 <span>直近30日の売れ方から、あと何日もつかを計算</span></h2>
+    <div class="scroll"><table id="stock"></table></div>
+  </div>
+  <div class="card full"><div class="drop" id="drop">レジや表計算から書き出したCSVを、ここに置く（ドラッグ）だけで集計できます。<br>形式：<code>日付,商品名,カテゴリ,数量,単価</code>（「見本CSVを保存」で形式を確認できます）</div></div>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+  // ===== 見本データ（1年分） =====
+  const PRODUCTS = [
+    ["木のマグカップ", "食器", 2420, 1.0, 46], ["リネンのふきん", "キッチン", 880, 2.2, 120], ["豆皿（藍）", "食器", 990, 1.4, 38],
+    ["アロマキャンドル", "香り", 1980, 1.1, 22], ["ハンドクリーム", "香り", 1650, 1.6, 31], ["真鍮のしおり", "文具", 1320, 0.8, 54],
+    ["手帳カバー", "文具", 3300, 0.5, 18], ["マスキングテープ", "文具", 440, 3.0, 28], ["ウールのひざかけ", "暮らし", 5940, 0.35, 9],
+    ["竹のカトラリー", "キッチン", 1100, 1.3, 64], ["ドライフラワー", "暮らし", 2200, 0.7, 12], ["ガラスの一輪挿し", "暮らし", 2750, 0.6, 4],
+  ];
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  function sampleRows() {
+    let r = 20261128; const rnd = () => (r = (r * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const rows = [], end = new Date(); end.setHours(0, 0, 0, 0);
+    for (let i = 364; i >= 0; i--) {
+      const d = new Date(end); d.setDate(d.getDate() - i);
+      const dow = d.getDay(), m = d.getMonth();
+      const dayF = [1.5, 0.7, 0.75, 0.8, 0.85, 1.1, 1.7][dow] * (1 + (364 - i) / 900);
+      PRODUCTS.forEach(([name, cat, price, pop]) => {
+        let season = 1;
+        if (name === "ウールのひざかけ" || name === "アロマキャンドル") season = [2.2, 1.8, 1, .6, .4, .3, .3, .3, .6, 1.2, 1.9, 2.6][m];
+        if (name === "ハンドクリーム") season = [1.8, 1.6, 1.1, .8, .6, .5, .5, .5, .7, 1.1, 1.6, 2][m];
+        if (m === 11) season *= 1.4;
+        const qty = Math.round(pop * dayF * season * (0.4 + rnd() * 1.2));
+        if (qty > 0) rows.push({ date: iso(d), name, cat, qty, price });
+      });
+    }
+    return rows;
+  }
+  let ROWS = sampleRows(), STOCK = Object.fromEntries(PRODUCTS.map((p) => [p[0], p[4]])), DAYS = 30;
+
+  // ===== 道具 =====
+  const yen = (n) => "¥" + Math.round(n).toLocaleString("ja-JP");
+  const num = (n) => Math.round(n).toLocaleString("ja-JP");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const CAT_COLORS = ["--c1", "--c2", "--c3", "--c4", "--c5"];
+  const tip = document.getElementById("tip");
+  document.addEventListener("mousemove", (e) => { tip.style.left = e.clientX + 12 + "px"; tip.style.top = e.clientY - 34 + "px"; });
+  function bindTips(root) {
+    root.querySelectorAll("[data-tip]").forEach((el) => {
+      el.addEventListener("mouseenter", () => { tip.textContent = el.dataset.tip; tip.style.opacity = 1; });
+      el.addEventListener("mouseleave", () => (tip.style.opacity = 0));
+    });
+  }
+  function lastDate() { return ROWS.reduce((a, r) => (r.date > a ? r.date : a), "0000"); }
+  function range(days, offset = 0) {
+    const end = new Date(lastDate() + "T00:00"); end.setDate(end.getDate() - offset);
+    const start = new Date(end); start.setDate(start.getDate() - days + 1);
+    return [iso(start), iso(end)];
+  }
+  const inRange = ([a, b]) => ROWS.filter((r) => r.date >= a && r.date <= b);
+  const sum = (rows, f) => rows.reduce((a, r) => a + f(r), 0);
+
+  // ===== 描画 =====
+  function delta(el, cur, prev) {
+    if (!prev) { el.textContent = ""; return; }
+    const p = ((cur - prev) / prev) * 100;
+    el.className = "d " + (p >= 0 ? "up" : "down");
+    el.textContent = `${p >= 0 ? "▲" : "▼"} ${Math.abs(p).toFixed(1)}%（前の${DAYS === 365 ? "1年" : DAYS + "日"}と比べて）`;
+  }
+  function spark(svg, values) {
+    const w = svg.clientWidth || 240, h = 34, max = Math.max(...values, 1), min = Math.min(...values);
+    const pts = values.map((v, i) => `${(i / (values.length - 1)) * w},${h - 3 - ((v - min) / (max - min || 1)) * (h - 6)}`).join(" ");
+    svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="${css("--p")}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  function buckets(rows, [a, b]) { // 期間に合わせて「日」「週」「月」でまとめる
+    const unit = DAYS <= 30 ? "day" : DAYS <= 90 ? "week" : "month", map = new Map();
+    const keyOf = (s) => { if (unit === "day") return s; if (unit === "month") return s.slice(0, 7);
+      const d = new Date(s + "T00:00"), st = new Date(a + "T00:00"); const w = Math.floor((d - st) / 864e5 / 7); return "w" + pad(w); };
+    for (let d = new Date(a + "T00:00"); iso(d) <= b; d.setDate(d.getDate() + 1)) if (!map.has(keyOf(iso(d)))) map.set(keyOf(iso(d)), { label: iso(d), sales: 0, qty: 0 });
+    rows.forEach((r) => { const k = map.get(keyOf(r.date)); if (k) { k.sales += r.qty * r.price; k.qty += r.qty; } });
+    return { unit, list: [...map.values()] };
+  }
+  function trend(cur, prev) {
+    const el = document.getElementById("trend"), W = el.clientWidth || 700, H = 240, L = 54, B = 26, T = 10;
+    const max = Math.max(...cur.list.map((x) => x.sales), ...prev.list.map((x) => x.sales), 1);
+    const nice = Math.pow(10, Math.floor(Math.log10(max))) * (max / Math.pow(10, Math.floor(Math.log10(max))) > 5 ? 2 : 1);
+    const top = Math.ceil(max / nice) * nice, n = cur.list.length, bw = (W - L) / n;
+    const y = (v) => T + (H - T - B) * (1 - v / top);
+    let g = "";
+    for (let v = 0; v <= top; v += top / 4) g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--grid")}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v >= 10000 ? (v / 10000).toFixed(v % 10000 ? 1 : 0) + "万" : num(v)}</text>`;
+    const fmt = (x, i) => cur.unit === "month" ? `${+x.label.slice(5, 7)}月` : cur.unit === "week" ? `${+x.label.slice(5, 7)}/${+x.label.slice(8)}週` : `${+x.label.slice(5, 7)}/${+x.label.slice(8)}`;
+    const every = Math.ceil(n / Math.max(4, Math.floor(W / 70)));
+    cur.list.forEach((x, i) => {
+      const p = prev.list[i]?.sales || 0, x0 = L + i * bw + bw * 0.14, w = Math.max(2, bw * 0.72);
+      g += `<rect class="bar" x="${x0}" y="${y(x.sales)}" width="${w}" height="${H - B - y(x.sales)}" rx="${Math.min(4, w / 3)}" data-tip="${fmt(x)}：${yen(x.sales)}（前の期間 ${yen(p)}）"/>`;
+      if (i % every === 0) g += `<text x="${x0 + w / 2}" y="${H - 8}" text-anchor="middle">${fmt(x)}</text>`;
+    });
+    const line = prev.list.map((x, i) => `${L + i * bw + bw / 2},${y(x.sales)}`).join(" ");
+    g += `<polyline points="${line}" fill="none" stroke="${css("--muted")}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>`;
+    el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="売上の推移グラフ">${g}</svg><div class="legend"><span><i style="background:${css("--p")}"></i>今の期間</span><span><i style="background:${css("--muted")};height:2px;vertical-align:3px"></i>前の期間（点線）</span></div>`;
+    document.getElementById("trendNote").textContent = { day: "1日ごと", week: "1週ごと", month: "1か月ごと" }[cur.unit];
+    bindTips(el);
+  }
+  function rank(rows) {
+    const by = {}; rows.forEach((r) => { by[r.name] ??= { cat: r.cat, s: 0, q: 0 }; by[r.name].s += r.qty * r.price; by[r.name].q += r.qty; });
+    const list = Object.entries(by).sort((a, b) => b[1].s - a[1].s).slice(0, 8), max = list[0]?.[1].s || 1;
+    const cats = catList();
+    document.getElementById("rank").innerHTML = list.map(([n, v], i) => `<div class="r"><i>${i + 1}</i><div class="nm"><span>${esc(n)}</span><span style="color:var(--muted)">${num(v.q)}点</span></div><b>${yen(v.s)}</b><i></i><div class="track"><div class="fill" style="width:${(v.s / max) * 100}%;background:var(${CAT_COLORS[cats.indexOf(v.cat) % 5]})"></div></div></div>`).join("");
+    return list;
+  }
+  function catList() { return [...new Set(ROWS.map((r) => r.cat))]; }
+  function cat(rows) {
+    const cats = catList(), by = Object.fromEntries(cats.map((c) => [c, 0])); rows.forEach((r) => (by[r.cat] += r.qty * r.price));
+    const total = Object.values(by).reduce((a, b) => a + b, 0) || 1;
+    const sorted = cats.slice().sort((a, b) => by[b] - by[a]);
+    let x = 0; const W = 100;
+    document.getElementById("cat").innerHTML = `<svg width="100%" height="28" viewBox="0 0 100 28" preserveAspectRatio="none">${sorted.map((c) => { const w = (by[c] / total) * W; const s = `<rect x="${x}" y="0" width="${Math.max(0, w - 0.4)}" height="28" fill="${css(CAT_COLORS[cats.indexOf(c) % 5])}" data-tip="${c}：${yen(by[c])}（${((by[c] / total) * 100).toFixed(1)}%）"/>`; x += w; return s; }).join("")}</svg>`;
+    document.getElementById("catLegend").innerHTML = sorted.map((c) => `<span><i style="background:var(${CAT_COLORS[cats.indexOf(c) % 5]})"></i>${esc(c)} ${((by[c] / total) * 100).toFixed(0)}%</span>`).join("");
+    bindTips(document.getElementById("cat"));
+    return { by, sorted, total };
+  }
+  function weekday(rows, [a, b]) {
+    const W7 = ["日", "月", "火", "水", "木", "金", "土"], s = Array(7).fill(0), c = Array(7).fill(0);
+    for (let d = new Date(a + "T00:00"); iso(d) <= b; d.setDate(d.getDate() + 1)) c[d.getDay()]++;
+    rows.forEach((r) => (s[new Date(r.date + "T00:00").getDay()] += r.qty * r.price));
+    const avg = s.map((v, i) => (c[i] ? v / c[i] : 0)), max = Math.max(...avg, 1), order = [1, 2, 3, 4, 5, 6, 0];
+    const el = document.getElementById("wd"), Wd = el.clientWidth || 400, H = 120, bw = Wd / 7;
+    el.innerHTML = `<svg width="${Wd}" height="${H}">${order.map((d, i) => { const h = (avg[d] / max) * (H - 36);
+      return `<rect class="bar ${avg[d] === max ? "" : "prev"}" x="${i * bw + bw * .2}" y="${H - 20 - h}" width="${bw * .6}" height="${h}" rx="4" data-tip="${W7[d]}曜日の平均：${yen(avg[d])}"/><text x="${i * bw + bw / 2}" y="${H - 5}" text-anchor="middle">${W7[d]}</text>`; }).join("")}</svg>`;
+    bindTips(el);
+    return { avg, W7 };
+  }
+  function stock() {
+    const r30 = inRange(range(30)), by = {}; r30.forEach((r) => (by[r.name] = (by[r.name] || 0) + r.qty));
+    const names = [...new Set(ROWS.map((r) => r.name))];
+    const list = names.map((n) => { const perDay = (by[n] || 0) / 30, st = STOCK[n] ?? null; return { n, perDay, st, left: st == null ? null : perDay ? st / perDay : Infinity }; })
+      .sort((a, b) => (a.left ?? 1e9) - (b.left ?? 1e9));
+    document.getElementById("stock").innerHTML = `<thead><tr><th>商品</th><th style="text-align:right">在庫</th><th style="text-align:right">1日に売れる数</th><th style="text-align:right">あと何日もつか</th><th>状態</th><th style="text-align:right">おすすめ発注数（30日分）</th></tr></thead><tbody>` +
+      list.map((x) => { const st = x.left == null ? `<span class="pill ok">在庫データなし</span>` : x.left < 3 ? `<span class="pill danger">至急 発注</span>` : x.left < 7 ? `<span class="pill warn">そろそろ発注</span>` : `<span class="pill ok">十分</span>`;
+        const order = x.st == null ? "-" : Math.max(0, Math.ceil(x.perDay * 30 - x.st));
+        return `<tr><td>${esc(x.n)}</td><td class="n">${x.st ?? "-"}</td><td class="n">${x.perDay.toFixed(1)}</td><td class="n">${x.left == null ? "-" : x.left === Infinity ? "売れていません" : x.left.toFixed(1) + "日"}</td><td>${st}</td><td class="n">${order ? order + "個" : "-"}</td></tr>`; }).join("") + "</tbody>";
+    const soon = list.filter((x) => x.left != null && x.left < 7);
+    document.getElementById("k4").textContent = soon.length + "品";
+    return soon;
+  }
+  function insight({ cur, prev, ranks, cats, wd, soon }) {
+    const s = sum(cur, (r) => r.qty * r.price), p = sum(prev, (r) => r.qty * r.price), out = [];
+    if (p) out.push(`売上は前の期間より <b>${Math.abs(((s - p) / p) * 100).toFixed(1)}% ${s >= p ? "増えて" : "減って"}</b>います。`);
+    if (ranks[0]) out.push(`いちばん売れているのは <b>${esc(ranks[0][0])}</b>（${yen(ranks[0][1].s)}）。売上全体の ${((ranks[0][1].s / (s || 1)) * 100).toFixed(0)}% を占めます。`);
+    const best = wd.avg.indexOf(Math.max(...wd.avg)), worst = wd.avg.indexOf(Math.min(...wd.avg.filter((v) => v > 0)));
+    out.push(`<b>${wd.W7[best]}曜日</b>は${wd.W7[worst]}曜日の約 ${(wd.avg[best] / (wd.avg[worst] || 1)).toFixed(1)} 倍売れます。${wd.W7[best]}曜日の品出しと人手を厚めにすると良さそうです。`);
+    if (soon.length) out.push(`<b>${soon.slice(0, 2).map((x) => esc(x.n)).join("・")}</b> などが1週間以内に在庫切れになる見込みです。`);
+    document.getElementById("insight").innerHTML = out.map((t) => `<div>${t}</div>`).join("");
+  }
+  function render() {
+    const rc = range(DAYS), rp = range(DAYS, DAYS), cur = inRange(rc), prev = inRange(rp);
+    const s = sum(cur, (r) => r.qty * r.price), ps = sum(prev, (r) => r.qty * r.price), q = sum(cur, (r) => r.qty), pq = sum(prev, (r) => r.qty);
+    document.getElementById("k1").textContent = yen(s); delta(document.getElementById("k1d"), s, ps);
+    document.getElementById("k2").textContent = num(q) + "点"; delta(document.getElementById("k2d"), q, pq);
+    document.getElementById("k3").textContent = yen(q ? s / q : 0); delta(document.getElementById("k3d"), q ? s / q : 0, pq ? ps / pq : 0);
+    const bc = buckets(cur, rc), bp = buckets(prev, rp);
+    spark(document.getElementById("s1"), bc.list.map((x) => x.sales)); spark(document.getElementById("s2"), bc.list.map((x) => x.qty));
+    spark(document.getElementById("s3"), bc.list.map((x) => (x.qty ? x.sales / x.qty : 0)));
+    trend(bc, bp);
+    const ranks = rank(cur), cats = cat(cur), wd = weekday(cur, rc), soon = stock();
+    insight({ cur, prev, ranks, cats, wd, soon });
+  }
+  document.querySelectorAll("#period button").forEach((b) => (b.onclick = () => { DAYS = +b.dataset.d; document.querySelectorAll("#period button").forEach((x) => x.setAttribute("aria-pressed", x === b)); render(); }));
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+
+  // ===== CSVの読み書き =====
+  document.getElementById("dl").onclick = () => {
+    const csv = "﻿日付,商品名,カテゴリ,数量,単価\n" + ROWS.map((r) => [r.date, r.name, r.cat, r.qty, r.price].join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "sample-sales.csv"; a.click();
+  };
+  function parseCSV(text) {
+    const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim());
+    const head = lines.shift().split(",").map((s) => s.trim());
+    const idx = (names) => head.findIndex((h) => names.includes(h));
+    const iD = idx(["日付", "date"]), iN = idx(["商品名", "name"]), iC = idx(["カテゴリ", "category"]), iQ = idx(["数量", "qty"]), iP = idx(["単価", "price"]);
+    if ([iD, iN, iQ, iP].some((i) => i < 0)) throw new Error("1行目に「日付,商品名,カテゴリ,数量,単価」の見出しが必要です。");
+    return lines.map((l) => { const c = l.split(","); const d = c[iD].trim().replace(/\//g, "-").replace(/-(\d)(?=-|$)/g, "-0$1");
+      return { date: d, name: c[iN].trim(), cat: iC >= 0 ? c[iC].trim() || "その他" : "その他", qty: +c[iQ] || 0, price: +String(c[iP]).replace(/[¥,円]/g, "") || 0 }; })
+      .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.date));
+  }
+  async function load(file) {
+    try {
+      const buf = await file.arrayBuffer();
+      let text = new TextDecoder("utf-8").decode(buf);
+      if (text.includes("�")) text = new TextDecoder("shift_jis").decode(buf); // エクセルで保存したCSVにも対応
+      const rows = parseCSV(text);
+      if (!rows.length) throw new Error("読み込める行がありませんでした。");
+      ROWS = rows;
+      document.getElementById("src").textContent = `「${file.name}」を表示中（${rows.length.toLocaleString()}行）`;
+      render();
+    } catch (e) { alert("読み込めませんでした：" + e.message); }
+  }
+  document.getElementById("file").onchange = (e) => e.target.files[0] && load(e.target.files[0]);
+  const drop = document.getElementById("drop");
+  ["dragenter", "dragover"].forEach((t) => addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  addEventListener("drop", (e) => e.dataTransfer.files[0] && load(e.dataTransfer.files[0]));
+  render();
+</script>
+</body>
+</html>

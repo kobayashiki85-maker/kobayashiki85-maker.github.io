@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シフト表メーカー | 定食屋 まるや</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --bg: #f6f5f1; --panel: #fff; --ink: #22211d; --muted: #77746a; --line: #e5e2d8; --brand: #d97706; --brand-soft: #fff4e0;
+    --am: #0ea5e9; --am-soft: #e0f4fd; --pm: #8b5cf6; --pm-soft: #efe9fe; --off: #f3f2ee; --ng: #dc2626; --ng-soft: #fde8e8; --ok: #15803d; }
+  body { background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 60px; }
+  h1 { font-size: 22px; margin: 0; }
+  .lead { color: var(--muted); margin: 4px 0 16px; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .grid > * { min-width: 0; }
+  .need { table-layout: fixed; }
+  .need input { width: 100% !important; max-width: 44px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 16px; min-width: 0; }
+  .card h2 { font-size: 15px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  .card h2 small { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .staff { display: grid; gap: 8px; }
+  .st { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 6px; }
+  .st-top { display: flex; gap: 6px; align-items: center; }
+  .st-top input { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-weight: 700; min-width: 0; }
+  .st-top select { border: 1px solid var(--line); border-radius: 8px; padding: 5px; font-size: 12px; }
+  .st-top button { border: 0; background: none; color: var(--ng); cursor: pointer; font-size: 16px; }
+  .dows { display: flex; gap: 4px; flex-wrap: wrap; }
+  .dow { width: 30px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 12px; cursor: pointer; }
+  .dow[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .sub { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sub select { border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; font-size: 12px; }
+  .need { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .need th, .need td { padding: 4px; text-align: center; }
+  .need input { width: 44px; border: 1px solid var(--line); border-radius: 6px; padding: 3px; text-align: center; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .btn.pri { background: var(--brand); color: #fff; }
+  .btn.ghost { background: #fff; border: 1px solid var(--line); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .sum div { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+  .sum span { font-size: 12px; color: var(--muted); }
+  .sum b { display: block; font-size: 22px; }
+  .scroll { overflow-x: auto; }
+  table.shift { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 720px; font-size: 13px; }
+  table.shift th { font-size: 12px; color: var(--muted); padding: 6px; border-bottom: 1px solid var(--line); background: #fff; }
+  table.shift th.sat { color: #2563eb; } table.shift th.sun { color: var(--ng); }
+  table.shift td { padding: 4px; border-bottom: 1px solid var(--line); text-align: center; }
+  table.shift td.name { text-align: left; font-weight: 700; white-space: nowrap; padding-right: 10px; }
+  table.shift td.name small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .cell { width: 100%; min-width: 58px; border: 0; border-radius: 8px; padding: 7px 0; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .cell.am { background: var(--am-soft); color: #0369a1; } .cell.pm { background: var(--pm-soft); color: #6d28d9; }
+  .cell.off { background: transparent; color: #c9c5b8; } .cell.na { background: var(--off); color: #c9c5b8; cursor: not-allowed; }
+  .cell.manual { box-shadow: inset 0 0 0 2px var(--brand); }
+  tr.total td { font-size: 12px; font-weight: 700; border-bottom: 0; }
+  .lack { color: var(--ng); } .fine { color: var(--ok); }
+  .warn { background: var(--ng-soft); color: var(--ng); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }
+  .good { background: #e7f6ec; color: var(--ok); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }
+  .legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; }
+  @media print { .grid { display: block; } .side, .bar { display: none; } .card { border: 0; } }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="shift"></script>
+<div class="wrap">
+  <h1>シフト表メーカー</h1>
+  <p class="lead">定食屋 まるや（架空）の1週間分。スタッフの「入れる曜日」と「必要な人数」を入れてボタンを押すと、公平になるようにシフトを自動で組みます。</p>
+  <div class="grid">
+    <div class="side">
+      <div class="card"><h2>スタッフ <small>曜日を押して入れる日を切り替え</small></h2><div class="staff" id="staff"></div>
+        <button class="btn ghost" style="width:100%;margin-top:8px" id="addStaff">＋ スタッフを追加</button></div>
+      <div class="card"><h2>必要な人数 <small>早番 9-15時 / 遅番 15-21時</small></h2><table class="need" id="need"></table></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="bar">
+          <button class="btn pri" id="gen">シフトを自動で作る</button>
+          <button class="btn ghost" id="shuffle">別の組み方を試す</button>
+          <button class="btn ghost" onclick="print()">印刷</button>
+          <span style="font-size:12px;color:var(--muted)">マスを押すと手で直せます（早番→遅番→休み）</span>
+        </div>
+        <div class="sum"><div><span>人手が足りない枠</span><b id="sLack">0</b></div><div><span>いちばん多い人と少ない人の差</span><b id="sGap">0日</b></div><div><span>希望どおりの割合</span><b id="sWish">-</b></div></div>
+        <div class="scroll"><table class="shift" id="table"></table></div>
+        <div class="legend"><span><i style="background:var(--am-soft)"></i>早番</span><span><i style="background:var(--pm-soft)"></i>遅番</span><span><i style="background:var(--off)"></i>入れない日</span><span><i style="box-shadow:inset 0 0 0 2px var(--brand)"></i>手で直したマス</span></div>
+        <div id="msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const W = ["月", "火", "水", "木", "金", "土", "日"];
+  const KEY = "pf-shift-v1";
+  const sample = () => ({
+    staff: [
+      { name: "店長 丸山", role: "キッチン", days: [1,1,1,0,1,1,1], max: 5, pref: "両方" },
+      { name: "佐々木", role: "キッチン", days: [1,1,1,1,1,0,0], max: 4, pref: "早番" },
+      { name: "野村", role: "キッチン", days: [0,1,1,1,1,1,1], max: 5, pref: "両方" },
+      { name: "高田（学生）", role: "ホール", days: [1,0,1,0,1,1,1], max: 3, pref: "遅番" },
+      { name: "石井（学生）", role: "ホール", days: [0,1,0,1,0,1,1], max: 3, pref: "遅番" },
+      { name: "岡本（主婦）", role: "ホール", days: [1,1,1,1,1,0,0], max: 5, pref: "早番" },
+      { name: "森", role: "キッチン", days: [1,0,1,1,0,1,1], max: 5, pref: "両方" },
+    ],
+    need: { am: [2,1,1,1,2,2,2], pm: [2,2,2,2,2,3,3] },
+    plan: null, manual: {},
+  });
+  let S = store.get(KEY, null) || sample();
+  const save = () => store.set(KEY, S);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function drawStaff() {
+    const box = document.getElementById("staff");
+    box.innerHTML = S.staff.map((p, i) => `<div class="st" data-i="${i}">
+      <div class="st-top"><input value="${esc(p.name)}" data-k="name" aria-label="名前"><select data-k="role"><option ${p.role === "キッチン" ? "selected" : ""}>キッチン</option><option ${p.role === "ホール" ? "selected" : ""}>ホール</option></select><button type="button" data-del aria-label="削除">×</button></div>
+      <div class="dows">${W.map((w, d) => `<button type="button" class="dow" data-d="${d}" aria-pressed="${!!p.days[d]}">${w}</button>`).join("")}</div>
+      <div class="sub">週に最大<select data-k="max">${[1,2,3,4,5,6].map((n) => `<option ${p.max == n ? "selected" : ""}>${n}</option>`).join("")}</select>日 ／ 希望<select data-k="pref">${["両方", "早番", "遅番"].map((x) => `<option ${p.pref === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+    </div>`).join("");
+    box.querySelectorAll(".st").forEach((el) => {
+      const p = S.staff[+el.dataset.i];
+      el.querySelectorAll("[data-k]").forEach((f) => (f.onchange = f.oninput = () => { p[f.dataset.k] = f.dataset.k === "max" ? +f.value : f.value; save(); if (f.dataset.k !== "name") generate(); else drawTable(); }));
+      el.querySelectorAll(".dow").forEach((b) => (b.onclick = () => { p.days[+b.dataset.d] = p.days[+b.dataset.d] ? 0 : 1; drawStaff(); generate(); }));
+      el.querySelector("[data-del]").onclick = () => { S.staff.splice(+el.dataset.i, 1); S.manual = {}; drawStaff(); generate(); };
+    });
+  }
+  function drawNeed() {
+    const t = document.getElementById("need");
+    t.innerHTML = `<tr><th></th>${W.map((w) => `<th>${w}</th>`).join("")}</tr>` + ["am", "pm"].map((k) => `<tr><th>${k === "am" ? "早番" : "遅番"}</th>${W.map((_, d) => `<td><input type="number" min="0" max="9" value="${S.need[k][d]}" data-k="${k}" data-d="${d}" aria-label="${W[d]}曜 ${k === "am" ? "早番" : "遅番"}の人数"></td>`).join("")}</tr>`).join("");
+    t.querySelectorAll("input").forEach((f) => (f.oninput = () => { S.need[f.dataset.k][+f.dataset.d] = +f.value || 0; generate(); }));
+  }
+
+  // 自動で組む：人手が足りない枠から順に、「まだ入った日数が少ない人」「希望に合う人」を優先して入れる
+  // 何十通りも試して、「足りない枠」「キッチン不在」「日数の差」がいちばん少ない組み方を選ぶ
+  function generate(randomize = false) {
+    const tries = [];
+    for (let t = 0; t < 80; t++) { const plan = attempt(t > 0 || randomize); tries.push({ plan, score: evaluate(plan) }); }
+    tries.sort((a, b) => a.score - b.score);
+    const pool = randomize ? tries.filter((x) => x.score <= tries[0].score + 3) : [tries[0]];
+    S.plan = pool[Math.floor(Math.random() * pool.length)].plan; save(); drawTable();
+  }
+  function evaluate(plan) {
+    let s = 0;
+    for (let d = 0; d < 7; d++) for (const k of ["am", "pm"]) {
+      const have = plan.filter((r) => r[d] === k).length;
+      s += Math.max(0, S.need[k][d] - have) * 100;
+      if (have && !plan.some((r, i) => r[d] === k && S.staff[i].role === "キッチン")) s += 40;
+    }
+    const counts = plan.map((r) => r.filter((x) => x !== "off").length);
+    s += (Math.max(...counts) - Math.min(...counts)) * 3;
+    plan.forEach((r, i) => r.forEach((v) => { const p = S.staff[i].pref; if (v !== "off" && p !== "両方" && (p === "早番") !== (v === "am")) s += 2; }));
+    return s;
+  }
+  function attempt(randomize) {
+    const n = S.staff.length, plan = S.staff.map(() => Array(7).fill("off")), count = Array(n).fill(0);
+    Object.entries(S.manual).forEach(([key, v]) => { const [i, d] = key.split("-").map(Number); if (i < n) { plan[i][d] = v; if (v !== "off") count[i]++; } });
+    const slots = [];
+    for (let d = 0; d < 7; d++) for (const k of ["am", "pm"]) slots.push({ d, k, cand: S.staff.filter((p, i) => p.days[d]).length / Math.max(1, S.need[k][d]) });
+    slots.sort((a, b) => a.cand - b.cand || (randomize ? Math.random() - .5 : 0)); // 必要人数に対して、入れる人が少ない枠から埋める
+    for (const { d, k } of slots) {
+      let have = plan.filter((r) => r[d] === k).length;
+      while (have < S.need[k][d]) {
+        const cands = S.staff.map((p, i) => ({ p, i })).filter(({ p, i }) => p.days[d] && plan[i][d] === "off" && S.manual[`${i}-${d}`] === undefined && count[i] < p.max);
+        if (!cands.length) break;
+        // キッチンが1人もいない枠では、キッチンの人を優先
+        const kitchenIn = plan.some((r, i) => r[d] === k && S.staff[i].role === "キッチン");
+        cands.forEach((c) => (c.score = count[c.i] / c.p.max * 10 - (c.p.pref === (k === "am" ? "早番" : "遅番") ? 3 : c.p.pref === "両方" ? 1 : -2) - (!kitchenIn && c.p.role === "キッチン" ? 4 : 0) + (randomize ? Math.random() * 2.5 : 0)));
+        cands.sort((a, b) => a.score - b.score);
+        plan[cands[0].i][d] = k; count[cands[0].i]++; have++;
+      }
+    }
+    return plan;
+  }
+  function drawTable() {
+    const t = document.getElementById("table"), plan = S.plan;
+    let lack = 0, wishOk = 0, wishAll = 0; const msgs = [];
+    let html = `<tr><th></th>${W.map((w, d) => `<th class="${d === 5 ? "sat" : d === 6 ? "sun" : ""}">${w}</th>`).join("")}<th>日数</th></tr>`;
+    S.staff.forEach((p, i) => {
+      const days = plan[i].filter((x) => x !== "off").length;
+      html += `<tr><td class="name">${esc(p.name)}<small>${p.role}・希望 ${p.pref}</small></td>${plan[i].map((v, d) => {
+        if (v !== "off") { wishAll++; if (p.pref === "両方" || (p.pref === "早番") === (v === "am")) wishOk++; }
+        const cls = !p.days[d] && v === "off" ? "na" : v;
+        return `<td><button type="button" class="cell ${cls} ${S.manual[`${i}-${d}`] !== undefined ? "manual" : ""}" data-i="${i}" data-d="${d}" ${cls === "na" ? "disabled" : ""}>${v === "am" ? "早番" : v === "pm" ? "遅番" : cls === "na" ? "×" : "休"}</button></td>`; }).join("")}
+        <td><b>${days}</b><small style="color:var(--muted)">/${p.max}</small></td></tr>`;
+    });
+    for (const k of ["am", "pm"]) {
+      html += `<tr class="total"><td class="name">${k === "am" ? "早番" : "遅番"}の人数</td>${W.map((w, d) => { const have = plan.filter((r) => r[d] === k).length, need = S.need[k][d];
+        const noKitchen = have && !plan.some((r, i) => r[d] === k && S.staff[i].role === "キッチン");
+        if (have < need) { lack += need - have; msgs.push(`${w}曜の${k === "am" ? "早番" : "遅番"}が ${need - have}人 足りません`); }
+        if (noKitchen) msgs.push(`${w}曜の${k === "am" ? "早番" : "遅番"}にキッチン担当がいません`);
+        return `<td class="${have < need ? "lack" : "fine"}">${have}/${need}</td>`; }).join("")}<td></td></tr>`;
+    }
+    t.innerHTML = html;
+    t.querySelectorAll(".cell:not(:disabled)").forEach((b) => (b.onclick = () => {
+      const i = +b.dataset.i, d = +b.dataset.d, next = { am: "pm", pm: "off", off: "am" }[S.plan[i][d]];
+      S.manual[`${i}-${d}`] = next; generate();
+    }));
+    const counts = plan.map((r) => r.filter((x) => x !== "off").length);
+    document.getElementById("sLack").textContent = lack;
+    document.getElementById("sLack").style.color = lack ? "var(--ng)" : "var(--ok)";
+    document.getElementById("sGap").textContent = (counts.length ? Math.max(...counts) - Math.min(...counts) : 0) + "日";
+    document.getElementById("sWish").textContent = wishAll ? Math.round((wishOk / wishAll) * 100) + "%" : "-";
+    document.getElementById("msg").innerHTML = msgs.length ? `<div class="warn"><b>確認が必要です</b><br>${msgs.join("<br>")}<br><small>入れる曜日を増やすか、必要な人数を見直してください。</small></div>` : `<div class="good">✓ すべての枠が埋まりました。キッチン担当も毎回入っています。</div>`;
+  }
+  document.getElementById("gen").onclick = () => { S.manual = {}; generate(); };
+  document.getElementById("shuffle").onclick = () => { S.manual = {}; generate(true); };
+  document.getElementById("addStaff").onclick = () => { S.staff.push({ name: "新しいスタッフ", role: "ホール", days: [1,1,1,1,1,1,1], max: 3, pref: "両方" }); drawStaff(); generate(); };
+  drawStaff(); drawNeed(); S.plan && S.plan.length === S.staff.length ? drawTable() : generate();
+</script>
+</body>
+</html>

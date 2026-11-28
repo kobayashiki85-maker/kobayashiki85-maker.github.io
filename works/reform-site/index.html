@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>木村リフォーム | 地元で40年の住まいの相談室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --ink: #2a2622; --muted: #756c62; --line: #e7e0d6; --bg: #faf7f2; --wood: #a0673a; --wood-dark: #6e4423; --wood-soft: #f3e6d8; --blue: #2f5d7c; }
+  body { background: #fff; color: var(--ink); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  nav { border-bottom: 1px solid var(--line); background: #fff; position: sticky; top: 0; z-index: 20; }
+  nav .wrap { display: flex; align-items: center; height: 64px; gap: 20px; }
+  .logo { font-weight: 900; font-size: 19px; margin-right: auto; } .logo small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  nav a { text-decoration: none; font-size: 14px; } nav .l { color: var(--muted); }
+  @media (max-width: 760px) { nav .l { display: none; } }
+  .tel { background: var(--wood); color: #fff; padding: 9px 16px; border-radius: 8px; font-weight: 700; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 520px; background: var(--bg); }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+  .hero .copy { padding: 64px 40px 64px max(16px, calc((100vw - 1120px) / 2 + 16px)); display: flex; flex-direction: column; justify-content: center; }
+  .hero h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.35; margin: 0 0 16px; font-weight: 900; }
+  .hero p { color: var(--muted); margin: 0 0 24px; max-width: 460px; }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+  .badges span { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
+  .badges b { color: var(--wood); font-size: 18px; }
+  .btn { display: inline-block; background: var(--wood); color: #fff; padding: 14px 26px; border-radius: 10px; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; font-size: 15px; }
+  .hero .art { position: relative; overflow: hidden; background: linear-gradient(160deg, #e9d8c4, #d7bfa3); min-height: 320px; }
+  section { padding: 80px 0; }
+  .h { text-align: center; margin-bottom: 36px; } .h small { color: var(--wood); font-weight: 900; letter-spacing: .15em; font-size: 12px; } .h h2 { font-size: clamp(24px, 4vw, 32px); margin: 6px 0 0; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 24px; }
+  .filters button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 7px 16px; cursor: pointer; font-size: 14px; }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  @media (max-width: 380px) { .cases { grid-template-columns: 1fr; } }
+  .case { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; }
+  .ba { position: relative; aspect-ratio: 4/3; overflow: hidden; cursor: ew-resize; user-select: none; touch-action: pan-y; }
+  .ba svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ba .after { clip-path: inset(0 0 0 var(--x, 50%)); }
+  .ba .handle { position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 3px; background: #fff; transform: translateX(-1px); box-shadow: 0 0 6px rgba(0,0,0,.3); }
+  .ba .handle::after { content: "◀▶"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border-radius: 99px; padding: 4px 8px; font-size: 11px; color: var(--ink); white-space: nowrap; }
+  .ba .lab { position: absolute; top: 10px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.6); color: #fff; padding: 2px 8px; border-radius: 4px; }
+  .case .body { padding: 16px; }
+  .case h3 { margin: 0 0 6px; font-size: 17px; }
+  .case dl { display: grid; grid-template-columns: 70px 1fr; gap: 3px 8px; font-size: 13px; margin: 0 0 8px; }
+  .case dt { color: var(--muted); } .case dd { margin: 0; }
+  .case p { margin: 0; font-size: 14px; color: var(--muted); }
+  .voice { background: var(--wood-soft); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; counter-reset: f; }
+  @media (max-width: 860px) { .flow { grid-template-columns: 1fr; } }
+  .flow div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .flow div::before { counter-increment: f; content: counter(f); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--wood); color: #fff; font-weight: 900; margin-bottom: 8px; }
+  .flow b { display: block; } .flow span { font-size: 13px; color: var(--muted); }
+  .sim { max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
+  .sim .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .sim .row button { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 14px; cursor: pointer; font-size: 14px; }
+  .sim .row button[aria-pressed="true"] { border-color: var(--wood); background: var(--wood-soft); font-weight: 700; }
+  .sim .price { text-align: center; padding: 18px; background: var(--bg); border-radius: 14px; }
+  .sim .price b { font-size: 32px; color: var(--wood-dark); }
+  form.contact { max-width: 640px; margin: 0 auto; display: grid; gap: 12px; }
+  form.contact label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; }
+  form.contact input, form.contact textarea, form.contact select { border: 1.5px solid var(--line); border-radius: 10px; padding: 11px; font-size: 16px; font-weight: 400; }
+  footer { background: var(--ink); color: #d9d2c8; padding: 32px 0; font-size: 13px; text-align: center; }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="reform-site"></script>
+<nav><div class="wrap"><div class="logo">木村リフォーム<small>森野市の住まいの相談室（架空）</small></div><a class="l" href="#cases">施工事例</a><a class="l" href="#flow">ご依頼の流れ</a><a class="l" href="#sim">費用の目安</a><a class="tel" href="#contact">無料で相談</a></div></nav>
+
+<header class="hero">
+  <div class="copy">
+    <div class="badges"><span>創業 <b>40</b> 年</span><span>施工実績 <b>2,800</b> 件</span><span>工事後の点検 <b>10</b> 年</span></div>
+    <h1>小さな水漏れから、<br>まるごとリフォームまで。</h1>
+    <p>森野市とその周辺で、住まいの「困った」を40年。見積もりと現地調査は無料です。しつこい営業はしません。</p>
+    <div><a class="btn" href="#cases">施工事例を見る</a></div>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 500 400" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+      <rect width="500" height="400" fill="#e4d1bb"/><rect y="300" width="500" height="100" fill="#c7a684"/>
+      <g transform="translate(110 90)"><path d="M-20 90 L140 -10 L300 90Z" fill="#6e4423"/><rect x="0" y="90" width="280" height="190" fill="#fbf6ef"/>
+        <rect x="30" y="130" width="70" height="60" fill="#bcd5e3" stroke="#6e4423" stroke-width="6"/><rect x="180" y="130" width="70" height="60" fill="#bcd5e3" stroke="#6e4423" stroke-width="6"/>
+        <rect x="115" y="180" width="50" height="100" fill="#a0673a"/><circle cx="155" cy="232" r="4" fill="#f3e6d8"/></g>
+      <g transform="translate(40 230)"><circle r="40" fill="#7d9b6a"/><rect x="-5" y="30" width="10" height="45" fill="#6e4423"/></g>
+      <g transform="translate(450 250)"><circle r="30" fill="#91ad7d"/><rect x="-4" y="22" width="8" height="35" fill="#6e4423"/></g>
+    </svg>
+  </div>
+</header>
+
+<section id="cases" style="background:var(--bg)"><div class="wrap">
+  <div class="h"><small>WORKS</small><h2>施工事例</h2><p style="color:var(--muted);margin:8px 0 0">写真の上を左右に動かすと、工事の前と後を比べられます。</p></div>
+  <div class="filters" id="filters"></div>
+  <div class="cases" id="cases-list"></div>
+</div></section>
+
+<section id="flow"><div class="wrap">
+  <div class="h"><small>FLOW</small><h2>ご依頼の流れ</h2></div>
+  <div class="flow"><div><b>ご相談</b><span>電話かフォームで。写真を送っていただくと話が早いです。</span></div><div><b>現地調査</b><span>無料。30分〜1時間ほどお伺いします。</span></div><div><b>お見積り</b><span>1週間以内に、内訳まで分かる見積書をお渡しします。</span></div><div><b>工事</b><span>ご近所へのあいさつも当社が行います。</span></div><div><b>アフター点検</b><span>1年・5年・10年に無料で点検します。</span></div></div>
+</div></section>
+
+<section id="sim" style="background:var(--bg)"><div class="wrap">
+  <div class="h"><small>PRICE</small><h2>費用の目安を調べる</h2></div>
+  <div class="sim">
+    <p style="margin:0 0 6px;font-weight:700">場所</p><div class="row" id="sPlace"></div>
+    <p style="margin:0 0 6px;font-weight:700">グレード</p><div class="row" id="sGrade"></div>
+    <div class="price"><div style="font-size:13px;color:var(--muted)">費用の目安（税込・工事費込み）</div><b id="sPrice"></b><div style="font-size:13px;color:var(--muted)" id="sDays"></div></div>
+    <p style="font-size:12px;color:var(--muted);margin:10px 0 0">※ 目安です。住まいの状態によって変わります。正確な金額は無料の現地調査のあとにお出しします。</p>
+  </div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <div class="h"><small>CONTACT</small><h2>無料相談・お見積り</h2></div>
+  <form class="contact" id="form">
+    <label>お名前<input required autocomplete="name"></label>
+    <label>電話番号<input required type="tel" autocomplete="tel"></label>
+    <label>ご相談の場所<select id="fPlace"></select></label>
+    <label>ご相談内容<textarea rows="4" placeholder="例）お風呂が古くなってきたので、交換を考えています"></textarea></label>
+    <label>写真（あれば）<input type="file" accept="image/*" multiple></label>
+    <button class="btn">送信する（見本）</button>
+    <p id="done" style="display:none;background:var(--wood-soft);padding:14px;border-radius:10px;margin:0"></p>
+  </form>
+</div></section>
+<footer>木村リフォーム（架空の会社です）　森野市木陰町1-1　TEL 000-000-0000</footer>
+
+<script>
+  // 工事の前・後をイラストで描く（本番では実際の写真に差し替え）
+  const room = (kind, after) => {
+    const P = after ? { wall: "#f7f3ec", floor: "#d9b48c", accent: "#2f5d7c", item: "#ffffff", light: "#ffe9a8" } : { wall: "#d8cfbf", floor: "#9b8a72", accent: "#8d8574", item: "#c9c0ae", light: "#cfc6b4" };
+    const dirt = after ? "" : `<g opacity=".35" fill="#6b5a40"><circle cx="60" cy="70" r="14"/><circle cx="330" cy="40" r="10"/><rect x="250" y="150" width="40" height="6"/></g>`;
+    const base = `<rect width="400" height="300" fill="${P.wall}"/><rect y="220" width="400" height="80" fill="${P.floor}"/>${after ? '<g stroke="#c49a6c" stroke-width="2">' + [40, 120, 200, 280, 360].map((x) => `<line x1="${x}" y1="220" x2="${x - 30}" y2="300"/>`).join("") + "</g>" : ""}`;
+    const items = {
+      kitchen: `<rect x="60" y="140" width="280" height="80" fill="${P.item}" stroke="${P.accent}" stroke-width="4"/><rect x="60" y="130" width="280" height="12" fill="${P.accent}"/><rect x="100" y="60" width="200" height="50" fill="${P.item}" stroke="${P.accent}" stroke-width="4"/>${after ? '<circle cx="250" cy="128" r="6" fill="#333"/><rect x="140" y="150" width="60" height="4" fill="#bbb"/>' : '<rect x="230" y="145" width="40" height="20" fill="#777"/>'}`,
+      bath: `<rect x="70" y="150" width="200" height="70" rx="${after ? 30 : 4}" fill="${P.item}" stroke="${P.accent}" stroke-width="4"/><rect x="300" y="60" width="50" height="80" fill="${after ? "#bcd5e3" : "#a9b3b5"}" stroke="${P.accent}" stroke-width="4"/>${after ? '<rect x="90" y="160" width="160" height="30" rx="14" fill="#cfe6f2"/>' : ""}`,
+      toilet: `<rect x="160" y="90" width="80" height="60" rx="8" fill="${P.item}" stroke="${P.accent}" stroke-width="4"/><ellipse cx="200" cy="190" rx="${after ? 55 : 45}" ry="35" fill="${P.item}" stroke="${P.accent}" stroke-width="4"/>${after ? '<rect x="280" y="80" width="60" height="100" fill="#fff" stroke="#2f5d7c" stroke-width="3"/>' : ""}`,
+      exterior: `<rect width="400" height="300" fill="${after ? "#cfe2ee" : "#c5c9cc"}"/><path d="M60 120 L200 40 L340 120Z" fill="${after ? "#3b4b5c" : "#6d6a64"}"/><rect x="80" y="120" width="240" height="160" fill="${after ? "#f4efe6" : "#b9b09f"}"/><rect x="180" y="200" width="40" height="80" fill="${after ? "#a0673a" : "#7d7466"}"/><rect x="110" y="150" width="40" height="34" fill="#9fc2d6"/><rect x="250" y="150" width="40" height="34" fill="#9fc2d6"/>${after ? "" : '<path d="M120 200 l20 30 M280 130 l-10 40" stroke="#5c564c" stroke-width="3"/>'}`,
+    };
+    return kind === "exterior" ? `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${items.exterior}</svg>` : `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${base}${items[kind]}${dirt}<circle cx="360" cy="30" r="16" fill="${P.light}"/></svg>`;
+  };
+  const CASES = [
+    { kind: "kitchen", cat: "キッチン", title: "暗いキッチンを、明るい対面式に", age: "築32年", cost: "168万円", days: "6日", text: "壁付けのキッチンを対面式に変えました。収納を2倍にして、作業台の高さも奥さまに合わせています。", voice: "料理しながら子どもの宿題を見られるようになりました。（60代 Oさま）" },
+    { kind: "bath", cat: "お風呂", title: "寒いタイルのお風呂を、温かいユニットバスに", age: "築28年", cost: "124万円", days: "4日", text: "冬の寒さが悩みでした。床が冷たくならない素材と、手すり・暖房を付けました。", voice: "冬でもお風呂に入るのが楽しみになりました。（70代 Kさま）" },
+    { kind: "toilet", cat: "トイレ", title: "和式から洋式へ。手洗いも新しく", age: "築40年", cost: "38万円", days: "2日", text: "ひざの負担を減らすため洋式に。掃除しやすいふち無しのトイレを選びました。", voice: "母が一人でトイレに行けるようになりました。（50代 Tさま）" },
+    { kind: "exterior", cat: "外壁・屋根", title: "色あせた外壁と屋根をまとめて塗り替え", age: "築22年", cost: "142万円", days: "14日", text: "ひび割れを補修してから、汚れにくい塗料で塗り替えました。足場を1回で済ませて費用をおさえています。", voice: "新築みたいになったと近所の人に言われます。（40代 Sさま）" },
+    { kind: "kitchen", cat: "キッチン", title: "古いガスコンロを、掃除が楽なIHに", age: "築18年", cost: "26万円", days: "1日", text: "コンロだけの交換です。お手入れが楽で、火を使わないので安心です。", voice: "1日で終わって驚きました。（70代 Nさま）" },
+    { kind: "bath", cat: "お風呂", title: "段差をなくして、介護しやすいお風呂に", age: "築35年", cost: "98万円", days: "4日", text: "入口の段差をなくし、扉を引き戸に。介護保険の住宅改修の手続きもお手伝いしました。", voice: "手続きまで全部やってもらえて助かりました。（50代 Hさま）" },
+  ];
+  let cat = "すべて";
+  const cats = ["すべて", ...new Set(CASES.map((c) => c.cat))];
+  function drawCases() {
+    document.getElementById("filters").innerHTML = cats.map((c) => `<button type="button" aria-pressed="${c === cat}">${c}</button>`).join("");
+    document.querySelectorAll("#filters button").forEach((b) => (b.onclick = () => { cat = b.textContent; drawCases(); }));
+    document.getElementById("cases-list").innerHTML = CASES.filter((c) => cat === "すべて" || c.cat === cat).map((c) => `
+      <article class="case"><div class="ba" aria-label="工事の前と後の比較（左右に動かせます）"><div class="before">${room(c.kind, false)}</div><div class="after" style="position:absolute;inset:0">${room(c.kind, true)}</div><span class="handle"></span><span class="lab" style="left:10px">工事前</span><span class="lab" style="right:10px">工事後</span></div>
+      <div class="body"><h3>${c.title}</h3><dl><dt>場所</dt><dd>${c.cat}</dd><dt>建物</dt><dd>${c.age}</dd><dt>費用</dt><dd>${c.cost}</dd><dt>工期</dt><dd>${c.days}</dd></dl><p>${c.text}</p><div class="voice">${c.voice}</div></div></article>`).join("");
+    document.querySelectorAll(".ba").forEach((el) => {
+      const move = (x) => { const r = el.getBoundingClientRect(); el.style.setProperty("--x", Math.max(0, Math.min(100, ((x - r.left) / r.width) * 100)) + "%"); };
+      el.addEventListener("pointermove", (e) => (e.pointerType === "mouse" || e.buttons) && move(e.clientX));
+      el.addEventListener("pointerdown", (e) => move(e.clientX));
+    });
+  }
+  // 費用の目安
+  const PLACES = { "キッチン": [60, 110, 180, "3〜6日"], "お風呂": [70, 110, 160, "3〜5日"], "トイレ": [20, 32, 45, "1〜2日"], "洗面所": [20, 35, 55, "1〜2日"], "外壁・屋根": [90, 140, 220, "10〜20日"] };
+  const GRADES = ["おさえめ", "標準", "こだわり"];
+  let place = "お風呂", grade = 1;
+  function drawSim() {
+    document.getElementById("sPlace").innerHTML = Object.keys(PLACES).map((p) => `<button type="button" aria-pressed="${p === place}">${p}</button>`).join("");
+    document.getElementById("sGrade").innerHTML = GRADES.map((g, i) => `<button type="button" data-g="${i}" aria-pressed="${i === grade}">${g}</button>`).join("");
+    document.querySelectorAll("#sPlace button").forEach((b) => (b.onclick = () => { place = b.textContent; drawSim(); }));
+    document.querySelectorAll("#sGrade button").forEach((b) => (b.onclick = () => { grade = +b.dataset.g; drawSim(); }));
+    const v = PLACES[place][grade];
+    document.getElementById("sPrice").textContent = `${Math.round(v * 0.85)}万〜${Math.round(v * 1.15)}万円`;
+    document.getElementById("sDays").textContent = `工期の目安：${PLACES[place][3]}`;
+  }
+  document.getElementById("fPlace").innerHTML = Object.keys(PLACES).concat("その他・まだ決まっていない").map((p) => `<option>${p}</option>`).join("");
+  document.getElementById("form").onsubmit = (e) => { e.preventDefault(); const d = document.getElementById("done"); d.style.display = "block"; d.textContent = "ありがとうございます。1営業日以内にお電話します。（見本のため送信はされません）"; };
+  drawCases(); drawSim();
+</script>
+</body>
+</html>

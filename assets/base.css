@@ -1,0 +1,40 @@
+/* 全ページ共通の土台 */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  line-height: 1.7;
+  font-feature-settings: "palt";
+}
+img, svg { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+
+/* 作品ページ上部の共通バー */
+.pf-bar {
+  position: relative; z-index: 100;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 8px 16px;
+  background: #111827; color: #f3f4f6;
+  font-size: 13px; line-height: 1.5;
+  font-family: "Noto Sans JP", system-ui, sans-serif;
+}
+.pf-back { text-decoration: none; font-weight: 600; }
+.pf-back:hover { text-decoration: underline; }
+.pf-name { opacity: .6; margin-right: auto; }
+.pf-about-btn {
+  background: #f3f4f6; color: #111827; border: 0; border-radius: 999px;
+  padding: 4px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.pf-about { flex-basis: 100%; padding: 8px 0 4px; }
+.pf-about dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.pf-about dt { font-weight: 700; opacity: .7; }
+.pf-about dd { margin: 0; }
+.pf-note { margin: 0 0 8px; color: #fbbf24; }
+@media (max-width: 560px) {
+  .pf-about dl { grid-template-columns: 1fr; }
+  .pf-about dd { margin-bottom: 6px; }
+}
+@media print { .no-print { display: none !important; } }

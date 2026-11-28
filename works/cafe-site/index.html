@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>こもれび珈琲 | 森の中の小さな喫茶店</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root {
+    --cream: #f6f1e7; --paper: #fbf8f2; --bean: #3b2a20; --bean-soft: #6b5545;
+    --leaf: #5c7a4f; --leaf-soft: #e3ead8; --line: #e2d8c6; --gold: #b8873b;
+    --mincho: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  }
+  body { background: var(--paper); color: var(--bean); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+  nav.site { position: sticky; top: 0; z-index: 50; background: rgba(251,248,242,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav.site .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 12px; }
+  .brand { font-family: var(--mincho); font-weight: 700; font-size: 20px; letter-spacing: .12em; text-decoration: none; }
+  .menu-links { display: flex; gap: 22px; font-size: 14px; }
+  .menu-links a { text-decoration: none; }
+  .menu-links a:hover { color: var(--leaf); }
+  .btn { display: inline-block; text-decoration: none; background: var(--bean); color: var(--cream); padding: 10px 22px; border-radius: 999px; font-size: 14px; font-weight: 700; border: 0; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--bean); border: 1.5px solid var(--bean); }
+  .menu-toggle { display: none; background: none; border: 0; font-size: 22px; cursor: pointer; }
+  @media (max-width: 760px) {
+    .menu-links { display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--paper); flex-direction: column; padding: 12px 16px 20px; border-bottom: 1px solid var(--line); gap: 14px; }
+    .menu-links.open { display: flex; }
+    .menu-toggle { display: block; }
+    nav .btn { display: none; }
+  }
+
+  .hero { position: relative; overflow: hidden; min-height: min(86vh, 720px); display: grid; align-items: center; background: linear-gradient(160deg, #e9e1cf 0%, #f6f1e7 55%, #e3ead8 100%); }
+  .hero svg.trees { position: absolute; inset: auto 0 0 0; width: 100%; height: 60%; opacity: .9; }
+  .light { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,236,170,.8), rgba(255,236,170,0) 70%); animation: drift 9s ease-in-out infinite; }
+  @keyframes drift { 50% { transform: translate(18px, 10px) scale(1.1); opacity: .6; } }
+  @media (prefers-reduced-motion: reduce) { .light { animation: none; } }
+  .hero-copy { position: relative; z-index: 2; padding: 64px 0 160px; }
+  .hero-copy small { letter-spacing: .3em; font-size: 12px; color: var(--leaf); font-weight: 700; }
+  .hero h1 { font-family: var(--mincho); font-size: clamp(34px, 7vw, 64px); line-height: 1.35; margin: 14px 0 18px; font-weight: 700; }
+  .hero p { max-width: 460px; color: var(--bean-soft); margin: 0 0 28px; }
+  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .open-now { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; background: #fff; border: 1px solid var(--line); padding: 4px 14px; border-radius: 999px; margin-bottom: 18px; }
+  .open-now i { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; display: inline-block; }
+  .open-now.is-open i { background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,.2); }
+
+  section { padding: 88px 0; }
+  .sec-title { text-align: center; margin-bottom: 44px; }
+  .sec-title small { display: block; letter-spacing: .3em; font-size: 12px; color: var(--gold); font-weight: 700; }
+  .sec-title h2 { font-family: var(--mincho); font-size: clamp(26px, 4vw, 34px); margin: 6px 0 0; }
+
+  .concept { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  @media (max-width: 760px) { .concept { grid-template-columns: 1fr; gap: 28px; } }
+  .concept-art { aspect-ratio: 4/3; border-radius: 24px; background: var(--leaf-soft); display: grid; place-items: center; overflow: hidden; }
+  .concept h3 { font-family: var(--mincho); font-size: 26px; line-height: 1.6; margin: 0 0 16px; }
+  .concept p { color: var(--bean-soft); }
+  .points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+  .points div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: center; font-size: 13px; }
+  .points b { display: block; font-family: var(--mincho); font-size: 20px; color: var(--leaf); }
+
+  .menu-sec { background: var(--cream); }
+  .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+  .tab { background: transparent; border: 1.5px solid var(--line); padding: 8px 20px; border-radius: 999px; cursor: pointer; font-size: 14px; }
+  .tab[aria-selected="true"] { background: var(--bean); color: var(--cream); border-color: var(--bean); }
+  .menu-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; max-width: 860px; margin: 0 auto; }
+  @media (max-width: 680px) { .menu-list { grid-template-columns: 1fr; } }
+  .item { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 18px 0; border-bottom: 1px dashed var(--line); }
+  .item h4 { margin: 0; font-size: 16px; }
+  .item .price { font-family: var(--mincho); font-weight: 700; font-size: 17px; }
+  .item p { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--bean-soft); }
+  .badge { font-size: 11px; background: var(--leaf); color: #fff; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+
+  .info { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  @media (max-width: 760px) { .info { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 28px; }
+  .card h3 { font-family: var(--mincho); margin: 0 0 16px; font-size: 20px; }
+  table.hours { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.hours td { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  table.hours td:last-child { text-align: right; }
+  table.hours tr.today td { font-weight: 700; color: var(--leaf); }
+  .map { aspect-ratio: 4/3; border-radius: 14px; overflow: hidden; background: var(--leaf-soft); margin-bottom: 14px; }
+  .access dl { margin: 0; display: grid; grid-template-columns: 72px 1fr; gap: 6px 10px; font-size: 14px; }
+  .access dt { color: var(--bean-soft); }
+  .access dd { margin: 0; }
+
+  .news ul { list-style: none; padding: 0; margin: 0 auto; max-width: 760px; }
+  .news li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .news time { color: var(--bean-soft); font-size: 13px; padding-top: 2px; }
+
+  .reserve { background: var(--bean); color: var(--cream); text-align: center; }
+  .reserve h2 { font-family: var(--mincho); font-size: clamp(24px, 4vw, 32px); margin: 0 0 12px; }
+  .reserve p { opacity: .8; margin: 0 0 28px; }
+  .reserve form { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
+  .reserve label { font-size: 13px; display: grid; gap: 4px; }
+  .reserve input, .reserve select { padding: 10px 12px; border-radius: 10px; border: 0; background: var(--cream); color: var(--bean); }
+  .reserve .full { grid-column: 1 / -1; }
+  .reserve button { background: var(--gold); color: #fff; }
+  .done { display: none; background: rgba(255,255,255,.1); border-radius: 14px; padding: 18px; max-width: 560px; margin: 16px auto 0; }
+  @media (max-width: 520px) { .reserve form { grid-template-columns: 1fr; } }
+
+  footer.site { padding: 40px 0; text-align: center; font-size: 13px; color: var(--bean-soft); }
+  footer.site .brand { display: block; margin-bottom: 8px; }
+  .fade { opacity: 0; transform: translateY(16px); transition: opacity .8s, transform .8s; }
+  .fade.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .fade { opacity: 1; transform: none; transition: none; } }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="cafe-site"></script>
+
+<nav class="site">
+  <div class="wrap">
+    <a class="brand" href="#top">こもれび珈琲</a>
+    <div class="menu-links" id="links">
+      <a href="#concept">こだわり</a><a href="#menu">メニュー</a><a href="#info">営業時間・アクセス</a><a href="#news">お知らせ</a>
+    </div>
+    <a class="btn" href="#reserve">席を予約する</a>
+    <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false" id="toggle">☰</button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <span class="light" style="width:220px;height:220px;top:8%;left:62%"></span>
+  <span class="light" style="width:140px;height:140px;top:30%;left:80%;animation-delay:-3s"></span>
+  <span class="light" style="width:90px;height:90px;top:14%;left:48%;animation-delay:-6s"></span>
+  <svg class="trees" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="#9bb08a" opacity=".55"><path d="M80 400 L160 150 L240 400Z"/><path d="M300 400 L390 120 L480 400Z"/><path d="M820 400 L910 140 L1000 400Z"/><path d="M1040 400 L1120 180 L1200 400Z"/></g>
+    <g fill="#6f8b5e" opacity=".75"><path d="M0 400 L70 210 L140 400Z"/><path d="M200 400 L280 190 L360 400Z"/><path d="M700 400 L790 170 L880 400Z"/><path d="M950 400 L1040 220 L1130 400Z"/></g>
+    <path d="M0 360 Q300 330 600 355 T1200 345 V400 H0Z" fill="#5c7a4f"/>
+    <g transform="translate(560 270)"><rect x="0" y="40" width="120" height="70" fill="#f6f1e7" stroke="#3b2a20" stroke-width="3"/><path d="M-12 44 L60 0 L132 44Z" fill="#8a5a3c" stroke="#3b2a20" stroke-width="3"/><rect x="48" y="66" width="24" height="44" fill="#3b2a20"/><rect x="14" y="58" width="22" height="18" fill="#ffe7a3" stroke="#3b2a20" stroke-width="2"/><rect x="84" y="58" width="22" height="18" fill="#ffe7a3" stroke="#3b2a20" stroke-width="2"/></g>
+  </svg>
+  <div class="wrap hero-copy">
+    <span class="open-now" id="openNow"><i></i><span>営業状況を確認中…</span></span><br>
+    <small>KOMOREBI COFFEE</small>
+    <h1>木漏れ日の下で、<br>ゆっくり一杯。</h1>
+    <p>森のそばの小さな喫茶店です。自家焙煎のコーヒーと、毎朝焼く季節のケーキをご用意しています。</p>
+    <div class="actions"><a class="btn" href="#menu">メニューを見る</a><a class="btn ghost" href="#info">アクセス</a></div>
+  </div>
+</header>
+
+<section id="concept">
+  <div class="wrap concept fade">
+    <div class="concept-art" aria-hidden="true">
+      <svg viewBox="0 0 300 220" width="70%">
+        <ellipse cx="150" cy="190" rx="110" ry="14" fill="#c9d6b8"/>
+        <path d="M80 90 h130 v50 a65 65 0 0 1 -130 0z" fill="#fbf8f2" stroke="#3b2a20" stroke-width="5"/>
+        <path d="M210 105 q38 0 30 32 q-6 22 -36 20" fill="none" stroke="#3b2a20" stroke-width="5"/>
+        <ellipse cx="145" cy="92" rx="65" ry="10" fill="#6b4632"/>
+        <path d="M120 70 q-10 -20 5 -38 M150 66 q-12 -24 6 -46 M178 70 q-10 -20 5 -38" stroke="#b8873b" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+      </svg>
+    </div>
+    <div>
+      <div class="sec-title" style="text-align:left;margin-bottom:20px"><small>CONCEPT</small><h2>こだわり</h2></div>
+      <h3>一杯のために、<br>少しだけ手間をかけています。</h3>
+      <p>豆は店主が毎週、小さな焙煎機で焼いています。注文を受けてから挽き、ひとつずつハンドドリップで淹れるので、少しお時間をいただきます。その時間も、窓の外の木々を眺めながら楽しんでいただけたらうれしいです。</p>
+      <div class="points"><div><b>週1回</b>自家焙煎</div><div><b>18席</b>窓際の席あり</div><div><b>電源</b>4席に完備</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="menu-sec" id="menu">
+  <div class="wrap fade">
+    <div class="sec-title"><small>MENU</small><h2>メニュー</h2></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="menu-list" id="menuList" role="tabpanel"></div>
+    <p style="text-align:center;font-size:13px;color:var(--bean-soft);margin-top:24px">価格はすべて税込です。テイクアウトも承ります。</p>
+  </div>
+</section>
+
+<section id="info">
+  <div class="wrap fade">
+    <div class="sec-title"><small>INFORMATION</small><h2>営業時間・アクセス</h2></div>
+    <div class="info">
+      <div class="card">
+        <h3>営業時間</h3>
+        <table class="hours" id="hours"></table>
+        <p style="font-size:13px;color:var(--bean-soft);margin:14px 0 0">ラストオーダーは閉店の30分前です。臨時休業はお知らせ欄でご案内します。</p>
+      </div>
+      <div class="card access">
+        <h3>アクセス</h3>
+        <div class="map" aria-label="周辺の地図（イメージ）">
+          <svg viewBox="0 0 400 300" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="300" fill="#e3ead8"/>
+            <path d="M0 200 H400" stroke="#fff" stroke-width="22"/><path d="M130 0 V300" stroke="#fff" stroke-width="16"/>
+            <path d="M0 80 Q200 60 400 110" stroke="#fff" stroke-width="10" fill="none"/>
+            <circle cx="320" cy="250" r="40" fill="#c9d6b8"/><circle cx="60" cy="40" r="30" fill="#c9d6b8"/>
+            <rect x="20" y="210" width="80" height="30" rx="4" fill="#b9c4d6"/><text x="60" y="230" font-size="12" text-anchor="middle" fill="#3b2a20">森野駅</text>
+            <g transform="translate(250 160)"><path d="M0 0 c-14 -20 -14 -38 0 -38 c14 0 14 18 0 38z" fill="#c2410c"/><circle cx="0" cy="-26" r="5" fill="#fff"/></g>
+            <text x="250" y="190" font-size="12" text-anchor="middle" font-weight="700" fill="#3b2a20">こもれび珈琲</text>
+          </svg>
+        </div>
+        <dl>
+          <dt>住所</dt><dd>〒000-0000 森野市木陰町1-2-3（架空）</dd>
+          <dt>電車</dt><dd>森野駅 東口から徒歩6分</dd>
+          <dt>駐車場</dt><dd>店舗横に3台（無料）</dd>
+          <dt>電話</dt><dd>000-000-0000（架空）</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="news" id="news" style="padding-top:0">
+  <div class="wrap fade">
+    <div class="sec-title"><small>NEWS</small><h2>お知らせ</h2></div>
+    <ul>
+      <li><time>2026.11.20</time><span>冬限定「焼きりんごとシナモンのケーキ」が始まりました。</span></li>
+      <li><time>2026.11.08</time><span>年末年始の営業日を更新しました（12/31〜1/3はお休み）。</span></li>
+      <li><time>2026.10.15</time><span>新しい豆「エチオピア・グジ」の取り扱いを始めました。</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="reserve" id="reserve">
+  <div class="wrap">
+    <h2>お席のご予約</h2>
+    <p>週末は混み合います。ご来店の日時が決まっていれば、こちらから予約できます。</p>
+    <form id="reserveForm">
+      <label>お名前<input required name="name" autocomplete="name" placeholder="例）森野 花子"></label>
+      <label>人数<select name="people"><option>1名</option><option selected>2名</option><option>3名</option><option>4名</option><option>5名以上</option></select></label>
+      <label>日付<input required type="date" name="date" id="date"></label>
+      <label>時間<select name="time" id="time"></select></label>
+      <button class="btn full" type="submit">この内容で予約する（見本）</button>
+    </form>
+    <div class="done" id="done" role="status"></div>
+  </div>
+</section>
+
+<footer class="site">
+  <span class="brand">こもれび珈琲</span>
+  © KOMOREBI COFFEE（架空の店舗です）
+</footer>
+
+<script>
+  // スマホのメニュー開閉
+  const toggle = document.getElementById("toggle"), links = document.getElementById("links");
+  toggle.onclick = () => { const o = links.classList.toggle("open"); toggle.setAttribute("aria-expanded", o); };
+  links.querySelectorAll("a").forEach((a) => (a.onclick = () => links.classList.remove("open")));
+
+  // メニュー
+  const MENU = {
+    "コーヒー": [
+      ["本日のブレンド", 520, "店主が季節に合わせて配合する、飲みやすい中深煎り。", "人気"],
+      ["こもれびブレンド（深煎り）", 580, "苦味としっかりしたコク。ケーキとよく合います。"],
+      ["エチオピア・グジ", 680, "花のような香りと、紅茶のような軽さ。", "新"],
+      ["カフェオレ", 600, "深煎りの豆に、たっぷりの牛乳を合わせて。"],
+    ],
+    "ケーキ": [
+      ["焼きりんごとシナモンのケーキ", 560, "冬限定。毎朝焼いています。", "季節"],
+      ["ほうじ茶のバスクチーズケーキ", 520, "香ばしさとなめらかさ。"],
+      ["森のチョコレートタルト", 580, "ビターなチョコとナッツの食感。"],
+    ],
+    "軽食": [
+      ["厚切りトーストのモーニング", 680, "11時まで。ゆで卵とサラダ付き。"],
+      ["きのこのキッシュプレート", 980, "スープとサラダ付き。11時〜14時。", "人気"],
+      ["たまごサンド", 750, "ふわふわの卵焼きを挟んで。"],
+    ],
+  };
+  const tabs = document.getElementById("tabs"), list = document.getElementById("menuList");
+  function showMenu(cat) {
+    tabs.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.textContent === cat));
+    list.innerHTML = MENU[cat].map(([n, p, d, b]) => `<div class="item"><h4>${n}${b ? `<span class="badge">${b}</span>` : ""}</h4><span class="price">¥${p.toLocaleString()}</span><p>${d}</p></div>`).join("");
+  }
+  Object.keys(MENU).forEach((c) => { const b = document.createElement("button"); b.className = "tab"; b.role = "tab"; b.textContent = c; b.onclick = () => showMenu(c); tabs.appendChild(b); });
+  showMenu("コーヒー");
+
+  // 営業時間と「今、営業中か」の自動表示
+  const HOURS = [null, [8, 18], [8, 18], [8, 18], [8, 20], [8, 20], [9, 18]]; // 日=0 は定休
+  const DAYS = ["日", "月", "火", "水", "木", "金", "土"];
+  const now = new Date(), today = now.getDay();
+  document.getElementById("hours").innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) =>
+    `<tr class="${d === today ? "today" : ""}"><td>${DAYS[d]}曜日${d === today ? "（今日）" : ""}</td><td>${HOURS[d] ? `${HOURS[d][0]}:00 – ${HOURS[d][1]}:00` : "定休日"}</td></tr>`).join("");
+  const h = HOURS[today], hr = now.getHours() + now.getMinutes() / 60, on = document.getElementById("openNow");
+  if (h && hr >= h[0] && hr < h[1]) { on.classList.add("is-open"); on.lastElementChild.textContent = `ただいま営業中（${h[1]}:00まで）`; }
+  else on.lastElementChild.textContent = h && hr < h[0] ? `本日は${h[0]}:00から営業します` : "ただいま営業時間外です";
+
+  // 予約フォーム（見本なので送信はしません）
+  const dateEl = document.getElementById("date"), timeEl = document.getElementById("time");
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  dateEl.min = iso(now);
+  function fillTimes() {
+    const d = dateEl.value ? new Date(dateEl.value + "T00:00") : now, hh = HOURS[d.getDay()];
+    timeEl.innerHTML = hh ? Array.from({ length: (hh[1] - hh[0] - 1) * 2 }, (_, i) => { const t = hh[0] + i / 2; return `<option>${Math.floor(t)}:${t % 1 ? "30" : "00"}</option>`; }).join("") : "<option>定休日です</option>";
+    timeEl.disabled = !hh;
+  }
+  dateEl.onchange = fillTimes; fillTimes();
+  document.getElementById("reserveForm").onsubmit = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target), done = document.getElementById("done");
+    if (timeEl.disabled) { done.style.display = "block"; done.textContent = "選んだ日は定休日です。別の日を選んでください。"; return; }
+    done.style.display = "block";
+    done.textContent = `${f.get("name")} 様、${f.get("date")} ${f.get("time")}〜 ${f.get("people")}で受け付けました。（見本のため実際には送信されません。本番ではお店にメールやLINEで通知されます）`;
+    e.target.reset(); fillTimes();
+  };
+
+  // スクロールでふわっと表示
+  const io = new IntersectionObserver((es) => es.forEach((x) => x.isIntersecting && x.target.classList.add("in")), { threshold: .15 });
+  document.querySelectorAll(".fade").forEach((el) => io.observe(el));
+  if (new URLSearchParams(location.search).has("thumb")) document.querySelectorAll(".fade").forEach((el) => el.classList.add("in"));
+</script>
+</body>
+</html>

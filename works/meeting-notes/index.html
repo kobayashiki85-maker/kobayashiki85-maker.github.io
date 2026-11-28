@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会議まとめアシスタント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --bg: #f3f4f8; --panel: #fff; --ink: #1b1d2a; --muted: #6b6f85; --line: #e1e3ec; --b: #4f46e5; --b-soft: #eef0ff; --dec: #0f8a5f; --dec-soft: #e3f6ee; --todo: #c2410c; --todo-soft: #fff0e6; --risk: #b91c1c; --risk-soft: #fdecec; }
+  body { background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 16px 60px; }
+  h1 { font-size: 22px; margin: 0; } .lead { color: var(--muted); margin: 4px 0 16px; font-size: 14px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .cols { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 16px; min-width: 0; }
+  .card h2 { font-size: 14px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .n { font-size: 12px; background: var(--bg); border-radius: 99px; padding: 1px 8px; color: var(--muted); }
+  textarea { width: 100%; min-height: 380px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 14px; line-height: 1.8; resize: vertical; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .btn.pri { background: var(--b); color: #fff; } .btn.ghost { background: #fff; border: 1px solid var(--line); }
+  .src { max-height: 420px; overflow-y: auto; font-size: 13px; line-height: 1.7; }
+  .ln { display: grid; grid-template-columns: 74px 1fr; gap: 8px; padding: 4px 8px; border-radius: 8px; }
+  .ln b { color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ln.dec { background: var(--dec-soft); } .ln.todo { background: var(--todo-soft); } .ln.risk { background: var(--risk-soft); }
+  .ln.flash { outline: 2px solid var(--b); }
+  .summary { background: var(--b-soft); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 12px; }
+  .summary dl { display: grid; grid-template-columns: 70px 1fr; gap: 4px 10px; margin: 0; }
+  .summary dt { color: var(--muted); font-size: 12px; padding-top: 2px; } .summary dd { margin: 0; }
+  ul.items { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  ul.items li { padding: 8px 10px; border-radius: 10px; font-size: 14px; cursor: pointer; border-left: 3px solid; }
+  ul.dec li { background: var(--dec-soft); border-color: var(--dec); }
+  ul.risk li { background: var(--risk-soft); border-color: var(--risk); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; color: var(--muted); padding: 6px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px 6px; border-bottom: 1px solid var(--bg); vertical-align: top; }
+  td.who { font-weight: 700; white-space: nowrap; }
+  .due { font-size: 12px; font-weight: 700; color: var(--todo); white-space: nowrap; }
+  .due.none { color: var(--muted); font-weight: 400; }
+  tr.donerow td { text-decoration: line-through; color: var(--muted); }
+  .people { display: flex; flex-wrap: wrap; gap: 6px; }
+  .people span { background: #fff; border-radius: 99px; padding: 2px 10px; font-size: 12px; border: 1px solid var(--line); }
+  .out { white-space: pre-wrap; font-size: 13px; background: var(--bg); border-radius: 12px; padding: 12px; max-height: 260px; overflow-y: auto; }
+  .note { font-size: 12px; color: var(--muted); }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 99px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="meeting-notes"></script>
+<div class="wrap">
+  <h1>会議まとめアシスタント</h1>
+  <p class="lead">会議の文字起こし（録音アプリなどで作ったもの）を貼り付けると、「決まったこと」「誰が・いつまでに・何をするか」「心配な点」を自動で取り出し、共有用の文章にします。</p>
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2>会議の記録 <span class="note" style="font-weight:400">「名前：発言」の形で1行ずつ</span></h2>
+        <textarea id="input"></textarea>
+        <div class="bar"><button class="btn pri" id="run">まとめる</button><button class="btn ghost" id="sample">見本に戻す</button><span class="note">会議の日付 <input type="date" id="mdate" style="border:1px solid var(--line);border-radius:8px;padding:4px"></span></div>
+      </div>
+      <div class="card"><h2>元の発言（色分け）</h2><div class="src" id="src"></div>
+        <p class="note" style="margin:8px 0 0"><span style="background:var(--dec-soft);padding:0 6px;border-radius:4px">緑</span> 決定　<span style="background:var(--todo-soft);padding:0 6px;border-radius:4px">橙</span> やること　<span style="background:var(--risk-soft);padding:0 6px;border-radius:4px">赤</span> 心配な点 ／ 右のまとめを押すと、元の発言の場所に移動します。</p></div>
+    </div>
+    <div>
+      <div class="card"><h2>概要</h2><div class="summary" id="summary"></div></div>
+      <div class="card"><h2>決まったこと <span class="n" id="nDec">0</span></h2><ul class="items dec" id="dec"></ul></div>
+      <div class="card"><h2>やること（ToDo） <span class="n" id="nTodo">0</span></h2><table id="todo"></table></div>
+      <div class="card"><h2>心配な点・持ち越し <span class="n" id="nRisk">0</span></h2><ul class="items risk" id="risk"></ul></div>
+      <div class="card"><h2>共有用の文章 <span class="note" style="font-weight:400">メールやLINEにそのまま貼れます</span></h2><div class="out" id="out"></div><div class="bar"><button class="btn pri" id="copy">コピー</button></div>
+        <p class="note">この見本は、利用料のかからない仕組み（言い回しのパターンを読み取る方法）で動いています。本番ではAIにつなげて、録音から文字起こし・要約まで自動にできます。</p></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+  const SAMPLE = `店長：では冬の新メニューの打ち合わせを始めます。今日は3つ、新メニュー、値上げ、年末の営業について決めたいです。
+佐藤：新メニューは、焼きりんごのケーキとホットチャイの2つを試作しました。
+店長：試食した感じ、どちらも好評でしたね。焼きりんごのケーキは12月1日から出すことに決定します。
+田中：チャイはスパイスの仕入れ先がまだ決まっていないので、少し心配です。
+店長：では、チャイは仕入れ先が決まってから判断しましょう。田中さん、仕入れ先の候補を来週金曜までに3つ探してもらえますか。
+田中：わかりました、探しておきます。
+佐藤：ケーキの写真をインスタに載せたいので、私が撮影しておきます。今週中にやります。
+店長：お願いします。次に値上げの件です。牛乳とバターがかなり上がっています。
+鈴木：ブレンドを520円から550円にする案はどうでしょう。
+店長：ブレンドは550円に値上げで決まりにしましょう。1月から適用します。
+鈴木：店内のお知らせの張り紙は私が作ります。月末までに作ります。
+田中：常連さんの反応が気になりますね。客数が減らないかが懸念です。
+店長：そこは1月の客数を見て、また話し合いましょう。
+佐藤：年末は12月30日まで営業で、31日から1月3日まで休みでいいですか。
+店長：はい、それでいきましょう。ホームページの営業日の更新は、山本さんにお願いしたいです。
+山本：了解です。明日やっておきます。
+店長：次回の打ち合わせは12月15日の閉店後にします。今日はありがとうございました。`;
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const W = "日月火水木金土";
+
+  // 言い回しのパターン
+  const DEC = [/決定/, /決まり/, /で決ま/, /にしましょう/, /でいきましょう/, /それでいきましょう/, /確定/, /ことにします/];
+  const TODO = [/までに/, /やっておきます/, /やります/, /作ります/, /探して/, /お願いします?$/, /お願いしたい/, /しておきます/, /対応します/, /確認します/, /もらえますか/, /撮影/];
+  const RISK = [/心配/, /懸念/, /気になり/, /気になる/, /問題/, /リスク/, /まだ決まって(い)?ない/, /また話し合/, /持ち越/];
+  const NOT_TODO = [/^お願いします。?$/, /ありがとうございました/];
+
+  // 期限の言葉を日付に直す
+  function due(text, base) {
+    const d = new Date(base + "T00:00"), add = (n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    let m;
+    if ((m = text.match(/(\d{1,2})月(\d{1,2})日/))) { const x = new Date(d.getFullYear(), +m[1] - 1, +m[2]); if (x < d) x.setFullYear(x.getFullYear() + 1); return x; }
+    if ((m = text.match(/(\d{1,2})\/(\d{1,2})/))) { const x = new Date(d.getFullYear(), +m[1] - 1, +m[2]); if (x < d) x.setFullYear(x.getFullYear() + 1); return x; }
+    if (/明日/.test(text)) return add(1);
+    if (/明後日/.test(text)) return add(2);
+    const wd = text.match(/(今週|来週)?([月火水木金土日])曜/);
+    if (wd) { const target = W.indexOf(wd[2]); let diff = (target - d.getDay() + 7) % 7; if (wd[1] === "来週") diff += 7; else if (diff === 0) diff = 7; return add(diff); }
+    if (/今週中/.test(text)) return add(5 - d.getDay() >= 0 ? 5 - d.getDay() : 0);
+    if (/月末/.test(text)) return new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    if (/来週/.test(text)) return add(7);
+    return null;
+  }
+  const fmt = (x) => x ? `${x.getMonth() + 1}/${x.getDate()}（${W[x.getDay()]}）` : "期限なし";
+
+  function parse(raw, base) {
+    const lines = raw.split(/\n/).map((l) => l.trim()).filter(Boolean).map((l, i) => {
+      const m = l.match(/^(.{1,12}?)[：:]\s*(.*)$/); return { i, who: m ? m[1] : "", text: m ? m[2] : l };
+    });
+    const people = [...new Set(lines.map((l) => l.who).filter(Boolean))];
+    const out = { lines, people, dec: [], todo: [], risk: [], next: null, agenda: null };
+    // 「〜します」「〜してもらえますか」などを、ToDoらしい短い言い方に直す
+    const VERB = [[/探して(もらえますか|ください|おきます)?$/, "探す"], [/作って(もらえますか|ください)$/, "作る"], [/(作ります|作っておきます)$/, "作る"], [/(やります|やっておきます)$/, "やる"], [/して(おきます|もらえますか|ください)$/, "する"], [/します$/, "する"]];
+    const toTask = (s) => { let t = s.replace(/^(では、|では|はい、|じゃあ、)/, "").replace(/[一-龥ぁ-んァ-ヶ]{1,6}さん(、|に)/, "").replace(/は私が/, "を").replace(/私が/, "")
+      .replace(/(を)?(お願いします|お願いしたいです|お願いしたい)$/, "").replace(/[、,]$/, "").replace(/は$/, "");
+      for (const [r, v] of VERB) if (r.test(t)) { t = t.replace(r, v); break; } return t; };
+    const GENERIC = /^(.{0,8})(やります|やっておきます|作ります|しておきます|対応します)$/; // 「明日やっておきます」のような、期限だけを足す一言
+    const pending = [];
+    lines.forEach((l) => {
+      l.tags = [];
+      const ss = l.text.split(/(?<=。)/).map((s) => s.replace(/。$/, "").trim()).filter(Boolean);
+      ss.forEach((s, si) => {
+        if (/次回/.test(s)) { out.next = { text: s, date: due(s, base), i: l.i }; return; }
+        if (!out.agenda && /(決めたい|議題|話したい)/.test(s)) out.agenda = s.replace(/^.*?今日は/, "");
+        if (DEC.some((r) => r.test(s))) {
+          l.tags.push("dec");
+          let t = s.replace(/^(はい、|では、|では)/, "").replace(/(ことに)?(決定します|決定|で決まりにしましょう|にしましょう|でいきましょう)$/, "");
+          // 「それでいきましょう」だけなら、直前の提案を決定内容にする
+          if (/^(それ|これ)?で?$/.test(t) || t.length < 3) { const prev = lines[l.i - 1]; if (prev) t = prev.text.replace(/。$/, "").replace(/(でいいですか|はどうでしょう|でどうでしょう)[？?]?$/, ""); }
+          const follow = ss[si + 1];
+          if (follow && !DEC.some((r) => r.test(follow)) && !TODO.some((r) => r.test(follow)) && !/次回/.test(follow)) t += `（${follow}）`;
+          out.dec.push({ text: t, i: l.i });
+          return;
+        }
+        if (RISK.some((r) => r.test(s))) { l.tags.push("risk"); out.risk.push({ text: s, who: l.who, i: l.i }); return; }
+        if (TODO.some((r) => r.test(s)) && !NOT_TODO.some((r) => r.test(s))) {
+          l.tags.push("todo");
+          const last = [...out.todo].reverse().find((t) => t.who === l.who);
+          if (GENERIC.test(s) && last) { last.due = last.due || due(s, base); return; } // 期限だけ足す
+          const named = s.match(/([一-龥ぁ-んァ-ヶ]{1,6})さん/);
+          const owner = named && people.includes(named[1]) ? named[1] : l.who;
+          out.todo.push({ who: owner, task: toTask(s), due: due(s, base), i: l.i });
+        }
+      });
+    });
+    out.todo.sort((a, b) => (a.due ? a.due : 9e15) - (b.due ? b.due : 9e15));
+    return out;
+  }
+
+  let done = new Set();
+  function run() {
+    const base = $("mdate").value || iso(new Date()), r = parse($("input").value, base);
+    const d = new Date(base + "T00:00");
+    $("src").innerHTML = r.lines.map((l) => `<div class="ln ${l.tags[0] || ""}" id="ln${l.i}"><b>${esc(l.who)}</b><span>${esc(l.text)}</span></div>`).join("");
+    $("summary").innerHTML = `<dl><dt>日時</dt><dd>${d.getMonth() + 1}月${d.getDate()}日（${W[d.getDay()]}）</dd><dt>参加者</dt><dd><div class="people">${r.people.map((p) => `<span>${esc(p)}</span>`).join("")}</div></dd>${r.agenda ? `<dt>議題</dt><dd>${esc(r.agenda)}</dd>` : ""}<dt>結果</dt><dd>決定 ${r.dec.length}件・やること ${r.todo.length}件・心配な点 ${r.risk.length}件</dd>${r.next ? `<dt>次回</dt><dd>${r.next.date ? fmt(r.next.date) : ""} ${esc(r.next.text.replace(/^.*?次回(の打ち合わせ)?は?/, "").replace(/。.*$/, ""))}</dd>` : ""}</dl>`;
+    $("nDec").textContent = r.dec.length; $("nTodo").textContent = r.todo.length; $("nRisk").textContent = r.risk.length;
+    $("dec").innerHTML = r.dec.map((x) => `<li data-i="${x.i}">${esc(x.text)}</li>`).join("") || "<li>見つかりませんでした</li>";
+    $("risk").innerHTML = r.risk.map((x) => `<li data-i="${x.i}"><b>${esc(x.who)}</b>：${esc(x.text)}</li>`).join("") || "<li>見つかりませんでした</li>";
+    $("todo").innerHTML = `<thead><tr><th></th><th>担当</th><th>やること</th><th>期限</th></tr></thead><tbody>${r.todo.map((t, k) => `<tr class="${done.has(k) ? "donerow" : ""}" data-i="${t.i}"><td><input type="checkbox" data-k="${k}" ${done.has(k) ? "checked" : ""} aria-label="完了"></td><td class="who">${esc(t.who)}</td><td>${esc(t.task)}</td><td><span class="due ${t.due ? "" : "none"}">${fmt(t.due)}</span></td></tr>`).join("")}</tbody>`;
+    $("todo").querySelectorAll("input").forEach((c) => (c.onchange = () => { c.checked ? done.add(+c.dataset.k) : done.delete(+c.dataset.k); run(); }));
+    document.querySelectorAll("[data-i]").forEach((el) => el.addEventListener("click", (e) => { if (e.target.tagName === "INPUT") return; const t = $("ln" + el.dataset.i); if (!t) return; t.scrollIntoView({ block: "center", behavior: "smooth" }); t.classList.add("flash"); setTimeout(() => t.classList.remove("flash"), 1200); }));
+    $("out").textContent = [
+      `【会議メモ】${d.getMonth() + 1}/${d.getDate()}（${W[d.getDay()]}）`, `参加：${r.people.join("、")}`, "",
+      "■ 決まったこと", ...r.dec.map((x) => "・" + x.text), "",
+      "■ やること", ...r.todo.map((t) => `・${t.who}：${t.task}（${fmt(t.due)}）`), "",
+      "■ 心配な点・持ち越し", ...r.risk.map((x) => `・${x.text}（${x.who}）`),
+      ...(r.next ? ["", `■ 次回：${r.next.date ? fmt(r.next.date) : r.next.text}`] : []),
+    ].join("\n");
+  }
+  $("run").onclick = () => { done = new Set(); run(); };
+  $("sample").onclick = () => { $("input").value = SAMPLE; done = new Set(); run(); };
+  $("mdate").value = iso(new Date()); $("mdate").onchange = run;
+  $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("out").textContent); toast("コピーしました"); } catch { toast("コピーできませんでした"); } };
+  function toast(t) { const el = $("toast"); el.textContent = t; el.style.opacity = 1; setTimeout(() => (el.style.opacity = 0), 1800); }
+  $("input").value = SAMPLE; run();
+</script>
+</body>
+</html>

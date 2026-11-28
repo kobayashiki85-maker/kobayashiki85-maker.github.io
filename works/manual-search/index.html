@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社内マニュアル検索 | スーパー もりの</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --bg: #f4f6fb; --panel: #fff; --ink: #1b2235; --muted: #66708a; --line: #dfe3ee; --b: #3b5bdb; --b-soft: #edf2ff; --mark: #fff3bf; }
+  body { background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+  h1 { font-size: 22px; margin: 0; } .lead { color: var(--muted); margin: 4px 0 16px; font-size: 14px; }
+  .search { display: flex; gap: 8px; background: #fff; border: 2px solid var(--b); border-radius: 16px; padding: 6px 6px 6px 16px; align-items: center; }
+  .search input { flex: 1; border: 0; font-size: 17px; padding: 10px 0; outline: none; min-width: 0; }
+  .search button { border: 0; background: var(--b); color: #fff; border-radius: 12px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
+  .pop { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; font-size: 13px; align-items: center; }
+  .pop button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 12px; cursor: pointer; font-size: 13px; }
+  .cols { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; min-width: 0; }
+  .answer { border-left: 4px solid var(--b); }
+  .answer .src { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .answer h2 { margin: 0 0 8px; font-size: 18px; }
+  .answer ol, .answer ul { margin: 0; padding-left: 22px; } .answer li { margin: 4px 0; }
+  mark { background: var(--mark); padding: 0 2px; border-radius: 3px; }
+  .other { display: grid; gap: 8px; }
+  .other button { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+  .other button small { display: block; color: var(--muted); font-size: 12px; }
+  .score { font-size: 11px; color: var(--muted); float: right; }
+  .docs { display: grid; gap: 4px; font-size: 13px; }
+  .docs details { border-bottom: 1px solid var(--line); padding: 6px 0; } .docs summary { cursor: pointer; font-weight: 700; }
+  .docs a { display: block; color: var(--muted); text-decoration: none; padding: 2px 0 2px 12px; cursor: pointer; } .docs a:hover { color: var(--b); }
+  .fb { display: flex; gap: 8px; margin-top: 12px; font-size: 13px; align-items: center; flex-wrap: wrap; }
+  .fb button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 12px; cursor: pointer; }
+  .none { text-align: center; padding: 26px; color: var(--muted); }
+  .stat { display: grid; gap: 6px; font-size: 13px; } .stat div { display: flex; justify-content: space-between; }
+  .new { font-size: 11px; background: #ffe3e3; color: #c92a2a; border-radius: 99px; padding: 1px 6px; margin-left: 4px; }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="manual-search"></script>
+<div class="wrap">
+  <h1>社内マニュアル検索</h1>
+  <p class="lead">スーパー もりの（架空）。分厚いマニュアルをめくらなくても、話し言葉で聞けば「どのマニュアルの、どこに書いてあるか」と手順をすぐに表示します。新人さんが先輩に何度も聞かなくて済みます。</p>
+  <form class="search" id="form"><span aria-hidden="true">🔍</span><input id="q" placeholder="例）レジのお金が合わないときは？" aria-label="質問を入力" autocomplete="off"><button>探す</button></form>
+  <div class="pop" id="pop"><span style="color:var(--muted)">よく調べられている：</span></div>
+  <div class="cols"><div id="out"></div>
+    <div><div class="card"><h2 style="font-size:14px;margin:0 0 8px">マニュアルの一覧</h2><div class="docs" id="docs"></div></div>
+      <div class="card"><h2 style="font-size:14px;margin:0 0 8px">今週よく調べられた（見本）</h2><div class="stat" id="stat"></div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">「見つからなかった質問」も記録されるので、マニュアルに足りない部分が分かります。</p></div></div>
+  </div>
+</div>
+<script>
+  // マニュアル（本番では、お店の実際のマニュアル・PDF・Wordを読み込みます）
+  const DOCS = [
+    { doc: "レジ業務マニュアル", sec: "レジの金額が合わないとき", kw: ["レジ", "金額", "合わない", "違算", "過不足", "お金", "足りない", "多い", "締め"], steps: ["慌てずに、レジを一時停止にする（「休止中」の札を出す）", "レシートの控えと、お金の数をもう一度数える", "1,000円以上ずれていたら、すぐに店長かサブリーダーに連絡する", "「違算報告書」に金額と時間を書く（レジ下の青いファイル）"], note: "自分のお金で埋め合わせることは絶対にしないでください。" },
+    { doc: "レジ業務マニュアル", sec: "返品・交換の受け方", kw: ["返品", "交換", "返金", "取り替え", "持ってきた", "間違えて買った"], steps: ["レシートがあるかを確認する（レシートがない場合はリーダーを呼ぶ）", "商品の状態を見る（開けた食品は原則として返品できない）", "レジの「返品」ボタンを押し、商品をスキャンする", "返金はお支払いと同じ方法で行う（カードならカードに戻す）"], note: "生鮮品の品質不良は、レシートがなくても受け付けます。" },
+    { doc: "レジ業務マニュアル", sec: "クレジットカードが使えないとき", kw: ["カード", "クレジット", "使えない", "エラー", "通らない", "決済", "読み取れない"], steps: ["カードの向きと差し込み方を確認して、もう一度試す", "2回だめなら「お手数ですが、別のお支払い方法はございますか」とお願いする", "端末そのものが動かないときは、サービスカウンターに内線（12番）"], note: "「このカードは使えません」とは言わず、「読み取れないようです」と伝えます。" },
+    { doc: "売場・品出しマニュアル", sec: "賞味期限が近い商品の値引き", kw: ["値引き", "賞味期限", "消費期限", "シール", "半額", "割引", "見切り"], steps: ["17時に、その日が期限の商品を集める", "惣菜は17時に2割引、19時に半額のシールを貼る", "シールは商品名や期限の表示を隠さない場所に貼る", "期限が切れた商品は売場から下げ、廃棄リストに書く"], note: "肉・魚は値引き前に必ず品質を見ます。" },
+    { doc: "売場・品出しマニュアル", sec: "品出しの順番（先入れ先出し）", kw: ["品出し", "並べ方", "陳列", "先入れ先出し", "古い", "新しい", "前に"], steps: ["売場の古い商品（期限の近いもの）を前に出す", "新しい商品を奥に入れる", "ラベルを正面に向けてそろえる（フェイスアップ）"], note: "" },
+    { doc: "安全・衛生マニュアル", sec: "お客さまが店内でけがをしたとき", kw: ["けが", "怪我", "転んだ", "転倒", "血", "救急", "具合が悪い", "倒れた"], steps: ["まず声をかけ、むやみに動かさない", "近くのスタッフに店長を呼んでもらう（内線10番）", "意識がない・強い痛みがあるときは、すぐに119番", "床が濡れていたなどの原因を確認し、写真を撮って事故報告書を書く"], note: "AED はサービスカウンター横にあります。" },
+    { doc: "安全・衛生マニュアル", sec: "床に商品をこぼしたとき", kw: ["こぼした", "こぼれ", "割れた", "割った", "落とした", "落として", "床", "濡れ", "汚れ", "掃除", "ガラス"], steps: ["すぐに黄色い「足元注意」の看板を置く", "ガラスは素手でさわらず、ほうきとちりとりで集める", "濡れた床はモップで拭き、乾いたことを確認して看板を片付ける"], note: "" },
+    { doc: "勤務・ルールマニュアル", sec: "急に休むとき・遅刻するとき", kw: ["休み", "休む", "欠勤", "遅刻", "遅れる", "体調", "熱", "連絡"], steps: ["始業の2時間前までに、店長に電話する（LINEだけで済ませない）", "代わりに出られる人がいれば伝える", "熱があるときは、下がってから24時間は出勤しない"], note: "店長につながらないときは、サブリーダーの携帯へ。" },
+    { doc: "勤務・ルールマニュアル", sec: "シフトの交代のしかた", kw: ["シフト", "交代", "代わって", "交換", "変更"], steps: ["交代してくれる人を自分で探す", "2人で店長に伝え、シフト表アプリで「交代」を申請する", "店長が承認したら完了"], note: "前日以降の交代は、店長に直接相談してください。" },
+    { doc: "接客マニュアル", sec: "クレームを受けたとき", kw: ["クレーム", "苦情", "怒って", "怒られた", "文句", "対応"], steps: ["まず「ご不便をおかけして申し訳ございません」とお詫びする", "話を最後まで聞き、メモをとる", "自分で判断できないことは約束せず、「責任者を呼んでまいります」と伝える", "対応後、クレーム記録に書く"], note: "言い返したり、言い訳をしたりしないこと。" },
+  ];
+  const SYN = [["お金", "金額", "現金"], ["休む", "休み", "欠勤"], ["けが", "怪我"], ["返品", "返金"], ["カード", "クレジット"], ["値引き", "割引", "見切り"]];
+  const norm = (s) => s.toLowerCase().normalize("NFKC").replace(/[？?！!。、,.\s「」]/g, "");
+  const grams = (s) => { const t = norm(s), out = new Set(); for (let i = 0; i < t.length - 1; i++) out.add(t.slice(i, i + 2)); return out; };
+  DOCS.forEach((d) => (d.g = grams(d.sec + d.kw.join("") + d.steps.join(""))));
+  function search(text) {
+    let t = norm(text); SYN.forEach((g) => { if (g.some((w) => t.includes(w))) t += g.join(""); });
+    const g = grams(text);
+    return DOCS.map((d) => { const kw = d.kw.filter((k) => t.includes(norm(k))); let inter = 0; g.forEach((x) => d.g.has(x) && inter++);
+      return { d, kw, score: kw.length * 1.2 + (g.size ? inter / g.size : 0) * 1.5 }; }).sort((a, b) => b.score - a.score);
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const hl = (s, words) => { let h = esc(s); words.forEach((w) => { if (w.length >= 2) h = h.split(esc(w)).join(`<mark>${esc(w)}</mark>`); }); return h; };
+  const $ = (id) => document.getElementById(id);
+  function show(d, words = [], others = []) {
+    $("out").innerHTML = `<div class="card answer"><div class="src">📘 ${d.doc} ＞ ${d.sec}</div><h2>${hl(d.sec, words)}</h2><ol>${d.steps.map((s) => `<li>${hl(s, words)}</li>`).join("")}</ol>${d.note ? `<p style="background:var(--b-soft);border-radius:10px;padding:8px 10px;font-size:14px;margin:12px 0 0">💡 ${hl(d.note, words)}</p>` : ""}
+      <div class="fb"><span>解決しましたか？</span><button type="button" data-f="1">はい</button><button type="button" data-f="0">いいえ</button></div></div>
+      ${others.length ? `<div class="card"><h2 style="font-size:14px;margin:0 0 8px">ほかに関係ありそうなページ</h2><div class="other">${others.map((o, i) => `<button type="button" data-o="${i}"><span class="score">関連度 ${Math.round(Math.min(1, o.score / 4) * 100)}%</span>${o.d.sec}<small>${o.d.doc}</small></button>`).join("")}</div></div>` : ""}`;
+    $("out").querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => show(others[+b.dataset.o].d, words)));
+    $("out").querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => (b.parentElement.innerHTML = b.dataset.f === "1" ? "ありがとうございます 👍" : "店長に「マニュアルに追加してほしい」と自動で伝えました（見本）")));
+  }
+  function run(text) {
+    if (!text.trim()) return; $("q").value = text;
+    const res = search(text), top = res[0];
+    if (top.score < 0.9) { $("out").innerHTML = `<div class="card none">🤔 マニュアルの中に、ぴったりの答えが見つかりませんでした。<br>この質問は「見つからなかった質問」として記録し、店長に知らせます（見本）。<br><br>近いかもしれないもの：<div class="other" style="margin-top:8px;text-align:left">${res.slice(0, 3).map((o, i) => `<button type="button" data-o="${i}">${o.d.sec}<small>${o.d.doc}</small></button>`).join("")}</div></div>`;
+      $("out").querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => show(res[+b.dataset.o].d))); return; }
+    show(top.d, top.kw, res.slice(1, 4).filter((o) => o.score > 0.8));
+  }
+  $("form").onsubmit = (e) => { e.preventDefault(); run($("q").value); };
+  ["レジのお金が合わない", "お客さんが転んだ", "熱が出て休みたい", "返品したいと言われた", "値引きシールは何時？", "カードが通らない"].forEach((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => run(t); $("pop").appendChild(b); });
+  const byDoc = {}; DOCS.forEach((d, i) => (byDoc[d.doc] ??= []).push(i));
+  $("docs").innerHTML = Object.entries(byDoc).map(([doc, is]) => `<details><summary>${doc}</summary>${is.map((i) => `<a data-i="${i}">${DOCS[i].sec}${i === 3 ? '<span class="new">更新</span>' : ""}</a>`).join("")}</details>`).join("");
+  $("docs").querySelectorAll("a").forEach((a) => (a.onclick = () => show(DOCS[+a.dataset.i])));
+  $("stat").innerHTML = [["レジの金額が合わない", 23], ["値引きの時間", 18], ["急に休むとき", 14], ["返品の受け方", 11], ["（見つからなかった）駐車券の扱い", 6]].map(([t, n]) => `<div><span>${t}</span><b>${n}回</b></div>`).join("");
+  run("レジのお金が合わないときは？");
+</script>
+</body>
+</html>

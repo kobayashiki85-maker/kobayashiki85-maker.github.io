@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お客さまカルテ | 整体院 ゆるり</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --bg: #f3f6f4; --panel: #fff; --ink: #1e2a24; --muted: #66756d; --line: #dde6e0; --b: #2f855a; --b-soft: #e4f3ea; --warn: #b45309; --warn-soft: #fff3e0; --ng: #b91c1c; --ng-soft: #fdecec; }
+  body { background: var(--bg); color: var(--ink); }
+  .app { max-width: 1280px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .app { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; min-width: 0; }
+  h1 { font-size: 18px; margin: 0 0 10px; }
+  .search { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 15px; margin-bottom: 8px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .list { display: grid; gap: 4px; max-height: 70vh; overflow-y: auto; }
+  .row { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; cursor: pointer; border: 0; background: none; text-align: left; width: 100%; }
+  .row:hover { background: var(--bg); } .row[aria-current="true"] { background: var(--b-soft); }
+  .av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; }
+  .row b { display: block; font-size: 14px; } .row small { color: var(--muted); font-size: 12px; }
+  .pill { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); } .pill.ok { background: var(--b-soft); color: var(--b); } .pill.ng { background: var(--ng-soft); color: var(--ng); }
+  .head { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .head .av { width: 60px; height: 60px; font-size: 24px; }
+  .head h2 { margin: 0; font-size: 22px; } .head .sub { color: var(--muted); font-size: 13px; }
+  .alert { background: var(--ng-soft); color: var(--ng); border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 700; margin-top: 12px; }
+  .kp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
+  @media (max-width: 640px) { .kp { grid-template-columns: repeat(2, 1fr); } }
+  .kp div { background: var(--bg); border-radius: 12px; padding: 10px; } .kp span { font-size: 12px; color: var(--muted); } .kp b { display: block; font-size: 19px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  h3 { font-size: 14px; margin: 14px 0 8px; }
+  .body-map { display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: start; }
+  .body-map svg path, .body-map svg ellipse, .body-map svg rect { cursor: pointer; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span { background: var(--bg); border-radius: 99px; padding: 3px 10px; font-size: 12px; }
+  .tl { display: grid; gap: 10px; }
+  .v { border-left: 3px solid var(--b); padding: 4px 0 4px 12px; }
+  .v .d { font-size: 12px; color: var(--muted); } .v b { font-size: 14px; } .v p { margin: 2px 0 0; font-size: 13px; }
+  .pain { display: inline-flex; gap: 2px; vertical-align: middle; } .pain i { width: 8px; height: 8px; border-radius: 2px; background: var(--line); } .pain i.on { background: var(--warn); }
+  textarea, select, input { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; width: 100%; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; background: var(--b); color: #fff; }
+  .add { display: grid; gap: 8px; background: var(--bg); border-radius: 12px; padding: 12px; }
+  .add .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  canvas { width: 100%; height: 120px; }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="customer-karte"></script>
+<div class="app">
+  <div class="card">
+    <h1>お客さまカルテ</h1>
+    <input class="search" id="q" placeholder="名前・ふりがな・電話で探す" aria-label="お客さまを探す">
+    <div class="tabs" id="tabs"></div>
+    <div class="list" id="list"></div>
+  </div>
+  <div class="card" id="detail"></div>
+</div>
+<script>
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+  const days = (s) => Math.round((new Date(iso(new Date())) - new Date(s)) / 864e5);
+  const COLORS = ["#2f855a", "#2b6cb0", "#c05621", "#805ad5", "#b83280", "#2c7a7b"];
+  const MENU = ["全身整体 60分", "肩・首集中 40分", "骨盤調整 50分", "足つぼ 30分"];
+  const PARTS = { neck: "首", shoulder: "肩", back: "背中", waist: "腰", knee: "ひざ", foot: "足" };
+  const mk = (name, kana, age, tel, intervals, parts, notes, caution, likes) => {
+    let d = 0; const visits = intervals.map((iv, i) => { d += iv; return { date: ago(d), menu: MENU[(i + name.length) % MENU.length], pain: Math.max(1, 5 - Math.floor(i / 2)) , note: i === 0 ? "前回より可動域が広がった。ストレッチを継続してもらう。" : i === intervals.length - 1 ? "初回。デスクワークで長時間座っている。" : "張りはあるが痛みは軽減。" }; });
+    return { name, kana, age, tel, visits, parts, notes, caution, likes };
+  };
+  const C = [
+    mk("佐藤 美咲", "さとう みさき", 34, "090-1111-0001", [12, 14, 14, 21, 14, 30], ["shoulder", "neck"], "デスクワーク中心。スマホを見る時間が長い。", "", ["強めの圧", "アロマなし"]),
+    mk("田中 健一", "たなか けんいち", 52, "090-1111-0002", [48, 30, 30, 28], ["waist", "knee"], "週末にゴルフ。朝起きると腰が痛む。", "高血圧の薬を服用中", ["会話少なめ"]),
+    mk("鈴木 花子", "すずき はなこ", 68, "090-1111-0003", [6, 7, 7, 10, 7, 7, 14], ["knee", "foot"], "孫の世話で立ち仕事が多い。", "骨粗しょう症のため強い圧は禁止", ["やさしい圧", "世間話が好き"]),
+    mk("高橋 翔", "たかはし しょう", 27, "090-1111-0004", [95, 21], ["back"], "趣味のジムで背中を痛めた。", "", ["スポーツの話"]),
+    mk("伊藤 由美", "いとう ゆみ", 45, "090-1111-0005", [20, 21, 21, 20, 22], ["shoulder", "waist"], "立ち仕事（美容師）。", "", ["ホットタオル"]),
+    mk("渡辺 大輔", "わたなべ だいすけ", 39, "090-1111-0006", [62, 35, 30], ["neck", "back"], "長距離運転の仕事。", "", []),
+    mk("山本 さくら", "やまもと さくら", 31, "090-1111-0007", [3, 28, 30, 30], ["waist"], "産後の骨盤ケア。", "妊娠中の施術はしない（現在は産後）", ["子連れOKの時間"]),
+  ];
+  // 来店の間隔から「次に来そうな日」と「しばらく来ていない人」を計算
+  C.forEach((c) => { const ds = c.visits.map((v) => new Date(v.date)); const gaps = ds.slice(0, -1).map((d, i) => (d - ds[i + 1]) / 864e5);
+    c.avg = gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 30; c.last = days(c.visits[0].date); c.late = c.last - c.avg; });
+  const status = (c) => c.late > 30 ? ["ng", "しばらく来ていません"] : c.late > 0 ? ["warn", "そろそろ連絡"] : ["ok", "通院中"];
+  let cur = 0, tab = "all";
+  const $ = (id) => document.getElementById(id);
+  function drawList() {
+    const q = $("q").value.trim();
+    const tabs = [["all", "すべて"], ["late", "連絡したい人"], ["caution", "注意あり"]];
+    $("tabs").innerHTML = tabs.map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === tab}">${l}${k === "late" ? `（${C.filter((c) => c.late > 0).length}）` : ""}</button>`).join("");
+    $("tabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { tab = b.dataset.t; drawList(); }));
+    const rows = C.map((c, i) => ({ c, i })).filter(({ c }) => (!q || (c.name + c.kana + c.tel).replace(/\s/g, "").includes(q.replace(/\s/g, ""))) && (tab === "all" || (tab === "late" ? c.late > 0 : !!c.caution)))
+      .sort((a, b) => (tab === "late" ? b.c.late - a.c.late : 0));
+    $("list").innerHTML = rows.map(({ c, i }) => { const [cls, lab] = status(c); return `<button class="row" data-i="${i}" aria-current="${i === cur}"><span class="av" style="background:${COLORS[i % 6]}">${c.name[0]}</span><span><b>${c.name}</b><small>最終来院 ${c.last}日前・${c.visits.length}回</small></span><span class="pill ${cls}">${lab}</span></button>`; }).join("") || "<p style='color:var(--muted);font-size:13px'>見つかりませんでした</p>";
+    $("list").querySelectorAll(".row").forEach((b) => (b.onclick = () => { cur = +b.dataset.i; drawList(); drawDetail(); }));
+  }
+  function drawDetail() {
+    const c = C[cur], [cls, lab] = status(c), next = new Date(c.visits[0].date); next.setDate(next.getDate() + c.avg);
+    const hot = (p) => c.parts.includes(p) ? "#f6ad55" : "#e2e8f0";
+    $("detail").innerHTML = `
+      <div class="head"><span class="av" style="background:${COLORS[cur % 6]}">${c.name[0]}</span><div><h2>${c.name} 様</h2><div class="sub">${c.kana}・${c.age}歳・${c.tel}</div></div><span class="pill ${cls}" style="margin-left:auto">${lab}</span></div>
+      ${c.caution ? `<div class="alert">⚠ 注意：${c.caution}</div>` : ""}
+      <div class="kp"><div><span>来院回数</span><b>${c.visits.length}回</b></div><div><span>いつもの間隔</span><b>約${c.avg}日</b></div><div><span>最後の来院</span><b>${c.last}日前</b></div>${c.late > 0 ? `<div><span>いつもより</span><b style="color:var(--warn)">${c.late}日 遅れ</b></div>` : `<div><span>次に来そうな日</span><b>${next.getMonth() + 1}/${next.getDate()}</b></div>`}</div>
+      <div class="cols"><div>
+        <h3>つらい場所</h3><div class="body-map"><svg viewBox="0 0 100 200" width="140" aria-label="体の図">
+          <circle cx="50" cy="20" r="14" fill="#e2e8f0"/><rect x="44" y="33" width="12" height="10" fill="${hot("neck")}" data-p="neck"/>
+          <path d="M22 45 h56 l-4 10 h-48z" fill="${hot("shoulder")}" data-p="shoulder"/><rect x="28" y="56" width="44" height="34" fill="${hot("back")}" data-p="back"/>
+          <rect x="30" y="90" width="40" height="22" fill="${hot("waist")}" data-p="waist"/><rect x="32" y="112" width="14" height="40" fill="#e2e8f0"/><rect x="54" y="112" width="14" height="40" fill="#e2e8f0"/>
+          <ellipse cx="39" cy="150" rx="8" ry="6" fill="${hot("knee")}" data-p="knee"/><ellipse cx="61" cy="150" rx="8" ry="6" fill="${hot("knee")}" data-p="knee"/>
+          <rect x="31" y="158" width="16" height="30" fill="#e2e8f0"/><rect x="53" y="158" width="16" height="30" fill="#e2e8f0"/><rect x="28" y="186" width="20" height="8" rx="3" fill="${hot("foot")}" data-p="foot"/><rect x="52" y="186" width="20" height="8" rx="3" fill="${hot("foot")}" data-p="foot"/></svg>
+          <div><div class="tags">${c.parts.map((p) => `<span style="background:#fde8cc">${PARTS[p]}</span>`).join("")}</div><p style="font-size:12px;color:var(--muted)">体の図を押すと、つらい場所を付けたり外したりできます。</p>
+          <h3 style="margin-top:6px">好み・メモ</h3><div class="tags">${c.likes.map((l) => `<span>${l}</span>`).join("") || "<span>未記入</span>"}</div><p style="font-size:13px">${c.notes}</p></div></div>
+        <h3>痛みの変化（5段階）</h3><canvas id="chart" width="600" height="240"></canvas>
+      </div><div>
+        <h3>今日の施術を記録</h3><div class="add"><div class="two"><select id="aMenu">${MENU.map((m) => `<option>${m}</option>`).join("")}</select><select id="aPain">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${n === 2 ? "selected" : ""}>痛み ${n}</option>`).join("")}</select></div><textarea id="aNote" rows="2" placeholder="例）右肩の張りが強い。次回は肩甲骨まわりを中心に。"></textarea><button class="btn" id="aSave">記録する</button></div>
+        <h3>来院の記録</h3><div class="tl">${c.visits.map((v) => `<div class="v"><div class="d">${v.date.replace(/-/g, "/")}（${days(v.date)}日前）</div><b>${v.menu}</b> <span class="pain" title="痛み ${v.pain}">${[1, 2, 3, 4, 5].map((n) => `<i class="${n <= v.pain ? "on" : ""}"></i>`).join("")}</span><p>${v.note.replace(/</g, "&lt;")}</p></div>`).join("")}</div>
+      </div></div>`;
+    $("detail").querySelectorAll("[data-p]").forEach((el) => (el.onclick = () => { const p = el.dataset.p, i = c.parts.indexOf(p); i >= 0 ? c.parts.splice(i, 1) : c.parts.push(p); drawDetail(); }));
+    $("aSave").onclick = () => { c.visits.unshift({ date: iso(new Date()), menu: $("aMenu").value, pain: +$("aPain").value, note: $("aNote").value || "（メモなし）" }); c.last = 0; c.late = -c.avg; drawList(); drawDetail(); };
+    // 痛みのグラフ
+    const cv = $("chart"), g = cv.getContext("2d"), pts = c.visits.slice().reverse(), W = cv.width, H = cv.height;
+    g.clearRect(0, 0, W, H); g.strokeStyle = "#e2e8f0"; g.lineWidth = 1; g.font = "20px sans-serif"; g.fillStyle = "#66756d";
+    for (let i = 1; i <= 5; i++) { const y = H - 20 - (i - 1) * ((H - 40) / 4); g.beginPath(); g.moveTo(30, y); g.lineTo(W - 10, y); g.stroke(); g.fillText(i, 6, y + 7); }
+    g.strokeStyle = "#2f855a"; g.lineWidth = 4; g.beginPath();
+    pts.forEach((v, i) => { const x = 40 + (i * (W - 60)) / Math.max(1, pts.length - 1), y = H - 20 - (v.pain - 1) * ((H - 40) / 4); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+    g.fillStyle = "#2f855a"; pts.forEach((v, i) => { const x = 40 + (i * (W - 60)) / Math.max(1, pts.length - 1), y = H - 20 - (v.pain - 1) * ((H - 40) / 4); g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); });
+  }
+  $("q").oninput = drawList;
+  drawList(); drawDetail();
+</script>
+</body>
+</html>

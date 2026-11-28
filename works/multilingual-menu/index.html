@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多言語メニュー | 麺処 ほむら</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root { --bg: #1a1412; --ink: #f6efe8; --muted: #b5a79b; --card: #251d1a; --line: #3a2e29; --red: #e0452b; --gold: #e9b44c; --paper: #fbf7f2; --pink: #2b201c; }
+  body { background: #e9e5df; color: #222; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; display: grid; grid-template-columns: 400px 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
+  .side h1 { font-size: 22px; margin: 0; } .side .lead { color: #6b6158; font-size: 14px; margin: 4px 0 16px; }
+  .panel { background: #fff; border-radius: 18px; padding: 18px; margin-bottom: 16px; border: 1px solid #ddd6cd; }
+  .panel h2 { font-size: 15px; margin: 0 0 10px; }
+  .qr { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; }
+  .qr #qr { width: 150px; height: 150px; background: #fff; border: 1px solid #eee; border-radius: 10px; display: grid; place-items: center; padding: 6px; font-size: 11px; color: #999; text-align: center; }
+  .qr #qr img, .qr #qr svg { width: 100%; height: 100%; }
+  .tent { margin-top: 12px; border: 1px dashed #ccc; border-radius: 12px; padding: 12px; text-align: center; font-size: 13px; }
+  .tent b { display: block; font-size: 15px; }
+  .btn { border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 13px; background: #222; color: #fff; }
+  .btn.ghost { background: #fff; color: #222; border: 1px solid #ccc; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 12px; text-align: center; }
+  .stats div { background: #f5f2ee; border-radius: 10px; padding: 8px 4px; }
+  .stats b { display: block; font-size: 18px; }
+  .edit { display: grid; gap: 6px; }
+  .edit .it { display: grid; grid-template-columns: 1fr 80px auto; gap: 6px; align-items: center; font-size: 13px; }
+  .edit input { border: 1px solid #ddd; border-radius: 8px; padding: 6px 8px; font-size: 13px; width: 100%; }
+  .edit .st { font-size: 11px; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+  .st.ok { background: #e3f6ec; color: #0f7a4d; } .st.wait { background: #fff2dc; color: #a15c00; }
+
+  /* お客さんのスマホ画面 */
+  .phone { background: #0b0b0b; border-radius: 44px; padding: 12px; max-width: 420px; width: 100%; margin: 0 auto; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); position: sticky; top: 16px; }
+  .screen { background: var(--bg); color: var(--ink); border-radius: 34px; height: min(800px, calc(100vh - 60px)); overflow-y: auto; position: relative; }
+  .m-head { padding: 26px 20px 16px; text-align: center; background: radial-gradient(circle at 50% 0%, #3a1f17, var(--bg) 70%); }
+  .m-head .logo { font-size: 30px; font-weight: 900; letter-spacing: .2em; }
+  .m-head small { color: var(--muted); font-size: 12px; letter-spacing: .1em; }
+  .langs { display: flex; gap: 6px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+  .langs button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 99px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: var(--gold); color: #1a1412; border-color: var(--gold); font-weight: 700; }
+  .filter { display: flex; gap: 6px; padding: 0 16px 8px; overflow-x: auto; }
+  .filter button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 99px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+  .filter button[aria-pressed="true"] { color: var(--ink); border-color: var(--red); background: #3a1d16; }
+  .cat { padding: 14px 16px 2px; font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: .1em; }
+  .dish { margin: 8px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; grid-template-columns: 70px 1fr; gap: 12px; }
+  .dish .pic { width: 70px; height: 70px; border-radius: 12px; background: #3a2b24; display: grid; place-items: center; font-size: 34px; }
+  .dish h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; }
+  .dish h3 span { color: var(--gold); white-space: nowrap; }
+  .dish .jp { font-size: 11px; color: var(--muted); }
+  .dish p { margin: 4px 0 6px; font-size: 12px; color: #d8cbbf; line-height: 1.6; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tags span { font-size: 10px; border-radius: 99px; padding: 1px 7px; background: #3a2e29; color: #d8cbbf; }
+  .tags span.veg { background: #1f3a26; color: #9be3ad; }
+  .tags span.hot { background: #4a1d14; color: #ffb4a3; }
+  .qty { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+  .qty button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: #3a2b24; color: var(--ink); font-size: 16px; cursor: pointer; }
+  .qty b { min-width: 16px; text-align: center; }
+  .dish.hidden { display: none; }
+  .order-bar { position: sticky; bottom: 0; padding: 12px 16px 16px; background: linear-gradient(transparent, var(--bg) 30%); }
+  .order-bar button { width: 100%; border: 0; background: var(--red); color: #fff; font-weight: 700; padding: 14px; border-radius: 14px; font-size: 15px; cursor: pointer; }
+  .order-bar button:disabled { opacity: .4; }
+  .show { position: absolute; inset: 0; background: var(--paper); color: #1a1412; padding: 24px 20px; display: none; overflow-y: auto; }
+  .show.on { display: block; }
+  .show h2 { font-size: 15px; margin: 0 0 4px; } .show .sub { font-size: 12px; color: #776; margin: 0 0 18px; }
+  .show .row { display: flex; justify-content: space-between; font-size: 26px; font-weight: 900; border-bottom: 2px dashed #ddd; padding: 12px 0; }
+  .show .tot { text-align: right; font-size: 20px; font-weight: 700; margin-top: 12px; }
+  .show button { margin-top: 18px; width: 100%; border: 1px solid #ccc; background: #fff; border-radius: 12px; padding: 12px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="multilingual-menu"></script>
+<div class="wrap">
+  <div class="side">
+    <h1>多言語メニュー ＋ QRコード</h1>
+    <p class="lead">麺処 ほむら（架空）。席のQRコードを読むと、お客さんのスマホに自分の国の言葉でメニューが出ます。アレルギーも一目で分かり、注文は「店員さんに見せる画面」で日本語に戻るので、言葉が通じなくても困りません。</p>
+    <div class="panel">
+      <h2>席に置くQRコード</h2>
+      <div class="qr"><div id="qr">QRコードを作成中…</div>
+        <div style="font-size:13px;color:#555">お客さんがカメラで読むと、右の画面が開きます。テーブル番号ごとに別のQRコードも作れます。
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="print()">印刷する</button><select id="table" class="btn ghost" aria-label="テーブル番号"></select></div></div></div>
+      <div class="tent"><b>Menu in your language</b>English ・ 中文 ・ 한국어 ・ 日本語<br><span style="color:#888">Scan the QR code with your phone camera</span></div>
+    </div>
+    <div class="panel"><h2>どの言語で見られているか（見本）</h2><div class="stats" id="stats"></div><p style="font-size:12px;color:#777;margin:8px 0 0">メニューの改善や、どの国のお客さんが多いかの把握に使えます。</p></div>
+    <div class="panel"><h2>メニューの管理（お店の方用）</h2><div class="edit" id="edit"></div>
+      <p style="font-size:12px;color:#777;margin:10px 0 0">値段を変えると、全部の言語に同時に反映されます。新しい料理を足したときの翻訳は、本番ではAIが自動で作り、お店の方が確認してから公開します。</p></div>
+  </div>
+  <div class="phone"><div class="screen" id="screen">
+    <div class="m-head"><div class="logo">ほむら</div><small id="sub"></small><div class="langs" id="langs"></div></div>
+    <div class="filter" id="filter"></div>
+    <div id="menu"></div>
+    <div class="order-bar"><button id="orderBtn" disabled></button></div>
+    <div class="show" id="show"></div>
+  </div></div>
+</div>
+<script>
+  const L = {
+    ja: { name: "日本語", sub: "らーめん・一品料理", ramen: "らーめん", side: "一品料理", drink: "お飲みもの", order: (n, t) => `注文リストを見る（${n}点・¥${t.toLocaleString()}）`, none: "食べたいものを選んでください", all: "すべて", noAl: (a) => `${a}なし`, veg: "ベジタリアン", spicy: "辛い", showT: "店員さんに見せてください", showS: "この画面を店員さんに見せると注文できます", back: "メニューに戻る", tot: "合計" },
+    en: { name: "English", sub: "Ramen & Small Plates", ramen: "Ramen", side: "Small Plates", drink: "Drinks", order: (n, t) => `View my order (${n} items, ¥${t.toLocaleString()})`, none: "Tap + to choose dishes", all: "All", noAl: (a) => `No ${a}`, veg: "Vegetarian", spicy: "Spicy", showT: "Please show this screen to the staff", showS: "The staff can read your order in Japanese below.", back: "Back to menu", tot: "Total" },
+    zh: { name: "中文", sub: "拉面・小菜", ramen: "拉面", side: "小菜", drink: "饮料", order: (n, t) => `查看点餐（${n}份・¥${t.toLocaleString()}）`, none: "请点击＋选择菜品", all: "全部", noAl: (a) => `不含${a}`, veg: "素食", spicy: "辣", showT: "请把此画面出示给店员", showS: "店员可以看到下面的日文点餐内容。", back: "返回菜单", tot: "合计" },
+    ko: { name: "한국어", sub: "라멘・사이드 메뉴", ramen: "라멘", side: "사이드 메뉴", drink: "음료", order: (n, t) => `주문 목록 보기 (${n}개・¥${t.toLocaleString()})`, none: "+를 눌러 메뉴를 선택하세요", all: "전체", noAl: (a) => `${a} 없음`, veg: "채식", spicy: "매운맛", showT: "이 화면을 직원에게 보여 주세요", showS: "직원이 아래의 일본어 주문 내용을 확인합니다.", back: "메뉴로 돌아가기", tot: "합계" },
+  };
+  const AL = { wheat: { ja: "小麦", en: "wheat", zh: "小麦", ko: "밀" }, egg: { ja: "卵", en: "egg", zh: "鸡蛋", ko: "달걀" }, milk: { ja: "乳", en: "dairy", zh: "乳制品", ko: "우유" }, pork: { ja: "豚肉", en: "pork", zh: "猪肉", ko: "돼지고기" }, chicken: { ja: "鶏肉", en: "chicken", zh: "鸡肉", ko: "닭고기" }, soy: { ja: "大豆", en: "soy", zh: "大豆", ko: "대두" }, shrimp: { ja: "えび", en: "shrimp", zh: "虾", ko: "새우" } };
+  const MENU = [
+    { id: "shoyu", cat: "ramen", pic: "🍜", price: 850, al: ["wheat", "pork", "soy", "egg"], n: { ja: "醤油らーめん", en: "Shoyu Ramen", zh: "酱油拉面", ko: "쇼유 라멘" }, d: { ja: "鶏と魚介のすっきりしたスープ。いちばん人気。", en: "Clear chicken and seafood broth with soy sauce. Our most popular bowl.", zh: "鸡肉和海鲜熬制的清爽酱油汤底。本店人气第一。", ko: "닭과 해산물로 우려낸 깔끔한 간장 국물. 가장 인기 있는 메뉴." } },
+    { id: "miso", cat: "ramen", pic: "🍲", price: 950, al: ["wheat", "pork", "soy"], spicy: true, n: { ja: "辛味噌らーめん", en: "Spicy Miso Ramen", zh: "辣味噌拉面", ko: "매운 미소 라멘" }, d: { ja: "3種の味噌に、自家製の辛い油を合わせました。", en: "A blend of three miso pastes with our house-made chili oil.", zh: "三种味噌搭配自制辣油。", ko: "세 가지 미소에 직접 만든 고추기름을 더했습니다." } },
+    { id: "shio", cat: "ramen", pic: "🥢", price: 850, al: ["wheat", "chicken", "shrimp"], n: { ja: "えび塩らーめん", en: "Shrimp Shio Ramen", zh: "虾味盐拉面", ko: "새우 시오 라멘" }, d: { ja: "えびの香りを効かせた、あっさりした塩味。", en: "Light salt-based broth with a rich shrimp aroma.", zh: "带有浓郁虾香的清淡盐味汤底。", ko: "새우 향이 진한 담백한 소금 맛 국물." } },
+    { id: "veg", cat: "ramen", pic: "🥬", price: 1000, al: ["wheat", "soy"], veg: true, n: { ja: "野菜だけの味噌らーめん", en: "Vegan Miso Ramen", zh: "纯素味噌拉面", ko: "비건 미소 라멘" }, d: { ja: "肉・魚・卵を使わない、昆布と野菜のスープ。", en: "Kelp and vegetable broth. No meat, fish, egg or dairy.", zh: "海带和蔬菜熬制的汤底，不含肉、鱼、蛋和奶。", ko: "다시마와 채소 국물. 고기・생선・달걀・유제품을 쓰지 않았습니다." } },
+    { id: "gyoza", cat: "side", pic: "🥟", price: 400, al: ["wheat", "pork", "soy"], n: { ja: "焼き餃子（6個）", en: "Pan-fried Gyoza (6 pcs)", zh: "煎饺（6个）", ko: "군만두 교자 (6개)" }, d: { ja: "皮はパリッと、中はジューシー。", en: "Crispy outside, juicy inside.", zh: "外皮酥脆，内馅多汁。", ko: "겉은 바삭하고 속은 촉촉합니다." } },
+    { id: "karaage", cat: "side", pic: "🍗", price: 550, al: ["wheat", "chicken", "soy"], n: { ja: "鶏の唐揚げ", en: "Karaage (Japanese Fried Chicken)", zh: "日式炸鸡块", ko: "가라아게 (일본식 닭튀김)" }, d: { ja: "しょうがと醤油で下味をつけた鶏もも肉。", en: "Chicken thigh marinated in ginger and soy sauce.", zh: "用生姜和酱油腌制的鸡腿肉。", ko: "생강과 간장으로 밑간한 닭다리살." } },
+    { id: "rice", cat: "side", pic: "🍚", price: 500, al: ["egg", "pork", "soy"], n: { ja: "チャーハン", en: "Fried Rice", zh: "炒饭", ko: "볶음밥" }, d: { ja: "強い火で一気に炒めた、パラパラのチャーハン。", en: "Wok-fried rice cooked fast over high heat.", zh: "大火快炒，粒粒分明。", ko: "센 불에서 빠르게 볶아낸 고슬고슬한 볶음밥." } },
+    { id: "beer", cat: "drink", pic: "🍺", price: 600, al: ["wheat"], n: { ja: "生ビール", en: "Draft Beer", zh: "生啤酒", ko: "생맥주" }, d: { ja: "よく冷えたジョッキで。", en: "Served in a chilled mug.", zh: "冰镇扎啤杯装。", ko: "차갑게 식힌 잔에 드립니다." } },
+    { id: "oolong", cat: "drink", pic: "🍵", price: 300, al: [], veg: true, n: { ja: "ウーロン茶", en: "Oolong Tea", zh: "乌龙茶", ko: "우롱차" }, d: { ja: "アルコールが入っていない、冷たいお茶。", en: "Iced tea, non-alcoholic.", zh: "冰乌龙茶，不含酒精。", ko: "차가운 무알코올 차." } },
+  ];
+  let lang = "en", filter = "all"; const cart = {};
+  const views = { ja: 38, en: 112, zh: 74, ko: 51 };
+  const $ = (id) => document.getElementById(id);
+  function draw() {
+    const t = L[lang];
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+    $("sub").textContent = t.sub;
+    $("langs").innerHTML = Object.keys(L).map((k) => `<button type="button" data-l="${k}" aria-pressed="${k === lang}">${L[k].name}</button>`).join("");
+    $("langs").querySelectorAll("button").forEach((b) => (b.onclick = () => { lang = b.dataset.l; views[lang]++; draw(); drawStats(); }));
+    const fs = [["all", t.all], ["veg", "🌱 " + t.veg], ["nowheat", t.noAl(AL.wheat[lang])], ["noegg", t.noAl(AL.egg[lang])], ["noshrimp", t.noAl(AL.shrimp[lang])], ["nopork", t.noAl(AL.pork[lang])]];
+    $("filter").innerHTML = fs.map(([k, v]) => `<button type="button" data-f="${k}" aria-pressed="${k === filter}">${v}</button>`).join("");
+    $("filter").querySelectorAll("button").forEach((b) => (b.onclick = () => { filter = b.dataset.f; draw(); }));
+    const ok = (m) => filter === "all" || (filter === "veg" ? m.veg : !m.al.includes(filter.slice(2)));
+    $("menu").innerHTML = ["ramen", "side", "drink"].map((c) => `<div class="cat">${t[c]}</div>` + MENU.filter((m) => m.cat === c).map((m) => `
+      <div class="dish ${ok(m) ? "" : "hidden"}"><div class="pic" aria-hidden="true">${m.pic}</div><div>
+        <h3>${m.n[lang]}<span>¥${m.price.toLocaleString()}</span></h3>${lang !== "ja" ? `<div class="jp">${m.n.ja}</div>` : ""}
+        <p>${m.d[lang]}</p>
+        <div class="tags">${m.veg ? `<span class="veg">🌱 ${t.veg}</span>` : ""}${m.spicy ? `<span class="hot">🌶 ${t.spicy}</span>` : ""}${m.al.map((a) => `<span>${AL[a][lang]}</span>`).join("")}</div>
+        <div class="qty"><button type="button" data-m="${m.id}" data-d="-1" aria-label="-">−</button><b>${cart[m.id] || 0}</b><button type="button" data-m="${m.id}" data-d="1" aria-label="+">＋</button></div>
+      </div></div>`).join("")).join("");
+    $("menu").querySelectorAll(".qty button").forEach((b) => (b.onclick = () => { cart[b.dataset.m] = Math.max(0, (cart[b.dataset.m] || 0) + +b.dataset.d); draw(); }));
+    const n = Object.values(cart).reduce((a, b) => a + b, 0), total = MENU.reduce((a, m) => a + (cart[m.id] || 0) * m.price, 0);
+    $("orderBtn").disabled = !n; $("orderBtn").textContent = n ? t.order(n, total) : t.none;
+    $("orderBtn").onclick = () => {
+      $("show").innerHTML = `<h2>${t.showT}</h2><p class="sub">${t.showS}</p><div style="font-size:12px;color:#998">ご注文（テーブル ${$("table").value}番）</div>${MENU.filter((m) => cart[m.id]).map((m) => `<div class="row"><span>${m.n.ja}</span><span>× ${cart[m.id]}</span></div>`).join("")}<div class="tot">${t.tot} ¥${total.toLocaleString()}</div><button type="button" id="back">${t.back}</button>`;
+      $("show").classList.add("on"); $("show").scrollTop = 0; $("back").onclick = () => $("show").classList.remove("on");
+    };
+  }
+  function drawStats() { const all = Object.values(views).reduce((a, b) => a + b, 0); $("stats").innerHTML = Object.keys(L).map((k) => `<div><b>${Math.round((views[k] / all) * 100)}%</b>${L[k].name}</div>`).join(""); }
+  function drawEdit() {
+    $("edit").innerHTML = MENU.map((m, i) => `<div class="it"><span>${m.n.ja}</span><input type="number" step="10" value="${m.price}" data-i="${i}" aria-label="${m.n.ja}の値段"><span class="st ok">4言語 翻訳済み</span></div>`).join("");
+    $("edit").querySelectorAll("input").forEach((f) => (f.oninput = () => { MENU[+f.dataset.i].price = +f.value || 0; draw(); }));
+  }
+  // QRコード（このページ自身のアドレスを入れる。テーブル番号つき）
+  const sel = $("table"); sel.innerHTML = Array.from({ length: 8 }, (_, i) => `<option value="${i + 1}">テーブル ${i + 1}</option>`).join("");
+  function drawQR() {
+    const url = location.href.split("?")[0].split("#")[0] + "?table=" + sel.value;
+    if (typeof qrcode === "undefined") { $("qr").textContent = "（ネットにつながるとQRコードが表示されます）"; return; }
+    const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  }
+  sel.onchange = drawQR;
+  const tb = new URLSearchParams(location.search).get("table"); if (tb) sel.value = tb;
+  // 読み込んだスマホの言語に自動で合わせる（日本語の端末では、見本として英語を最初に表示）
+  const nav = (navigator.language || "en").slice(0, 2); if (L[nav] && nav !== "ja" && !location.search.includes("thumb")) lang = nav;
+  draw(); drawStats(); drawEdit(); drawQR();
+</script>
+</body>
+</html>

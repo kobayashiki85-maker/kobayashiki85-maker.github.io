@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>補助金かんたんチェック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --bg: #f2f5fb; --panel: #fff; --ink: #14213d; --muted: #5d6a85; --line: #dbe2ef; --b: #1d4ed8; --b-soft: #e8efff; --ok: #0f8a5f; --ok-soft: #e3f6ee; --mid: #b45309; --mid-soft: #fff3df; --low: #94a3b8; }
+  body { background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+  .hero { text-align: center; margin-bottom: 22px; }
+  .hero small { display: inline-block; background: var(--b-soft); color: var(--b); font-weight: 700; border-radius: 99px; padding: 3px 12px; font-size: 12px; }
+  .hero h1 { font-size: clamp(24px, 5vw, 34px); margin: 10px 0 6px; font-weight: 900; }
+  .hero p { color: var(--muted); margin: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; margin-bottom: 16px; }
+  .prog { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 13px; color: var(--muted); }
+  .prog .tr { flex: 1; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+  .prog .tr i { display: block; height: 100%; background: var(--b); transition: width .3s; }
+  .q h2 { font-size: 19px; margin: 0 0 4px; } .q p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .opt { text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 14px; cursor: pointer; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
+  .opt:hover { border-color: var(--b); }
+  .opt[aria-pressed="true"] { border-color: var(--b); background: var(--b-soft); box-shadow: inset 0 0 0 1px var(--b); }
+  .opt .ic { font-size: 22px; line-height: 1; }
+  .opt small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .nav { display: flex; gap: 10px; margin-top: 18px; }
+  .nav button { flex: 1; border-radius: 12px; padding: 13px; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .back { background: #fff; border: 1.5px solid var(--line); }
+  .next { background: var(--b); color: #fff; border: 0; }
+  .next:disabled { opacity: .4; cursor: not-allowed; }
+  .res-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .res-head .big { font-size: 15px; } .res-head .big b { font-size: 28px; color: var(--b); }
+  .match { border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-top: 12px; display: grid; gap: 8px; }
+  .match .top { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .match h3 { margin: 0; font-size: 17px; }
+  .lv { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+  .lv.hi { background: var(--ok-soft); color: var(--ok); } .lv.md { background: var(--mid-soft); color: var(--mid); } .lv.lo { background: var(--bg); color: var(--muted); }
+  .meter { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 99px; }
+  .match p { margin: 0; font-size: 14px; }
+  .why { font-size: 13px; color: var(--muted); }
+  .why li { margin: 2px 0; }
+  .list { display: grid; gap: 8px; }
+  .list label { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .list label:has(input:checked) { background: var(--ok-soft); border-color: #b5e3cd; text-decoration: line-through; color: var(--muted); }
+  .list input { margin-top: 4px; }
+  .warn { background: #fff8e6; border: 1px solid #f3d89a; border-radius: 14px; padding: 14px; font-size: 13px; color: #7a5200; }
+  .cta { background: var(--ink); color: #fff; border-radius: 20px; padding: 22px; text-align: center; }
+  .cta h3 { margin: 0 0 6px; } .cta p { margin: 0 0 14px; opacity: .8; font-size: 14px; }
+  .cta button { background: #fff; color: var(--ink); border: 0; border-radius: 12px; padding: 12px 22px; font-weight: 700; cursor: pointer; }
+  .timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; font-size: 12px; }
+  @media (max-width: 560px) { .timeline { grid-template-columns: 1fr; text-align: left; } }
+  .timeline div { background: var(--bg); border-radius: 10px; padding: 10px 6px; }
+  .timeline b { display: block; color: var(--b); font-size: 13px; }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="subsidy-check"></script>
+<div class="wrap">
+  <div class="hero"><small>無料・登録不要・約1分</small><h1>うちの会社、補助金使えるかも？<br>かんたんチェック</h1><p>5つの質問に答えると、相性のよい補助金の種類と、今から準備できることが分かります。</p></div>
+  <div class="card" id="box"></div>
+  <div class="warn">⚠ この見本は、補助金の「種類」の傾向を示すものです。実際の制度名・補助額・締切・条件は年度や地域によって変わります。本番では、最新の公募情報を登録・更新したうえで使い、申請の判断は公式の窓口や専門家（商工会議所・認定支援機関など）に確認していただく流れにします。</div>
+</div>
+<script>
+  const QS = [
+    { k: "biz", t: "業種を教えてください", s: "いちばん近いものを選んでください", o: [["shop", "🛍", "小売・飲食", "お店・飲食店など"], ["service", "💇", "サービス業", "美容・整体・宿泊・教室など"], ["make", "🏭", "製造業", "ものづくり・加工"], ["build", "🏗", "建設業", "工務店・設備・リフォーム"], ["other", "💼", "その他", "士業・運送・介護など"]] },
+    { k: "size", t: "働いている人の数は？", s: "パート・アルバイトの方の扱いは制度によって異なります。ここでは目安でかまいません", o: [["s5", "👤", "5人以下"], ["s20", "👥", "6〜20人"], ["s50", "🏢", "21〜50人"], ["s300", "🏬", "51人以上"]] },
+    { k: "want", t: "これからやりたいことは？", s: "いくつでも選べます", multi: true, o: [["it", "💻", "パソコン・ソフト・予約システムなどを入れたい"], ["equip", "⚙", "新しい機械・設備を入れたい"], ["sales", "📣", "チラシ・HP・新商品でお客さんを増やしたい"], ["energy", "💡", "電気代を下げたい（省エネ設備）"], ["wage", "💴", "従業員の給料を上げたい"], ["hire", "🧑‍🎓", "人を雇いたい・育てたい"], ["succ", "🤝", "事業を引き継ぎたい・引き継いだ"]] },
+    { k: "budget", t: "使えそうなお金の規模は？", s: "補助金は多くの場合「先に支払い、あとで一部が戻る」しくみです", o: [["b50", "🪙", "50万円くらいまで"], ["b300", "💰", "50〜300万円"], ["b1000", "🏦", "300〜1,000万円"], ["b1000p", "📈", "1,000万円以上"]] },
+    { k: "plan", t: "事業の計画書を書いたことはありますか？", s: "多くの補助金で「何に使い、どう良くなるか」の計画書が必要です", o: [["yes", "📝", "ある"], ["some", "🤔", "少しだけ"], ["no", "❓", "ない・自信がない"]] },
+  ];
+  // 補助金の「種類」。名前は一般的な分類で、実在の制度名ではありません
+  const TYPES = [
+    { id: "it", name: "IT・デジタル化の補助金", icon: "💻", desc: "会計・予約・受発注などのソフトやサービスを入れる費用の一部を補助する種類の制度です。", want: ["it"], budget: ["b50", "b300", "b1000"], bonus: { shop: 1, service: 1 } },
+    { id: "small", name: "小規模事業者の販路開拓の補助金", icon: "📣", desc: "チラシ・ホームページ・店舗の改装など、お客さんを増やす取り組みを補助する種類の制度です。地域の商工会・商工会議所の支援を受けて申請するものが多いです。", want: ["sales", "it"], budget: ["b50", "b300"], small: true },
+    { id: "equip", name: "設備投資・新しい取り組みの補助金", icon: "⚙", desc: "新しい機械の導入や、新しい商品・サービスづくりにかかる費用を補助する種類の制度です。計画書の内容がとても重視されます。", want: ["equip"], budget: ["b300", "b1000", "b1000p"], bonus: { make: 2, build: 1 }, planHeavy: true },
+    { id: "energy", name: "省エネ設備の補助金", icon: "💡", desc: "空調・照明・冷蔵設備などを、電気代の少ないものに入れ替える費用を補助する種類の制度です。国のほか、都道府県や市町村が独自に行うことも多いです。", want: ["energy", "equip"], budget: ["b50", "b300", "b1000", "b1000p"] },
+    { id: "wage", name: "賃上げ・人材育成の助成金", icon: "💴", desc: "従業員の給料アップや研修、正社員への切り替えなどに対して支給される種類の制度です（主に雇用に関する助成金）。", want: ["wage", "hire"], budget: ["b50", "b300", "b1000", "b1000p"], needStaff: true },
+    { id: "succ", name: "事業承継の補助金", icon: "🤝", desc: "事業の引き継ぎや、引き継いだあとの新しい取り組みにかかる費用を補助する種類の制度です。", want: ["succ"], budget: ["b300", "b1000", "b1000p"] },
+  ];
+  const A = { want: [] }; let step = 0;
+  const box = document.getElementById("box");
+  // 小規模事業者の目安（商業・サービス業は5人以下、製造業・建設業などは20人以下）
+  const isSmall = () => A.size === "s5" || (A.size === "s20" && ["make", "build", "other"].includes(A.biz));
+  function drawQ() {
+    const q = QS[step], sel = q.multi ? A[q.k] : [A[q.k]];
+    box.innerHTML = `<div class="prog"><span>質問 ${step + 1} / ${QS.length}</span><div class="tr"><i style="width:${(step / QS.length) * 100}%"></i></div></div>
+      <div class="q"><h2>${q.t}</h2><p>${q.s}</p><div class="opts">${q.o.map(([v, ic, l, s]) => `<button type="button" class="opt" data-v="${v}" aria-pressed="${sel.includes(v)}"><span class="ic">${ic}</span><span>${l}${s ? `<small>${s}</small>` : ""}</span></button>`).join("")}</div></div>
+      <div class="nav">${step ? '<button type="button" class="back" id="back">戻る</button>' : ""}<button type="button" class="next" id="next" ${q.multi ? (A.want.length ? "" : "disabled") : A[q.k] ? "" : "disabled"}>${step === QS.length - 1 ? "結果を見る" : "次へ"}</button></div>`;
+    box.querySelectorAll(".opt").forEach((b) => (b.onclick = () => {
+      if (q.multi) { const i = A.want.indexOf(b.dataset.v); i >= 0 ? A.want.splice(i, 1) : A.want.push(b.dataset.v); drawQ(); }
+      else { A[q.k] = b.dataset.v; drawQ(); setTimeout(() => { if (step < QS.length - 1) { step++; drawQ(); } else result(); }, 220); }
+    }));
+    document.getElementById("next").onclick = () => (step < QS.length - 1 ? (step++, drawQ()) : result());
+    const back = document.getElementById("back"); if (back) back.onclick = () => { step--; drawQ(); };
+  }
+  function score(t) {
+    let s = 0; const why = [];
+    const hit = t.want.filter((w) => A.want.includes(w));
+    if (hit.length) { s += 50 + 10 * (hit.length - 1); why.push("やりたいことと、補助の対象が合っています"); } else s += 5;
+    if (t.budget.includes(A.budget)) { s += 20; why.push("考えている金額の規模と合っています"); } else why.push("金額の規模は少しずれています");
+    if (t.bonus?.[A.biz]) { s += 8 * t.bonus[A.biz]; why.push("この業種での活用例が多い種類です"); }
+    if (t.small) { if (isSmall()) { s += 15; why.push("小規模事業者向けの種類で、会社の規模が当てはまりそうです"); } else { s -= 30; why.push("小規模事業者向けの種類のため、人数によっては対象外です"); } }
+    if (t.needStaff && A.size === "s5") { s -= 5; why.push("従業員を雇っていることが条件になることが多いです"); }
+    if (t.planHeavy && A.plan === "no") why.push("計画書の質が重視されるので、専門家のサポートがあると安心です");
+    return { t, s: Math.max(0, Math.min(100, s)), why };
+  }
+  function result() {
+    const res = TYPES.map(score).sort((a, b) => b.s - a.s);
+    const good = res.filter((r) => r.s >= 60).length;
+    const checklist = [
+      "履歴事項全部証明書（法人の場合）または開業届の控え（個人の場合）",
+      "直近の決算書または確定申告書",
+      "国の電子申請で使うアカウント「GビズIDプライム」（取得に時間がかかることがあるので早めに）",
+      "やりたいことの見積書（できれば2社以上から）",
+      A.plan === "yes" ? "これまでの事業計画書を最新の内容に見直す" : "「何に使い、売上や作業時間がどう良くなるか」を1枚にまとめる",
+      "地域の商工会・商工会議所、または市役所の産業振興の窓口に一度相談する",
+    ];
+    box.innerHTML = `<div class="prog"><span>結果</span><div class="tr"><i style="width:100%"></i></div></div>
+      <div class="res-head"><div class="big">相性がよさそうな補助金の種類：<b>${good}</b> 種類</div><button type="button" class="back" style="border-radius:10px;padding:6px 12px;cursor:pointer" id="redo">最初からやり直す</button></div>
+      ${res.map((r) => { const lv = r.s >= 75 ? ["hi", "相性◎"] : r.s >= 50 ? ["md", "相性○"] : ["lo", "相性△"];
+        return `<div class="match"><div class="top"><h3>${r.t.icon} ${r.t.name}</h3><span class="lv ${lv[0]}">${lv[1]}</span></div>
+        <div class="meter"><i style="width:${r.s}%;background:${lv[0] === "hi" ? "var(--ok)" : lv[0] === "md" ? "var(--mid)" : "var(--low)"}"></i></div>
+        <p>${r.t.desc}</p><ul class="why">${r.why.map((w) => `<li>${w}</li>`).join("")}</ul></div>`; }).join("")}
+      <h2 style="font-size:17px;margin:24px 0 10px">今から準備できること</h2>
+      <div class="list">${checklist.map((c) => `<label><input type="checkbox">${c}</label>`).join("")}</div>
+      <h2 style="font-size:17px;margin:24px 0 10px">申請までのよくある流れ</h2>
+      <div class="timeline"><div><b>1. 情報集め</b>公募の案内を確認</div><div><b>2. 準備</b>見積書・書類をそろえる</div><div><b>3. 申請</b>計画書を書いて提出</div><div><b>4. 採択後</b>購入・支払い</div><div><b>5. 報告</b>実績を報告して入金</div></div>
+      <div class="cta" style="margin-top:22px"><h3>計画書づくり、一緒に進めませんか？</h3><p>結果をもとに、どの制度が使えそうか個別にお調べします（本番では、ここが相談予約につながります）。</p><button type="button" id="consult">無料相談を予約する（見本）</button></div>`;
+    document.getElementById("redo").onclick = () => { step = 0; Object.keys(A).forEach((k) => delete A[k]); A.want = []; drawQ(); };
+    document.getElementById("consult").onclick = (e) => { e.target.outerHTML = "<p style='margin:0'>✓ 見本のため送信はされません。本番では、回答内容つきで担当者に通知されます。</p>"; };
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  drawQ();
+</script>
+</body>
+</html>

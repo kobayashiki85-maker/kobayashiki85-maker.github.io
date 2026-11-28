@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作業日報 | さくらクリーン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --bg: #eef2f6; --panel: #fff; --ink: #172033; --muted: #64708a; --line: #dde3ec; --b: #db2777; --b-soft: #fdeaf3; --ok: #0f9d6b; --warn: #c2410c; --warn-soft: #fff0e6; --c1: #db2777; --c2: #2563eb; --c3: #0d9488; --c4: #ca8a04; --c5: #7c3aed; }
+  body { background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 60px; display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 1000px) { .wrap { grid-template-columns: 1fr; } }
+  .phone { background: #111; border-radius: 40px; padding: 12px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); position: sticky; top: 16px; }
+  @media (max-width: 1000px) { .phone { position: static; max-width: 420px; margin: 0 auto; } }
+  .screen { background: #f8f9fb; border-radius: 30px; overflow: hidden; height: min(760px, calc(100vh - 60px)); display: flex; flex-direction: column; }
+  .app-head { background: var(--b); color: #fff; padding: 18px 18px 14px; }
+  .app-head b { font-size: 17px; } .app-head small { display: block; opacity: .85; font-size: 12px; }
+  .app-body { flex: 1; overflow-y: auto; padding: 14px; display: grid; gap: 12px; align-content: start; }
+  .fld { background: #fff; border-radius: 14px; padding: 12px; display: grid; gap: 6px; font-size: 13px; }
+  .fld > span { font-weight: 700; color: var(--muted); font-size: 12px; }
+  .fld input, .fld select, .fld textarea { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px; width: 100%; background: #fff; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: var(--b); color: #fff; border-color: var(--b); }
+  .photo { border: 2px dashed var(--line); border-radius: 12px; padding: 14px; text-align: center; color: var(--muted); cursor: pointer; font-size: 13px; }
+  .thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+  .send { margin: 0 14px 14px; border: 0; background: var(--b); color: #fff; font-weight: 700; padding: 14px; border-radius: 14px; font-size: 16px; cursor: pointer; }
+  .toggle { display: flex; gap: 8px; } .toggle button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px; cursor: pointer; font-size: 13px; }
+  .toggle button[aria-pressed="true"] { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); font-weight: 700; }
+  .sent { text-align: center; padding: 40px 18px; }
+  .sent .ck { width: 70px; height: 70px; border-radius: 50%; background: #dcfce7; color: var(--ok); font-size: 34px; display: grid; place-items: center; margin: 0 auto 10px; }
+
+  h1 { font-size: 21px; margin: 0; } .lead { color: var(--muted); margin: 4px 0 14px; font-size: 14px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .bar select, .bar button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .kpi span { font-size: 12px; color: var(--muted); } .kpi b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; min-width: 0; }
+  .card.full { grid-column: 1 / -1; }
+  .card h2 { font-size: 14px; margin: 0 0 10px; }
+  .hb { display: grid; grid-template-columns: 110px 1fr 56px; gap: 8px; align-items: center; font-size: 13px; margin-bottom: 8px; }
+  .hb .tr { height: 14px; background: var(--bg); border-radius: 99px; overflow: hidden; display: flex; }
+  .hb .tr i { height: 100%; }
+  .hb b { text-align: right; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-size: 12px; padding: 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 8px 6px; border-bottom: 1px solid var(--bg); vertical-align: top; }
+  .trouble { background: var(--warn-soft); color: var(--warn); font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+  .new { background: var(--b-soft); }
+  .scroll { overflow-x: auto; max-height: 360px; overflow-y: auto; }
+  .missing { display: flex; flex-wrap: wrap; gap: 6px; }
+  .missing span { background: var(--warn-soft); color: var(--warn); border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="daily-report"></script>
+<div class="wrap">
+  <div class="phone" aria-label="スタッフのスマホ画面"><div class="screen" id="screen"></div></div>
+  <div>
+    <h1>日報の集計画面（事務所のパソコン）</h1>
+    <p class="lead">ビル清掃会社 さくらクリーン（架空）。左のスマホから送った日報が、すぐにここへ集計されます。紙の日報を手で打ち直す作業がなくなります。</p>
+    <div class="bar"><select id="month"></select><button id="csv">表計算用に保存（CSV）</button></div>
+    <div class="kpis"><div class="kpi"><span>日報の件数</span><b id="kN"></b></div><div class="kpi"><span>作業時間の合計</span><b id="kH"></b></div><div class="kpi"><span>トラブル・気づき</span><b id="kT"></b></div><div class="kpi"><span>今日まだ出していない人</span><b id="kM"></b></div></div>
+    <div class="cards">
+      <div class="card"><h2>人ごとの作業時間</h2><div id="byStaff"></div></div>
+      <div class="card"><h2>現場ごとの作業時間 <small style="font-weight:400;color:var(--muted)">請求や人の配置の見直しに</small></h2><div id="bySite"></div><div class="legend" id="legend"></div></div>
+      <div class="card full"><h2>今日の提出状況</h2><div class="missing" id="missing"></div></div>
+      <div class="card full"><h2>日報の一覧 <small style="font-weight:400;color:var(--muted)">新しい順</small></h2><div class="scroll"><table id="list"></table></div></div>
+    </div>
+  </div>
+</div>
+<script>
+  const STAFF = ["中島", "小川", "藤田", "長谷川", "村上"];
+  const SITES = ["森野駅前ビル", "ひかり病院", "みなと商業施設", "市立図書館", "グリーンマンション"];
+  const TASKS = ["床の清掃", "窓ふき", "トイレ清掃", "ゴミ回収", "ワックスがけ", "エアコン清掃"];
+  const COLORS = ["--c1", "--c2", "--c3", "--c4", "--c5"];
+  const NOTES = ["3階トイレの水が流れにくい。管理会社に連絡済み", "洗剤の残りが少ない。発注お願いします", "エレベーターホールの電球が切れていた", "ワックスの乾きが遅く30分延長", "入館カードの受け取りに時間がかかった"];
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = iso(new Date());
+  const KEY = "pf-daily-v1";
+  function seed() {
+    let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; const out = [];
+    for (let i = 45; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i); if (d.getDay() === 0) continue;
+      STAFF.forEach((s, si) => {
+        if (i === 0 && si >= 2) return; // 今日はまだ出していない人がいる
+        if (rnd() < 0.12) return;
+        const site = SITES[(si + Math.floor(rnd() * 3)) % SITES.length], start = 8 + Math.floor(rnd() * 3), len = 5 + Math.floor(rnd() * 4);
+        const tasks = TASKS.filter(() => rnd() < 0.35); if (!tasks.length) tasks.push(TASKS[0]);
+        const tr = rnd() < 0.1;
+        out.push({ id: Math.random().toString(36).slice(2), date: iso(d), staff: s, site, start: `${pad(start)}:00`, end: `${pad(start + len)}:${rnd() < .5 ? "00" : "30"}`, tasks, trouble: tr, note: tr ? NOTES[Math.floor(rnd() * NOTES.length)] : "" });
+      });
+    }
+    return out;
+  }
+  let saved = store.get(KEY, null);
+  if (!saved || saved.seed !== today) saved = { seed: today, list: seed() };
+  let R = saved.list; const save = () => store.set(KEY, { seed: today, list: R });
+  const hours = (x) => { const [a, b] = [x.start, x.end].map((t) => { const [h, m] = t.split(":").map(Number); return h + m / 60; }); return Math.max(0, b - a); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ===== スマホ画面 =====
+  const form = { staff: STAFF[2], site: SITES[0], tasks: new Set(["床の清掃"]), trouble: false, photos: [] };
+  function drawPhone() {
+    document.getElementById("screen").innerHTML = `
+      <div class="app-head"><b>作業日報</b><small>${new Date().getMonth() + 1}月${new Date().getDate()}日（${"日月火水木金土"[new Date().getDay()]}）</small></div>
+      <div class="app-body">
+        <label class="fld"><span>名前</span><select id="fStaff">${STAFF.map((s) => `<option ${s === form.staff ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+        <label class="fld"><span>現場</span><select id="fSite">${SITES.map((s) => `<option ${s === form.site ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+        <div class="fld"><span>作業時間</span><div class="two"><input type="time" id="fStart" value="09:00" aria-label="開始"><input type="time" id="fEnd" value="16:30" aria-label="終了"></div></div>
+        <div class="fld"><span>やった作業（押して選ぶ）</span><div class="chips">${TASKS.map((t) => `<button type="button" data-t="${t}" aria-pressed="${form.tasks.has(t)}">${t}</button>`).join("")}</div></div>
+        <div class="fld"><span>トラブルや気づき</span><div class="toggle"><button type="button" data-tr="0" aria-pressed="${!form.trouble}">特になし</button><button type="button" data-tr="1" aria-pressed="${form.trouble}">あり</button></div>
+          ${form.trouble ? `<textarea id="fNote" rows="3" placeholder="例）3階トイレの水が流れにくい"></textarea>` : ""}</div>
+        <div class="fld"><span>写真（作業前・作業後）</span><label class="photo">📷 写真を撮る・選ぶ<input type="file" accept="image/*" multiple hidden id="fPhoto"></label><div class="thumbs" id="thumbs">${form.photos.map((u) => `<img src="${u}" alt="">`).join("")}</div></div>
+      </div>
+      <button class="send" id="send">日報を送る</button>`;
+    const $ = (id) => document.getElementById(id);
+    $("fStaff").onchange = (e) => (form.staff = e.target.value); $("fSite").onchange = (e) => (form.site = e.target.value);
+    document.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { form.tasks.has(b.dataset.t) ? form.tasks.delete(b.dataset.t) : form.tasks.add(b.dataset.t); b.setAttribute("aria-pressed", form.tasks.has(b.dataset.t)); }));
+    document.querySelectorAll("[data-tr]").forEach((b) => (b.onclick = () => { form.trouble = b.dataset.tr === "1"; drawPhone(); }));
+    $("fPhoto").onchange = (e) => { [...e.target.files].slice(0, 4).forEach((f) => form.photos.push(URL.createObjectURL(f))); drawPhone(); };
+    $("send").onclick = () => {
+      if (!form.tasks.size) { alert("やった作業を1つ以上選んでください"); return; }
+      if ($("fEnd").value <= $("fStart").value) { alert("終了時刻が開始時刻より前になっています"); return; }
+      R.push({ id: Math.random().toString(36).slice(2), date: today, staff: form.staff, site: form.site, start: $("fStart").value, end: $("fEnd").value, tasks: [...form.tasks], trouble: form.trouble, note: form.trouble ? ($("fNote").value || "（内容未記入）") : "", photos: form.photos.length, isNew: true });
+      save(); drawAdmin();
+      document.getElementById("screen").innerHTML = `<div class="app-head"><b>作業日報</b></div><div class="sent"><div class="ck">✓</div><b>送信しました</b><p style="color:var(--muted);font-size:14px">おつかれさまでした！<br>事務所の集計画面に、もう反映されています</p><button class="send" style="width:100%;margin:12px 0 0" id="again">別の日報を書く</button></div>`;
+      document.getElementById("again").onclick = () => { form.photos = []; form.trouble = false; drawPhone(); };
+    };
+  }
+
+  // ===== 集計画面 =====
+  const monthSel = document.getElementById("month");
+  const months = [...new Set(R.map((x) => x.date.slice(0, 7)))].sort().reverse();
+  monthSel.innerHTML = months.map((m) => `<option value="${m}">${+m.slice(0, 4)}年${+m.slice(5)}月</option>`).join("");
+  monthSel.onchange = drawAdmin;
+  function drawAdmin() {
+    const m = monthSel.value, rows = R.filter((x) => x.date.startsWith(m));
+    const total = rows.reduce((a, x) => a + hours(x), 0);
+    document.getElementById("kN").textContent = rows.length + "件";
+    document.getElementById("kH").textContent = Math.round(total).toLocaleString() + "時間";
+    document.getElementById("kT").textContent = rows.filter((x) => x.trouble).length + "件";
+    const sentToday = new Set(R.filter((x) => x.date === today).map((x) => x.staff));
+    const missing = new Date().getDay() === 0 ? [] : STAFF.filter((s) => !sentToday.has(s));
+    document.getElementById("kM").textContent = missing.length + "人";
+    document.getElementById("missing").innerHTML = new Date().getDay() === 0 ? "<span style='background:var(--bg);color:var(--muted)'>今日は定休日です</span>" : STAFF.map((s) => sentToday.has(s) ? `<span style="background:#dcfce7;color:var(--ok)">✓ ${s}</span>` : `<span>未提出：${s}</span>`).join("");
+
+    // 人ごと（現場の色で積み上げ）
+    const by = {}; rows.forEach((x) => { by[x.staff] ??= {}; by[x.staff][x.site] = (by[x.staff][x.site] || 0) + hours(x); });
+    const max = Math.max(1, ...STAFF.map((s) => Object.values(by[s] || {}).reduce((a, b) => a + b, 0)));
+    document.getElementById("byStaff").innerHTML = STAFF.map((s) => { const v = by[s] || {}, t = Object.values(v).reduce((a, b) => a + b, 0);
+      return `<div class="hb"><span>${s}</span><div class="tr" style="width:${(t / max) * 100}%">${SITES.map((site, i) => v[site] ? `<i style="width:${(v[site] / t) * 100}%;background:var(${COLORS[i]})" title="${site} ${v[site].toFixed(1)}時間"></i>` : "").join("")}</div><b>${t.toFixed(0)}h</b></div>`; }).join("");
+    const bs = {}; rows.forEach((x) => (bs[x.site] = (bs[x.site] || 0) + hours(x)));
+    const ms = Math.max(1, ...Object.values(bs));
+    document.getElementById("bySite").innerHTML = SITES.map((s, i) => `<div class="hb"><span style="font-size:12px">${s}</span><div class="tr"><i style="width:${((bs[s] || 0) / ms) * 100}%;background:var(${COLORS[i]})"></i></div><b>${(bs[s] || 0).toFixed(0)}h</b></div>`).join("");
+    document.getElementById("legend").innerHTML = SITES.map((s, i) => `<span><i style="background:var(${COLORS[i]})"></i>${s}</span>`).join("");
+
+    const sorted = rows.slice().sort((a, b) => (b.date + (b.isNew ? 1 : 0)).localeCompare(a.date + (a.isNew ? 1 : 0)));
+    document.getElementById("list").innerHTML = `<thead><tr><th>日付</th><th>名前</th><th>現場</th><th>時間</th><th>作業</th><th>トラブル・気づき</th></tr></thead><tbody>${sorted.slice(0, 120).map((x) => `<tr class="${x.isNew ? "new" : ""}"><td>${+x.date.slice(5, 7)}/${+x.date.slice(8)}</td><td>${esc(x.staff)}</td><td>${esc(x.site)}</td><td style="white-space:nowrap">${x.start}〜${x.end}</td><td>${x.tasks.map(esc).join("、")}${x.photos ? ` 📷${x.photos}` : ""}</td><td>${x.trouble ? `<span class="trouble">要確認</span> ${esc(x.note)}` : ""}</td></tr>`).join("")}</tbody>`;
+  }
+  document.getElementById("csv").onclick = () => {
+    const m = monthSel.value, rows = R.filter((x) => x.date.startsWith(m));
+    const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+    const csv = "﻿日付,名前,現場,開始,終了,時間,作業,トラブル,内容\n" + rows.map((x) => [x.date, x.staff, x.site, x.start, x.end, hours(x).toFixed(2), x.tasks.join("・"), x.trouble ? "あり" : "", x.note].map(q).join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `日報_${m}.csv`; a.click();
+  };
+  drawPhone(); drawAdmin();
+</script>
+</body>
+</html>

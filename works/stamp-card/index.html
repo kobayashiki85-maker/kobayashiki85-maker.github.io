@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>デジタルスタンプカード | パン工房 こむぎ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --bg: #f7f1e8; --ink: #3a2a1c; --muted: #8a7562; --line: #eadfce; --b: #d9822b; --b-dark: #a95f17; --b-soft: #fdf0e1; --round: "Zen Maru Gothic", "Noto Sans JP", sans-serif; }
+  body { background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; display: grid; grid-template-columns: 400px 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 960px) { .wrap { grid-template-columns: 1fr; } }
+  .phone { background: #1d1611; border-radius: 44px; padding: 12px; max-width: 400px; width: 100%; margin: 0 auto; position: sticky; top: 16px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
+  .screen { background: #fffaf3; border-radius: 34px; height: min(780px, calc(100vh - 60px)); overflow-y: auto; padding: 20px 18px; }
+  .shop { text-align: center; font-family: var(--round); font-size: 22px; } .shop small { display: block; font-size: 12px; color: var(--muted); font-family: "Noto Sans JP", sans-serif; }
+  .scard { margin-top: 16px; background: linear-gradient(140deg, #e8973f, #c56a1c); color: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 14px 30px -14px rgba(169,95,23,.7); position: relative; overflow: hidden; }
+  .scard::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,.1); }
+  .scard .top { display: flex; justify-content: space-between; font-size: 13px; }
+  .scard .num { font-family: var(--round); font-size: 15px; opacity: .9; }
+  .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
+  .st { aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(255,255,255,.6); display: grid; place-items: center; font-size: 11px; position: relative; }
+  .st.on { border: 0; background: #fff; color: var(--b-dark); }
+  .st.on::before { content: "🥐"; font-size: 22px; }
+  .st.gift { border-color: #fff3c4; color: #fff3c4; font-weight: 700; }
+  .st.pop { animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pop { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: scale(1) rotate(0); } }
+  @media (prefers-reduced-motion: reduce) { .st.pop { animation: none; } }
+  .scard .msg { margin-top: 12px; font-size: 13px; background: rgba(0,0,0,.15); border-radius: 10px; padding: 8px 10px; }
+  .rank { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; }
+  .rank .bar { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; } .rank .bar i { display: block; height: 100%; background: var(--b); }
+  .sec { margin-top: 18px; } .sec h3 { font-size: 14px; margin: 0 0 8px; }
+  .coupon { border: 2px dashed var(--b); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; background: #fff; }
+  .coupon b { display: block; } .coupon small { color: var(--muted); font-size: 12px; }
+  .coupon button { border: 0; background: var(--b); color: #fff; border-radius: 99px; padding: 6px 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .coupon.used { opacity: .45; } .coupon.used button { background: #aaa; }
+  .history { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+  .scan { width: 100%; margin-top: 14px; border: 0; background: var(--ink); color: #fff; padding: 14px; border-radius: 14px; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; place-items: center; z-index: 100; }
+  .overlay.on { display: grid; }
+  .congrats { background: #fff; border-radius: 24px; padding: 28px; text-align: center; max-width: 320px; }
+  .congrats .big { font-size: 56px; }
+  h1 { font-size: 22px; margin: 0; } .lead { color: var(--muted); margin: 4px 0 16px; font-size: 14px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+  .panel h2 { font-size: 15px; margin: 0 0 12px; }
+  .register { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+  .register label { font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+  .register input { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px; }
+  .btn { border: 0; background: var(--b); color: #fff; border-radius: 10px; padding: 11px 18px; font-weight: 700; cursor: pointer; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpis div { background: var(--bg); border-radius: 12px; padding: 12px; } .kpis span { font-size: 12px; color: var(--muted); } .kpis b { display: block; font-size: 22px; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; margin-top: 10px; }
+  .bars div { flex: 1; background: var(--b-soft); border-radius: 6px 6px 0 0; position: relative; }
+  .bars div.now { background: var(--b); }
+  .bars span { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; } th { color: var(--muted); font-size: 12px; }
+  .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .settings label { font-size: 12px; color: var(--muted); display: grid; gap: 4px; } .settings select, .settings input { border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="stamp-card"></script>
+<div class="wrap">
+  <div class="phone"><div class="screen" id="screen"></div></div>
+  <div>
+    <h1>デジタルスタンプカード</h1>
+    <p class="lead">パン工房 こむぎ（架空）。紙のカードは「忘れた・なくした」が起きがちです。スマホのカードなら忘れず、お店は「誰がどれくらい来ているか」が分かります。</p>
+    <div class="panel"><h2>レジでスタンプを押す（お店の方の画面）</h2>
+      <div class="register"><label>お会計の金額（円）<input id="amount" type="number" value="1280" min="0" step="10"></label><button class="btn" id="give">スタンプを押す</button></div>
+      <p style="font-size:12px;color:var(--muted);margin:8px 0 0">本番では、お客さんがお店のQRコードを読むか、レジの画面に会員番号を入れて押します。<span id="rule"></span></p></div>
+    <div class="panel"><h2>カードの設定</h2><div class="settings">
+      <label>スタンプ1個の条件<select id="per"><option value="500">500円ごとに1個</option><option value="1000" selected>1,000円ごとに1個</option><option value="0">来店1回につき1個</option></select></label>
+      <label>満タンでもらえる特典<input id="gift" value="好きなパン1個プレゼント"></label></div></div>
+    <div class="panel"><h2>お店の数字（見本）</h2>
+      <div class="kpis"><div><span>会員数</span><b id="kMem">312人</b></div><div><span>今月の来店</span><b id="kVisit"></b></div><div><span>特典の利用</span><b id="kUse"></b></div><div><span>2か月来ていない人</span><b>41人</b></div></div>
+      <div class="bars" id="bars"></div><div style="height:20px"></div>
+      <h2 style="margin-top:16px">よく来てくれるお客さま</h2><table><thead><tr><th>会員番号</th><th>来店回数</th><th>最後の来店</th><th>ランク</th></tr></thead><tbody>
+        <tr><td>No.0021</td><td>48回</td><td>今日</td><td>ゴールド</td></tr><tr><td>No.0107</td><td>36回</td><td>2日前</td><td>ゴールド</td></tr><tr><td>No.0012</td><td>29回</td><td>昨日</td><td>シルバー</td></tr><tr><td id="meRow">No.0388（あなた）</td><td id="meCount"></td><td>今日</td><td id="meRank"></td></tr></tbody></table>
+      <p style="font-size:12px;color:var(--muted);margin:10px 0 0">「2か月来ていない人」にだけ、おすすめの新商品のお知らせを送る、といった使い方もできます。</p></div>
+  </div>
+</div>
+<div class="overlay" id="ov"><div class="congrats"><div class="big">🎉</div><h2 style="margin:6px 0">カードが満タンになりました！</h2><p id="ovText" style="color:var(--muted)"></p><button class="btn" id="ovClose">クーポンを見る</button></div></div>
+<script>
+  const KEY = "pf-stamp-v1";
+  let S = store.get(KEY, null) || { stamps: 7, visits: 23, coupons: [{ t: "ドリンク1杯 無料", used: false, exp: "12/31まで" }], hist: ["11/26 ・ スタンプ1個（¥980）", "11/21 ・ スタンプ2個（¥2,150）", "11/15 ・ スタンプ1個（¥1,020）"] };
+  const save = () => store.set(KEY, S);
+  const $ = (id) => document.getElementById(id);
+  const MAX = 10;
+  const rank = (v) => v >= 40 ? ["ゴールド", 40, 40] : v >= 20 ? ["シルバー", 20, 40] : ["ブロンズ", 0, 20];
+  function drawPhone(popFrom = -1) {
+    const [r, lo, hi] = rank(S.visits);
+    $("screen").innerHTML = `<div class="shop">パン工房 こむぎ<small>会員番号 No.0388</small></div>
+      <div class="scard"><div class="top"><span>スタンプカード</span><span class="num">${S.stamps} / ${MAX}</span></div>
+        <div class="stamps">${Array.from({ length: MAX }, (_, i) => `<div class="st ${i < S.stamps ? "on" : ""} ${i === MAX - 1 && i >= S.stamps ? "gift" : ""} ${i < S.stamps && i >= popFrom && popFrom >= 0 ? "pop" : ""}">${i < S.stamps ? "" : i === MAX - 1 ? "特典" : i + 1}</div>`).join("")}</div>
+        <div class="msg">あと <b>${MAX - S.stamps}個</b> で「${$("gift").value}」</div></div>
+      <div class="rank"><span>🏅 ${r}会員</span><div class="bar"><i style="width:${r === "ゴールド" ? 100 : ((S.visits - lo) / (hi - lo)) * 100}%"></i></div><span>${r === "ゴールド" ? "最高ランク" : `あと${hi - S.visits}回で${r === "ブロンズ" ? "シルバー" : "ゴールド"}`}</span></div>
+      <div class="sec"><h3>使えるクーポン</h3>${S.coupons.map((c, i) => `<div class="coupon ${c.used ? "used" : ""}"><div><b>${c.t}</b><small>${c.used ? "使用済み" : c.exp}</small></div><button type="button" data-c="${i}" ${c.used ? "disabled" : ""}>${c.used ? "使用済み" : "使う"}</button></div>`).join("") || "<p style='font-size:13px;color:var(--muted)'>まだありません</p>"}</div>
+      <div class="sec"><h3>これまでの記録</h3><div class="history">${S.hist.slice(0, 6).map((h) => `<div>${h}</div>`).join("")}</div></div>
+      <button class="scan" id="scan">📷 お店のQRを読んでスタンプ（見本）</button>`;
+    $("screen").querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => { if (confirm("店員さんに画面を見せて「使う」を押してください。使いますか？")) { S.coupons[+b.dataset.c].used = true; save(); drawPhone(); drawStats(); } }));
+    $("scan").onclick = () => give(+$("amount").value || 0);
+  }
+  function give(amount) {
+    const per = +$("per").value, n = per ? Math.floor(amount / per) : 1;
+    if (!n) { alert(`${per.toLocaleString()}円ごとに1個なので、今回はスタンプがつきません。`); return; }
+    const before = S.stamps; S.stamps += n; S.visits++;
+    const d = new Date(); S.hist.unshift(`${d.getMonth() + 1}/${d.getDate()} ・ スタンプ${n}個（¥${amount.toLocaleString()}）`);
+    if (S.stamps >= MAX) {
+      S.stamps -= MAX; const exp = new Date(); exp.setMonth(exp.getMonth() + 2);
+      S.coupons.unshift({ t: $("gift").value, used: false, exp: `${exp.getMonth() + 1}/${exp.getDate()}まで` });
+      $("ovText").textContent = `「${$("gift").value}」のクーポンが届きました。次のご来店でお使いください。`; $("ov").classList.add("on");
+      save(); drawPhone(); drawStats(); return;
+    }
+    save(); drawPhone(before); drawStats();
+  }
+  function drawStats() {
+    const [r] = rank(S.visits);
+    $("kVisit").textContent = (486 + S.visits - 23) + "回"; $("kUse").textContent = (37 + S.coupons.filter((c) => c.used).length) + "回";
+    $("meCount").textContent = S.visits + "回"; $("meRank").textContent = r;
+    const m = [312, 355, 401, 380, 442, 486 + S.visits - 23], mx = Math.max(...m), now = new Date();
+    $("bars").innerHTML = m.map((v, i) => { const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1); return `<div class="${i === 5 ? "now" : ""}" style="height:${(v / mx) * 100}%" title="${v}回"><span>${d.getMonth() + 1}月</span></div>`; }).join("");
+  }
+  $("give").onclick = () => give(+$("amount").value || 0);
+  $("ovClose").onclick = () => $("ov").classList.remove("on");
+  $("per").onchange = $("gift").oninput = () => drawPhone();
+  drawPhone(); drawStats();
+</script>
+</body>
+</html>

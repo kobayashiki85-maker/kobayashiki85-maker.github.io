@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教室の申し込み受付 | 森野クッキングスタジオ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --bg: #fff8f0; --panel: #fff; --ink: #2d2018; --muted: #85705f; --line: #f0e1d0; --b: #e8590c; --b-soft: #fff0e3; --ok: #2b8a3e; --ok-soft: #e6f4ea; --full: #868e96; }
+  body { background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 18px 16px 60px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { font-size: 22px; margin: 0; } .lead { color: var(--muted); margin: 2px 0 0; font-size: 14px; }
+  .switch { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 4px; }
+  .switch button { border: 0; background: none; padding: 7px 16px; border-radius: 99px; font-weight: 700; cursor: pointer; color: var(--muted); font-size: 13px; }
+  .switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  @media (max-width: 360px) { .classes { grid-template-columns: 1fr; } }
+  .cls { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+  .cls .pic { height: 120px; display: grid; place-items: center; font-size: 60px; }
+  .cls .body { padding: 14px 16px 16px; display: grid; gap: 6px; flex: 1; }
+  .cls .date { font-size: 13px; color: var(--b); font-weight: 700; } .cls h3 { margin: 0; font-size: 17px; } .cls p { margin: 0; font-size: 13px; color: var(--muted); }
+  .seats { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .seats .tr { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; } .seats .tr i { display: block; height: 100%; border-radius: 99px; }
+  .tag { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 2px 8px; }
+  .tag.few { background: #fff3bf; color: #a15c00; } .tag.full { background: #e9ecef; color: var(--full); } .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .btn { border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 700; cursor: pointer; font-size: 14px; background: var(--b); color: #fff; margin-top: auto; }
+  .btn.wait { background: var(--ink); } .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); margin: 0; }
+  dialog { border: 0; border-radius: 18px; padding: 22px; max-width: 420px; width: calc(100% - 32px); }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  dialog label { display: grid; gap: 4px; font-size: 13px; margin-bottom: 10px; } dialog input, dialog select { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px; }
+  .admin { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .admin { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; min-width: 0; }
+  .card h2 { font-size: 15px; margin: 0 0 10px; }
+  .clist { display: grid; gap: 6px; }
+  .clist button { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 10px; cursor: pointer; font-size: 13px; }
+  .clist button[aria-current="true"] { border-color: var(--b); background: var(--b-soft); }
+  .clist b { display: block; font-size: 14px; }
+  .kp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 600px) { .kp { grid-template-columns: repeat(2, 1fr); } }
+  .kp div { background: var(--bg); border-radius: 12px; padding: 10px; } .kp span { font-size: 12px; color: var(--muted); } .kp b { display: block; font-size: 20px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+  th { text-align: left; font-size: 12px; color: var(--muted); padding: 6px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px 6px; border-bottom: 1px solid var(--bg); }
+  tr.wait td { color: var(--muted); } tr.new td { background: #fff9db; }
+  .chk { display: inline-flex; gap: 4px; } .chk button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 3px 8px; font-size: 12px; cursor: pointer; }
+  .chk button[aria-pressed="true"].in { background: var(--ok); color: #fff; border-color: var(--ok); } .chk button[aria-pressed="true"].out { background: #c92a2a; color: #fff; border-color: #c92a2a; }
+  .msg { white-space: pre-wrap; background: var(--bg); border-radius: 10px; padding: 10px; font-size: 13px; margin-top: 8px; }
+  .row-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 99px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 200; }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="class-entry"></script>
+<div class="wrap">
+  <div class="top"><div><h1>森野クッキングスタジオ</h1><p class="lead">料理教室（架空）の申し込み受付と名簿づくり</p></div>
+    <div class="switch"><button type="button" data-v="user" aria-pressed="true">申し込む人の画面</button><button type="button" data-v="admin" aria-pressed="false">先生の管理画面</button></div></div>
+  <section id="user"><div class="classes" id="classes"></div></section>
+  <section id="admin" hidden><div class="admin"><div class="card"><h2>教室を選ぶ</h2><div class="clist" id="clist"></div></div><div class="card" id="roster"></div></div></section>
+</div>
+<dialog id="dlg"><h3 style="margin:0 0 4px" id="dTitle"></h3><p style="margin:0 0 12px;color:var(--muted);font-size:13px" id="dSub"></p>
+  <form id="form"><label>お名前<input name="name" required autocomplete="name"></label><label>電話番号<input name="tel" required type="tel" autocomplete="tel"></label><label>人数<select name="n"><option value="1">1名</option><option value="2">2名（お友だちと）</option></select></label><label>アレルギー・苦手な食材<input name="al" placeholder="なければ空欄"></label>
+    <div style="display:flex;gap:8px"><button type="button" class="btn ghost" id="dCancel" style="flex:1">やめる</button><button class="btn" style="flex:2;margin:0" id="dOk">申し込む</button></div></form></dialog>
+<div class="toast" id="toast"></div>
+<script>
+  const pad = (n) => String(n).padStart(2, "0");
+  const dayAfter = (n, h) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, 0, 0, 0); return d; };
+  const W = "日月火水木金土";
+  const NAMES = ["佐藤", "鈴木", "高橋", "田中", "伊藤", "渡辺", "山本", "中村", "小林", "加藤", "吉田", "山田", "佐々木", "松本", "井上", "木村"];
+  const mkPeople = (n, seed) => Array.from({ length: n }, (_, i) => ({ name: NAMES[(i * 7 + seed) % NAMES.length] + " " + ["花子", "由美", "健太", "さくら", "陽子", "美穂", "大輔", "恵"][(i + seed) % 8], tel: `090-0000-${pad(seed)}${pad(i)}`, n: 1, al: i % 5 === 2 ? "えび" : "", att: null }));
+  const KEY = "pf-class-v1";
+  const seed = () => [
+    { id: 1, pic: "🥟", bg: "#ffe8cc", title: "手づくり餃子と中華スープ", d: dayAfter(3, 10).toISOString(), mins: 150, price: 4500, cap: 8, teacher: "森野先生", people: mkPeople(6, 1), wait: [] },
+    { id: 2, pic: "🍞", bg: "#fff3bf", title: "はじめてのパンづくり（親子）", d: dayAfter(5, 13).toISOString(), mins: 120, price: 3800, cap: 10, teacher: "木下先生", people: mkPeople(10, 3), wait: mkPeople(2, 9) },
+    { id: 3, pic: "🍱", bg: "#d3f9d8", title: "作り置きおかず5品", d: dayAfter(7, 10).toISOString(), mins: 180, price: 5200, cap: 8, teacher: "森野先生", people: mkPeople(3, 5), wait: [] },
+    { id: 4, pic: "🍰", bg: "#ffdeeb", title: "クリスマスケーキ", d: dayAfter(12, 13).toISOString(), mins: 180, price: 6800, cap: 12, teacher: "木下先生", people: mkPeople(9, 7), wait: [] },
+    { id: 5, pic: "🍣", bg: "#d0ebff", title: "お正月の飾り巻き寿司", d: dayAfter(18, 10).toISOString(), mins: 150, price: 5500, cap: 8, teacher: "森野先生", people: mkPeople(1, 2), wait: [] },
+  ];
+  let C = store.get(KEY, null) || seed(); const save = () => store.set(KEY, C);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmt = (iso) => { const d = new Date(iso); return `${d.getMonth() + 1}月${d.getDate()}日（${W[d.getDay()]}）${d.getHours()}:${pad(d.getMinutes())}`; };
+  const used = (c) => c.people.reduce((a, p) => a + p.n, 0);
+  let cur = 1, target = null, newName = null;
+  function drawUser() {
+    $("classes").innerHTML = C.map((c) => { const left = c.cap - used(c), pct = (used(c) / c.cap) * 100, st = left <= 0 ? ["full", "満席"] : left <= 2 ? ["few", `残り${left}席`] : ["ok", `残り${left}席`];
+      return `<article class="cls"><div class="pic" style="background:${c.bg}">${c.pic}</div><div class="body"><span class="date">${fmt(c.d)}〜 ${c.mins}分</span><h3>${c.title}</h3><p>講師：${c.teacher} ／ ${c.price.toLocaleString()}円（材料費込み）</p>
+        <div class="seats"><div class="tr"><i style="width:${pct}%;background:${left <= 0 ? "var(--full)" : left <= 2 ? "#f59f00" : "var(--ok)"}"></i></div><span class="tag ${st[0]}">${st[1]}</span></div>
+        ${left <= 0 ? `<p style="font-size:12px">キャンセル待ち ${c.wait.length}人</p><button class="btn wait" data-id="${c.id}">キャンセル待ちに登録</button>` : `<button class="btn" data-id="${c.id}">申し込む</button>`}</div></article>`; }).join("");
+    $("classes").querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => { target = C.find((c) => c.id === +b.dataset.id); const full = used(target) >= target.cap;
+      $("dTitle").textContent = (full ? "キャンセル待ち：" : "") + target.title; $("dSub").textContent = `${fmt(target.d)}〜 ／ ${target.price.toLocaleString()}円`;
+      $("dOk").textContent = full ? "キャンセル待ちに登録" : "申し込む"; $("form").reset(); $("form").elements.n.disabled = target.cap - used(target) < 2 && !full; $("dlg").showModal(); }));
+  }
+  $("dCancel").onclick = () => $("dlg").close();
+  $("form").onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target), p = { name: f.get("name"), tel: f.get("tel"), n: +(f.get("n") || 1), al: f.get("al") || "", att: null };
+    const full = used(target) >= target.cap; (full ? target.wait : target.people).push(p); newName = p.name; cur = target.id; save(); $("dlg").close(); drawUser();
+    toast(full ? `キャンセル待ち ${target.wait.length}番目で登録しました` : "お申し込みを受け付けました。前日にお知らせが届きます（見本）"); };
+  function drawAdmin() {
+    $("clist").innerHTML = C.map((c) => `<button type="button" data-id="${c.id}" aria-current="${c.id === cur}"><b>${c.pic} ${c.title}</b>${fmt(c.d)} ・ ${used(c)}/${c.cap}名${c.wait.length ? ` ・ 待ち${c.wait.length}` : ""}</button>`).join("");
+    $("clist").querySelectorAll("button").forEach((b) => (b.onclick = () => { cur = +b.dataset.id; drawAdmin(); }));
+    const c = C.find((x) => x.id === cur), al = c.people.filter((p) => p.al), att = c.people.filter((p) => p.att === "in").length;
+    const remind = `【明日の料理教室のお知らせ】\n${c.title}\n日時：${fmt(c.d)}〜（${c.mins}分）\n持ち物：エプロン・ハンドタオル\n参加費：${c.price.toLocaleString()}円（当日お支払い）\n\nお気をつけてお越しください。\n森野クッキングスタジオ`;
+    $("roster").innerHTML = `<h2>${c.pic} ${c.title}</h2><div class="kp"><div><span>申し込み</span><b>${used(c)} / ${c.cap}名</b></div><div><span>売上見込み</span><b>¥${(used(c) * c.price).toLocaleString()}</b></div><div><span>アレルギーあり</span><b style="color:${al.length ? "#c92a2a" : "inherit"}">${al.length}名</b></div><div><span>当日の出席</span><b>${att}名</b></div></div>
+      ${al.length ? `<p style="background:#fdeaea;color:#c92a2a;border-radius:10px;padding:8px 10px;font-size:13px;margin:0 0 10px">⚠ 材料の準備に注意：${al.map((p) => `${esc(p.name)}さん（${esc(p.al)}）`).join("、")}</p>` : ""}
+      <div class="scroll"><table><thead><tr><th>#</th><th>お名前</th><th>人数</th><th>電話</th><th>アレルギー</th><th>当日の出欠</th></tr></thead><tbody>
+      ${c.people.map((p, i) => `<tr class="${p.name === newName ? "new" : ""}"><td>${i + 1}</td><td>${esc(p.name)}</td><td>${p.n}名</td><td>${esc(p.tel)}</td><td>${esc(p.al) || "-"}</td><td><span class="chk"><button type="button" class="in" data-i="${i}" data-a="in" aria-pressed="${p.att === "in"}">出席</button><button type="button" class="out" data-i="${i}" data-a="out" aria-pressed="${p.att === "out"}">欠席</button></span></td></tr>`).join("")}
+      ${c.wait.map((p, i) => `<tr class="wait ${p.name === newName ? "new" : ""}"><td>待${i + 1}</td><td>${esc(p.name)}</td><td>${p.n}名</td><td>${esc(p.tel)}</td><td>${esc(p.al) || "-"}</td><td>キャンセル待ち</td></tr>`).join("")}</tbody></table></div>
+      <div class="row-btns"><button class="btn ghost" id="cancel1">1人キャンセルが出たら？（試す）</button><button class="btn ghost" id="csv">名簿を保存（CSV）</button><button class="btn ghost" id="reset">見本に戻す</button></div>
+      <p style="font-size:13px;font-weight:700;margin:14px 0 0">前日に送るお知らせ（本番ではLINE・メールで自動送信）</p><div class="msg">${esc(remind)}</div>`;
+    $("roster").querySelectorAll(".chk button").forEach((b) => (b.onclick = () => { const p = c.people[+b.dataset.i]; p.att = p.att === b.dataset.a ? null : b.dataset.a; save(); drawAdmin(); }));
+    $("cancel1").onclick = () => { if (!c.people.length) return; const out = c.people.pop(); let msg = `${out.name}さんがキャンセルしました。`; if (c.wait.length) { const nx = c.wait.shift(); c.people.push(nx); newName = nx.name; msg += ` キャンセル待ちの${nx.name}さんを自動で繰り上げ、お知らせを送りました（見本）。`; } save(); drawAdmin(); toast(msg); };
+    $("csv").onclick = () => { const q = (s) => `"${String(s).replace(/"/g, '""')}"`; const csv = "﻿区分,お名前,人数,電話,アレルギー,出欠\n" + [...c.people.map((p) => ["参加", p.name, p.n, p.tel, p.al, p.att === "in" ? "出席" : p.att === "out" ? "欠席" : ""]), ...c.wait.map((p) => ["キャンセル待ち", p.name, p.n, p.tel, p.al, ""])].map((r) => r.map(q).join(",")).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `名簿_${c.title}.csv`; a.click(); };
+    $("reset").onclick = () => { C = seed(); newName = null; save(); drawAdmin(); };
+  }
+  function toast(t) { const el = $("toast"); el.textContent = t; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => (el.style.opacity = 0), 3200); }
+  document.querySelectorAll(".switch button").forEach((b) => (b.onclick = () => { document.querySelectorAll(".switch button").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("user").hidden = b.dataset.v !== "user"; $("admin").hidden = b.dataset.v !== "admin"; b.dataset.v === "user" ? drawUser() : drawAdmin(); }));
+  drawUser();
+</script>
+</body>
+</html>

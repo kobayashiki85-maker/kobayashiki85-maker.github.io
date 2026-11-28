@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hair atelier sora | ご予約</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --bg: #f5f3f0; --panel: #fff; --ink: #2b2622; --muted: #847a72; --line: #e7e1da; --brand: #b4694f; --brand-soft: #f7ebe5; --ok: #15803d; --s1: #b4694f; --s2: #4f7cb4; --s3: #6b9a5b; }
+  body { background: var(--bg); color: var(--ink); }
+  .top { background: var(--panel); border-bottom: 1px solid var(--line); }
+  .top .in { max-width: 1100px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .logo { font-weight: 700; letter-spacing: .14em; font-size: 17px; margin-right: auto; }
+  .logo small { display: block; font-size: 11px; letter-spacing: .05em; color: var(--muted); font-weight: 400; }
+  .switch { display: flex; background: var(--bg); padding: 4px; border-radius: 999px; }
+  .switch button { border: 0; background: none; padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 13px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .opt { text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 12px 14px; cursor: pointer; display: grid; gap: 2px; }
+  .opt:hover { border-color: var(--brand); }
+  .opt[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+  .opt b { font-size: 15px; }
+  .opt span { font-size: 12px; color: var(--muted); }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; float: left; margin-right: 10px; }
+  .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+  .day { flex: 0 0 64px; border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 8px 0; cursor: pointer; text-align: center; }
+  .day b { display: block; font-size: 20px; line-height: 1.2; }
+  .day span { font-size: 11px; color: var(--muted); }
+  .day[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .day[aria-pressed="true"] span { color: #ddd; }
+  .day:disabled { opacity: .35; cursor: not-allowed; }
+  .day.sat span { color: #2563eb; } .day.sun span { color: #dc2626; }
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+  .slot { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 0; cursor: pointer; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .slot:disabled { background: var(--bg); color: #c3bbb3; cursor: not-allowed; text-decoration: line-through; border-color: transparent; }
+  .slot[aria-pressed="true"] { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .hint { font-size: 13px; color: var(--muted); margin: 0; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .form input { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 15px; }
+  @media (max-width: 520px) { .form { grid-template-columns: 1fr; } }
+  .summary { background: var(--brand-soft); border-radius: 14px; padding: 14px 16px; margin: 14px 0; font-size: 14px; display: grid; gap: 4px; }
+  .btn { border: 0; border-radius: 12px; padding: 13px 20px; font-weight: 700; font-size: 15px; cursor: pointer; background: var(--brand); color: #fff; width: 100%; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .done { text-align: center; padding: 30px 10px; }
+  .done .check { width: 64px; height: 64px; border-radius: 50%; background: #dcfce7; color: var(--ok); display: grid; place-items: center; font-size: 32px; margin: 0 auto 12px; }
+
+  /* 管理画面 */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .kpi span { font-size: 12px; color: var(--muted); }
+  .kpi b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .timeline { overflow-x: auto; }
+  .tl { display: grid; grid-template-columns: 52px repeat(3, minmax(150px, 1fr)); position: relative; min-width: 520px; }
+  .tl .head { position: sticky; top: 0; background: var(--panel); font-size: 13px; font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 6px; }
+  .tl .head i { width: 10px; height: 10px; border-radius: 50%; }
+  .tl .hours { position: relative; }
+  .tl .hours div { height: 48px; font-size: 11px; color: var(--muted); text-align: right; padding-right: 8px; transform: translateY(-7px); font-variant-numeric: tabular-nums; }
+  .tl .col { position: relative; border-left: 1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0 47px, var(--line) 47px 48px); }
+  .bk { position: absolute; left: 4px; right: 4px; border-radius: 10px; padding: 5px 8px; font-size: 12px; line-height: 1.35; color: #fff; overflow: hidden; cursor: pointer; border: 0; text-align: left; }
+  .bk b { display: block; font-size: 13px; }
+  .bk.new { box-shadow: 0 0 0 3px #fde68a; }
+  .now-line { position: absolute; left: 52px; right: 0; height: 2px; background: #dc2626; z-index: 3; }
+  .now-line::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #dc2626; }
+  dialog { border: 0; border-radius: 18px; padding: 22px; max-width: 360px; width: calc(100% - 32px); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog dl { display: grid; grid-template-columns: 72px 1fr; gap: 6px; font-size: 14px; margin: 0 0 16px; }
+  dialog dt { color: var(--muted); }
+  dialog dd { margin: 0; }
+  .row-btns { display: flex; gap: 8px; }
+  .row-btns button { flex: 1; border-radius: 10px; padding: 10px; border: 1px solid var(--line); background: #fff; font-weight: 700; cursor: pointer; }
+  .row-btns .danger { color: #dc2626; border-color: #fecaca; }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="booking"></script>
+<div class="top"><div class="in">
+  <div class="logo">hair atelier sora<small>森野駅前の美容室（架空）</small></div>
+  <div class="switch" role="group" aria-label="画面の切り替え">
+    <button type="button" data-view="customer" aria-pressed="true">お客さま画面</button>
+    <button type="button" data-view="admin" aria-pressed="false">お店の管理画面</button>
+  </div>
+</div></div>
+
+<main>
+  <section id="customer">
+    <div class="card"><h2><span class="n">1</span>メニューを選ぶ</h2><div class="opts" id="menus"></div></div>
+    <div class="card"><h2><span class="n">2</span>スタイリストを選ぶ</h2><div class="opts" id="staffs"></div></div>
+    <div class="card"><h2><span class="n">3</span>日にちと時間を選ぶ</h2>
+      <div class="days" id="days"></div>
+      <div style="height:14px"></div>
+      <div class="slots" id="slots"></div>
+      <p class="hint" id="slotHint" style="margin-top:10px"></p>
+    </div>
+    <div class="card" id="step4"><h2><span class="n">4</span>お客さま情報</h2>
+      <div class="form">
+        <label>お名前<input id="cname" autocomplete="name" placeholder="例）森野 花子"></label>
+        <label>電話番号<input id="ctel" type="tel" autocomplete="tel" placeholder="例）090-0000-0000"></label>
+      </div>
+      <div class="summary" id="summary"></div>
+      <button class="btn" id="submit" disabled>この内容で予約する</button>
+    </div>
+    <div class="card done" id="done" hidden>
+      <div class="check">✓</div>
+      <h3 style="margin:0 0 6px">ご予約を受け付けました</h3>
+      <p class="hint" id="doneText"></p>
+      <p class="hint" style="margin-top:10px">「お店の管理画面」に切り替えると、今の予約がお店側にどう見えるか確認できます。</p>
+      <div style="display:flex;gap:8px;max-width:420px;margin:18px auto 0">
+        <button class="btn" style="background:var(--ink)" data-goto="admin">管理画面で見る</button>
+        <button class="btn" style="background:#fff;color:var(--ink);border:1px solid var(--line)" id="again">続けて予約する</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="admin" hidden>
+    <div class="kpis">
+      <div class="kpi"><span>選んだ日の予約</span><b id="kCount">0件</b></div>
+      <div class="kpi"><span>売上見込み</span><b id="kSales">¥0</b></div>
+      <div class="kpi"><span>空き時間の割合</span><b id="kFree">0%</b></div>
+      <div class="kpi"><span>今週の予約（合計）</span><b id="kWeek">0件</b></div>
+    </div>
+    <div class="card">
+      <h2>予約表</h2>
+      <div class="days" id="adays"></div>
+      <div style="height:14px"></div>
+      <div class="timeline"><div class="tl" id="tl"></div></div>
+      <p class="hint" style="margin-top:10px">予約をタップすると詳細が見られます。お客さま画面で入った予約は黄色の枠で表示されます。</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg"><h3 style="margin:0 0 12px">予約の詳細</h3><dl id="dlgBody"></dl>
+  <div class="row-btns"><button type="button" id="dlgClose">閉じる</button><button type="button" class="danger" id="dlgCancel">この予約を取り消す</button></div>
+</dialog>
+
+<script>
+  const OPEN = 10 * 60, CLOSE = 19 * 60, STEP = 30, CLOSED_DAY = 2; // 火曜定休
+  const MENUS = [
+    { id: "cut", name: "カット", min: 60, price: 5500, note: "シャンプー・ブロー込み" },
+    { id: "color", name: "カラー", min: 90, price: 7700, note: "白髪染めも可" },
+    { id: "cutcolor", name: "カット＋カラー", min: 150, price: 12100, note: "いちばん人気" },
+    { id: "perm", name: "パーマ", min: 120, price: 9900, note: "カット込み" },
+    { id: "spa", name: "ヘッドスパ", min: 45, price: 4400, note: "単品でもOK" },
+  ];
+  const STAFF = [
+    { id: "s1", name: "青木 そら", role: "店長", color: "var(--s1)" },
+    { id: "s2", name: "井上 みなと", role: "スタイリスト", color: "var(--s2)" },
+    { id: "s3", name: "上田 ゆい", role: "スタイリスト", color: "var(--s3)" },
+  ];
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const hm = (m) => `${Math.floor(m / 60)}:${pad(m % 60)}`;
+  const yen = (n) => "¥" + n.toLocaleString("ja-JP");
+  const W = ["日", "月", "火", "水", "木", "金", "土"];
+  const DAYS = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
+
+  // 見本の予約を自動で作る（毎回同じ並びになるよう、日付から決まる乱数を使う）
+  function seed() {
+    const list = [], names = ["佐藤", "鈴木", "高橋", "田中", "伊藤", "渡辺", "山本", "中村", "小林", "加藤", "吉田", "山田"];
+    DAYS.forEach((d, di) => {
+      if (d.getDay() === CLOSED_DAY) return;
+      let r = (d.getDate() * 9301 + d.getMonth() * 49297) % 233280;
+      const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+      STAFF.forEach((s) => {
+        let t = OPEN + Math.floor(rnd() * 3) * STEP;
+        while (t < CLOSE - 60) {
+          if (rnd() < (di < 3 ? 0.45 : 0.3)) {
+            const m = MENUS[Math.floor(rnd() * MENUS.length)];
+            if (t + m.min <= CLOSE) list.push({ id: Math.random().toString(36).slice(2), date: iso(d), start: t, menu: m.id, staff: s.id, name: names[Math.floor(rnd() * names.length)] + " 様", tel: "000-0000-0000" });
+            t += m.min + STEP * Math.floor(rnd() * 2);
+          } else t += STEP * 2;
+        }
+      });
+    });
+    return list;
+  }
+  const KEY = "pf-booking-v1";
+  let saved = store.get(KEY, null);
+  if (!saved || saved.seedDate !== iso(new Date())) saved = { seedDate: iso(new Date()), list: seed() };
+  let BK = saved.list;
+  const save = () => store.set(KEY, { seedDate: saved.seedDate, list: BK });
+  const menuOf = (id) => MENUS.find((m) => m.id === id), staffOf = (id) => STAFF.find((s) => s.id === id);
+
+  // 指定スタッフが、その時間に空いているか
+  function free(staffId, date, start, min) {
+    return BK.every((b) => b.staff !== staffId || b.date !== date || start + min <= b.start || start >= b.start + menuOf(b.menu).min);
+  }
+
+  // ===== お客さま画面 =====
+  const pick = { menu: null, staff: "any", date: null, start: null };
+  function opts(el, items, key, html) {
+    el.innerHTML = items.map((x) => `<button type="button" class="opt" data-v="${x.id}" aria-pressed="${pick[key] === x.id}">${html(x)}</button>`).join("");
+    el.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { pick[key] = b.dataset.v; pick.start = null; drawCustomer(); }));
+  }
+  function drawCustomer() {
+    opts(document.getElementById("menus"), MENUS, "menu", (m) => `<b>${m.name}</b><span>${m.min}分 ・ ${yen(m.price)}（税込）</span><span>${m.note}</span>`);
+    opts(document.getElementById("staffs"), [{ id: "any", name: "指名なし", role: "空いているスタッフ", color: "#9ca3af" }, ...STAFF], "staff",
+      (s) => `<div><span class="avatar" style="background:${s.color}">${s.name[0]}</span><b>${s.name}</b><br><span>${s.role}</span></div>`);
+    const days = document.getElementById("days");
+    days.innerHTML = DAYS.map((d) => `<button type="button" class="day ${d.getDay() === 6 ? "sat" : d.getDay() === 0 ? "sun" : ""}" data-v="${iso(d)}" ${d.getDay() === CLOSED_DAY ? "disabled" : ""} aria-pressed="${pick.date === iso(d)}"><span>${d.getMonth() + 1}月</span><b>${d.getDate()}</b><span>${d.getDay() === CLOSED_DAY ? "定休" : W[d.getDay()]}</span></button>`).join("");
+    days.querySelectorAll(".day").forEach((b) => (b.onclick = () => { pick.date = b.dataset.v; pick.start = null; drawCustomer(); }));
+
+    const slots = document.getElementById("slots"), hint = document.getElementById("slotHint");
+    const m = menuOf(pick.menu);
+    if (!m || !pick.date) { slots.innerHTML = ""; hint.textContent = "メニューと日にちを選ぶと、空いている時間が表示されます。"; }
+    else {
+      const nowMin = new Date().getHours() * 60 + new Date().getMinutes(), isToday = pick.date === iso(new Date());
+      const list = [];
+      for (let t = OPEN; t + m.min <= CLOSE; t += STEP) {
+        const cands = pick.staff === "any" ? STAFF : [staffOf(pick.staff)];
+        const ok = !(isToday && t <= nowMin + 60) && cands.some((s) => free(s.id, pick.date, t, m.min));
+        list.push(`<button type="button" class="slot" data-v="${t}" ${ok ? "" : "disabled"} aria-pressed="${pick.start === t}">${hm(t)}</button>`);
+      }
+      slots.innerHTML = list.join("");
+      hint.textContent = `${m.name}（${m.min}分）が入る時間だけ選べます。線が引かれた時間は埋まっています。`;
+      slots.querySelectorAll(".slot").forEach((b) => (b.onclick = () => { pick.start = +b.dataset.v; drawCustomer(); }));
+    }
+    const s = pick.staff === "any" ? "指名なし" : staffOf(pick.staff).name;
+    document.getElementById("summary").innerHTML = m && pick.date && pick.start != null
+      ? `<div><b>${pick.date.replace(/-/g, "/")}（${W[new Date(pick.date + "T00:00").getDay()]}） ${hm(pick.start)}〜${hm(pick.start + m.min)}</b></div><div>${m.name} ／ ${s}</div><div>お支払い予定：${yen(m.price)}（税込）</div>`
+      : "上の 1〜3 を選ぶと、ここに予約内容が表示されます。";
+    validate();
+  }
+  function validate() {
+    const ok = pick.menu && pick.date && pick.start != null && document.getElementById("cname").value.trim() && /\d{2,}/.test(document.getElementById("ctel").value);
+    document.getElementById("submit").disabled = !ok;
+  }
+  ["cname", "ctel"].forEach((id) => document.getElementById(id).addEventListener("input", validate));
+  document.getElementById("submit").onclick = () => {
+    const m = menuOf(pick.menu);
+    let staff = pick.staff;
+    if (staff === "any") { // 指名なしは、その日の予約が少ない人に割り当てる
+      staff = STAFF.filter((s) => free(s.id, pick.date, pick.start, m.min))
+        .sort((a, b) => BK.filter((x) => x.staff === a.id && x.date === pick.date).length - BK.filter((x) => x.staff === b.id && x.date === pick.date).length)[0].id;
+    }
+    if (!free(staff, pick.date, pick.start, m.min)) { alert("申し訳ありません。その時間はたった今埋まりました。別の時間を選んでください。"); drawCustomer(); return; }
+    BK.push({ id: Math.random().toString(36).slice(2), date: pick.date, start: pick.start, menu: m.id, staff, name: document.getElementById("cname").value.trim() + " 様", tel: document.getElementById("ctel").value, isNew: true });
+    save();
+    document.getElementById("doneText").textContent = `${pick.date.replace(/-/g, "/")} ${hm(pick.start)}〜 ${m.name}（担当：${staffOf(staff).name}）。本番では確認メールやLINEが自動で届きます。`;
+    document.getElementById("done").hidden = false;
+    document.querySelectorAll("#customer > .card:not(#done)").forEach((c) => (c.hidden = true));
+    adminDate = pick.date;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  document.getElementById("again").onclick = () => {
+    Object.assign(pick, { menu: null, staff: "any", date: null, start: null });
+    document.getElementById("done").hidden = true;
+    document.querySelectorAll("#customer > .card:not(#done)").forEach((c) => (c.hidden = false));
+    drawCustomer();
+  };
+
+  // ===== 管理画面 =====
+  let adminDate = iso(DAYS.find((d) => d.getDay() !== CLOSED_DAY));
+  const PX = 48 / 30; // 30分 = 48px
+  function drawAdmin() {
+    const days = document.getElementById("adays");
+    days.innerHTML = DAYS.slice(0, 7).map((d) => { const n = BK.filter((b) => b.date === iso(d)).length;
+      return `<button type="button" class="day" data-v="${iso(d)}" ${d.getDay() === CLOSED_DAY ? "disabled" : ""} aria-pressed="${adminDate === iso(d)}"><span>${W[d.getDay()]}</span><b>${d.getDate()}</b><span>${d.getDay() === CLOSED_DAY ? "定休" : n + "件"}</span></button>`; }).join("");
+    days.querySelectorAll(".day").forEach((b) => (b.onclick = () => { adminDate = b.dataset.v; drawAdmin(); }));
+
+    const todays = BK.filter((b) => b.date === adminDate);
+    const busy = todays.reduce((a, b) => a + menuOf(b.menu).min, 0);
+    document.getElementById("kCount").textContent = todays.length + "件";
+    document.getElementById("kSales").textContent = yen(todays.reduce((a, b) => a + menuOf(b.menu).price, 0));
+    document.getElementById("kFree").textContent = Math.max(0, Math.round(100 - (busy / ((CLOSE - OPEN) * STAFF.length)) * 100)) + "%";
+    const week = DAYS.slice(0, 7).map(iso);
+    document.getElementById("kWeek").textContent = BK.filter((b) => week.includes(b.date)).length + "件";
+
+    const H = (CLOSE - OPEN) * PX;
+    let html = `<div class="head"></div>` + STAFF.map((s) => `<div class="head"><i style="background:${s.color}"></i>${s.name}</div>`).join("");
+    html += `<div class="hours" style="height:${H}px">${Array.from({ length: (CLOSE - OPEN) / 30 }, (_, i) => `<div>${i % 2 ? "" : hm(OPEN + i * 30)}</div>`).join("")}</div>`;
+    html += STAFF.map((s) => `<div class="col" style="height:${H}px">${todays.filter((b) => b.staff === s.id).map((b) => { const m = menuOf(b.menu);
+      return `<button type="button" class="bk ${b.isNew ? "new" : ""}" data-id="${b.id}" style="top:${(b.start - OPEN) * PX + 2}px;height:${m.min * PX - 4}px;background:${s.color}"><b>${hm(b.start)} ${b.name}</b>${m.name}</button>`; }).join("")}</div>`).join("");
+    const tl = document.getElementById("tl");
+    tl.innerHTML = html;
+    const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+    if (adminDate === iso(now) && nm > OPEN && nm < CLOSE) tl.insertAdjacentHTML("beforeend", `<div class="now-line" style="top:${(nm - OPEN) * PX + 37}px"></div>`);
+    tl.querySelectorAll(".bk").forEach((el) => (el.onclick = () => openDlg(el.dataset.id)));
+  }
+  let current;
+  function openDlg(id) {
+    current = BK.find((b) => b.id === id); const m = menuOf(current.menu);
+    document.getElementById("dlgBody").innerHTML = `<dt>お名前</dt><dd>${current.name.replace(/</g, "&lt;")}</dd><dt>日時</dt><dd>${current.date.replace(/-/g, "/")} ${hm(current.start)}〜${hm(current.start + m.min)}</dd><dt>メニュー</dt><dd>${m.name}（${yen(m.price)}）</dd><dt>担当</dt><dd>${staffOf(current.staff).name}</dd><dt>電話</dt><dd>${String(current.tel).replace(/</g, "&lt;")}</dd>`;
+    document.getElementById("dlg").showModal();
+  }
+  document.getElementById("dlgClose").onclick = () => document.getElementById("dlg").close();
+  document.getElementById("dlgCancel").onclick = () => { if (!confirm("この予約を取り消しますか？")) return; BK = BK.filter((b) => b !== current); save(); document.getElementById("dlg").close(); drawAdmin(); };
+
+  // 画面切り替え
+  function setView(v) {
+    document.querySelectorAll(".switch button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === v));
+    document.getElementById("customer").hidden = v !== "customer";
+    document.getElementById("admin").hidden = v !== "admin";
+    v === "admin" ? drawAdmin() : drawCustomer();
+  }
+  document.querySelectorAll(".switch button, [data-goto]").forEach((b) => (b.onclick = () => setView(b.dataset.view || b.dataset.goto)));
+  drawCustomer();
+</script>
+</body>
+</html>

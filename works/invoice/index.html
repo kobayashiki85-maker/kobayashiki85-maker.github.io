@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見積書・請求書メーカー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root { --bg: #eef1f4; --panel: #fff; --ink: #1f2937; --muted: #6b7280; --line: #d9dee5; --brand: #0d9488; --brand-soft: #e6f6f4; --danger: #dc2626; }
+  body { background: var(--bg); color: var(--ink); }
+  .app { display: grid; grid-template-columns: minmax(340px, 440px) 1fr; gap: 20px; padding: 20px 16px; max-width: 1400px; margin: 0 auto; align-items: start; }
+  @media (max-width: 980px) { .app { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .panel h1 { font-size: 18px; margin: 0 0 4px; }
+  .panel > p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+  .seg button { border: 0; background: transparent; padding: 8px; border-radius: 8px; font-weight: 700; cursor: pointer; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+  legend { font-size: 13px; font-weight: 700; color: var(--brand); margin-bottom: 8px; padding: 0; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+  input, select, textarea { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; font-size: 14px; color: var(--ink); width: 100%; }
+  input:focus, select:focus, textarea:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+  .items { display: grid; gap: 8px; }
+  .it { display: grid; grid-template-columns: 1fr 64px 92px 72px 28px; gap: 6px; align-items: end; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fafbfc; }
+  .it label { font-size: 11px; }
+  .it input, .it select { padding: 6px 8px; font-size: 13px; }
+  .del { border: 0; background: none; color: var(--danger); font-size: 18px; cursor: pointer; padding-bottom: 6px; }
+  @media (max-width: 460px) { .it { grid-template-columns: 1fr 1fr 28px; } .it .name { grid-column: 1 / -1; } }
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .btn.pri { background: var(--brand); color: #fff; }
+  .btn.sub { background: var(--brand-soft); color: var(--brand); }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; bottom: 0; background: var(--panel); padding-top: 12px; border-top: 1px solid var(--line); }
+  .saved { font-size: 12px; color: var(--muted); align-self: center; }
+
+  /* 書類のプレビュー（A4の比率） */
+  .paper-wrap { overflow-x: auto; }
+  .paper { width: 794px; min-height: 1123px; margin: 0 auto; background: #fff; padding: 64px 60px; box-shadow: 0 10px 40px -12px rgba(0,0,0,.25); color: #111; font-size: 13px; line-height: 1.6; }
+  .doc-title { text-align: center; font-size: 28px; letter-spacing: .6em; font-weight: 700; margin: 0 0 32px; padding-left: .6em; }
+  .doc-head { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+  .to { font-size: 18px; border-bottom: 1.5px solid #111; padding-bottom: 4px; min-width: 300px; }
+  .meta { text-align: right; font-size: 12px; }
+  .from { text-align: right; font-size: 12px; margin-top: 12px; position: relative; }
+  .from b { font-size: 15px; }
+  .stamp { position: absolute; right: -6px; top: -4px; width: 54px; height: 54px; border: 2px solid #c81e1e; border-radius: 50%; color: #c81e1e; display: grid; place-items: center; font-size: 11px; font-weight: 700; opacity: .75; transform: rotate(-8deg); }
+  .total-box { display: flex; align-items: baseline; gap: 20px; border: 2px solid #111; padding: 10px 18px; width: fit-content; margin: 8px 0 24px; }
+  .total-box span { font-size: 13px; }
+  .total-box b { font-size: 26px; letter-spacing: .02em; }
+  table.lines { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  table.lines th { background: #f1f5f4; font-weight: 700; font-size: 12px; border: 1px solid #cfd8d6; padding: 7px 8px; }
+  table.lines td { border: 1px solid #cfd8d6; padding: 7px 8px; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.c { text-align: center; }
+  .sum { margin-left: auto; width: 320px; border-collapse: collapse; }
+  .sum td { padding: 6px 8px; border-bottom: 1px solid #ddd; }
+  .sum tr.grand td { font-weight: 700; font-size: 15px; border-bottom: 2px solid #111; }
+  .note { margin-top: 28px; border: 1px solid #cfd8d6; padding: 12px; min-height: 80px; white-space: pre-wrap; }
+  .legend-mark { font-size: 11px; color: #555; margin-top: 6px; }
+  .bank { margin-top: 16px; font-size: 12px; }
+
+  @media print {
+    @page { size: A4; margin: 0; }
+    body { background: #fff; }
+    .app { display: block; padding: 0; }
+    .panel { display: none; }
+    .paper { box-shadow: none; margin: 0; width: 210mm; min-height: 297mm; }
+  }
+</style>
+</head>
+<body>
+<script src="../../assets/site.js" data-work="invoice"></script>
+<div class="app">
+  <div class="panel no-print">
+    <h1>見積書・請求書メーカー</h1>
+    <p>左に入力すると、右の書類にすぐ反映されます。入力内容はこのブラウザに自動保存されます。</p>
+    <div class="seg" role="group" aria-label="書類の種類">
+      <button type="button" data-kind="見積書" aria-pressed="true">見積書</button>
+      <button type="button" data-kind="請求書" aria-pressed="false">請求書</button>
+    </div>
+    <fieldset>
+      <legend>宛先・日付</legend>
+      <div class="row"><label>宛先（会社名・氏名）<input data-f="to"></label><label>敬称<select data-f="honor"><option>御中</option><option>様</option></select></label></div>
+      <div class="row"><label>件名<input data-f="subject"></label><label>書類番号<input data-f="no"></label></div>
+      <div class="row"><label>発行日<input type="date" data-f="date"></label><label><span id="limitLabel">有効期限</span><input type="date" data-f="limit"></label></div>
+    </fieldset>
+    <fieldset>
+      <legend>品目</legend>
+      <div class="items" id="items"></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn sub" type="button" id="add">＋ 品目を追加</button>
+        <label style="flex:1">よく使う品目から追加<select id="preset"><option value="">選んでください</option></select></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>自社の情報</legend>
+      <div class="row"><label>会社名・屋号<input data-f="company"></label><label>担当者<input data-f="person"></label></div>
+      <div class="row"><label>住所<input data-f="addr"></label><label>電話<input data-f="tel"></label></div>
+      <div class="row"><label>登録番号（インボイス）<input data-f="reg" placeholder="T + 13桁"></label><label>社印を表示<select data-f="stamp"><option value="1">表示する</option><option value="0">表示しない</option></select></label></div>
+      <label>振込先（請求書のみ表示）<input data-f="bank"></label>
+    </fieldset>
+    <fieldset>
+      <legend>備考</legend>
+      <textarea rows="3" data-f="note"></textarea>
+    </fieldset>
+    <div class="actions">
+      <button class="btn pri" type="button" onclick="window.print()">印刷・PDFで保存</button>
+      <button class="btn ghost" type="button" id="toInvoice">この見積を請求書にする</button>
+      <button class="btn ghost" type="button" id="reset">見本データに戻す</button>
+      <span class="saved" id="saved"></span>
+    </div>
+  </div>
+
+  <div class="paper-wrap"><div class="paper" id="paper"></div></div>
+</div>
+
+<script>
+  const KEY = "pf-invoice-v1";
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+  const PRESETS = [
+    ["現地調査・お見積り", 1, "式", 0, 10], ["キッチン入替工事", 1, "式", 680000, 10], ["ユニットバス交換", 1, "式", 920000, 10],
+    ["内装クロス張替え", 30, "㎡", 1500, 10], ["廃材処分費", 1, "式", 35000, 10], ["諸経費", 1, "式", 25000, 10],
+  ];
+  const sample = () => ({
+    kind: "見積書", to: "森野 太郎", honor: "様", subject: "キッチンリフォーム工事", no: "Q-2026-0142",
+    date: iso(new Date()), limit: addDays(30),
+    company: "ひかり工務店（架空）", person: "山田 一郎", addr: "森野市木陰町4-5-6", tel: "000-000-0000",
+    reg: "T0000000000000", stamp: "1", bank: "森野銀行 本店 普通 0000000 ヒカリコウムテン（架空）",
+    note: "・工期は約5日間を予定しております。\n・追加工事が発生する場合は、事前にご相談いたします。",
+    items: [
+      { name: "キッチン入替工事", qty: 1, unit: "式", price: 680000, tax: 10 },
+      { name: "内装クロス張替え", qty: 18, unit: "㎡", price: 1500, tax: 10 },
+      { name: "廃材処分費", qty: 1, unit: "式", price: 35000, tax: 10 },
+      { name: "職人さん用 お茶菓子（軽減税率の例）", qty: 1, unit: "式", price: 3000, tax: 8 },
+    ],
+  });
+  let S = store.get(KEY, null) || sample();
+  const yen = (n) => "¥" + Math.round(n).toLocaleString("ja-JP");
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const jpDate = (s) => { if (!s) return ""; const [y, m, d] = s.split("-"); return `${y}年${+m}月${+d}日`; };
+
+  // 入力欄と状態をつなぐ
+  document.querySelectorAll("[data-f]").forEach((el) => {
+    el.value = S[el.dataset.f] ?? "";
+    el.addEventListener("input", () => { S[el.dataset.f] = el.value; update(); });
+  });
+  document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => { S.kind = b.dataset.kind; update(); });
+  PRESETS.forEach((p, i) => document.getElementById("preset").insertAdjacentHTML("beforeend", `<option value="${i}">${p[0]}</option>`));
+  document.getElementById("preset").onchange = (e) => {
+    if (e.target.value === "") return;
+    const [name, qty, unit, price, tax] = PRESETS[e.target.value];
+    S.items.push({ name, qty, unit, price, tax }); e.target.value = ""; drawItems(); update();
+  };
+  document.getElementById("add").onclick = () => { S.items.push({ name: "", qty: 1, unit: "式", price: 0, tax: 10 }); drawItems(); update(); document.querySelector("#items .it:last-child input").focus(); };
+  document.getElementById("reset").onclick = () => { if (confirm("入力内容を見本データに戻しますか？")) { store.set(KEY, sample()); location.reload(); } };
+  document.getElementById("toInvoice").onclick = () => {
+    S.kind = "請求書"; S.no = S.no.replace(/^Q/, "INV"); S.date = iso(new Date()); S.limit = addDays(30);
+    document.querySelector('[data-f="no"]').value = S.no; document.querySelector('[data-f="date"]').value = S.date; document.querySelector('[data-f="limit"]').value = S.limit;
+    update();
+  };
+
+  function drawItems() {
+    const box = document.getElementById("items");
+    box.innerHTML = S.items.map((it, i) => `
+      <div class="it" data-i="${i}">
+        <label class="name">品目<input data-k="name" value="${esc(it.name)}"></label>
+        <label>数量<input data-k="qty" type="number" min="0" step="any" value="${it.qty}"></label>
+        <label>単価（税抜）<input data-k="price" type="number" min="0" step="1" value="${it.price}"></label>
+        <label>税率<select data-k="tax"><option value="10" ${it.tax == 10 ? "selected" : ""}>10%</option><option value="8" ${it.tax == 8 ? "selected" : ""}>8%※</option></select></label>
+        <button class="del" type="button" aria-label="この品目を削除">×</button>
+      </div>`).join("");
+    box.querySelectorAll(".it").forEach((row) => {
+      const i = +row.dataset.i;
+      row.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("input", () => {
+        const k = el.dataset.k; S.items[i][k] = k === "name" ? el.value : Number(el.value) || 0; update();
+      }));
+      row.querySelector(".del").onclick = () => { S.items.splice(i, 1); drawItems(); update(); };
+    });
+  }
+
+  // 税率ごとに合計してから消費税を計算（インボイス制度の考え方：税率ごとに1回だけ端数処理）
+  function calc() {
+    const by = { 10: 0, 8: 0 };
+    S.items.forEach((it) => (by[it.tax] += it.qty * it.price));
+    const tax10 = Math.floor(by[10] * 0.1), tax8 = Math.floor(by[8] * 0.08);
+    const sub = by[10] + by[8];
+    return { by, tax10, tax8, sub, total: sub + tax10 + tax8 };
+  }
+
+  let saveTimer;
+  function update() {
+    document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.kind === S.kind));
+    document.getElementById("limitLabel").textContent = S.kind === "見積書" ? "有効期限" : "お支払期限";
+    const c = calc(), isInv = S.kind === "請求書";
+    document.title = `${S.kind} ${S.no || ""}`;
+    document.getElementById("paper").innerHTML = `
+      <h2 class="doc-title">${S.kind}</h2>
+      <div class="doc-head">
+        <div>
+          <div class="to">${esc(S.to) || "　"} ${esc(S.honor)}</div>
+          <p style="margin:14px 0 4px">件名：${esc(S.subject)}</p>
+          <p style="margin:0 0 4px">${isInv ? "下記のとおりご請求申し上げます。" : "下記のとおりお見積り申し上げます。"}</p>
+          <div class="total-box"><span>${isInv ? "ご請求金額" : "お見積金額"}（税込）</span><b>${yen(c.total)}</b></div>
+        </div>
+        <div>
+          <div class="meta">番号：${esc(S.no)}<br>発行日：${jpDate(S.date)}<br>${isInv ? "お支払期限" : "有効期限"}：${jpDate(S.limit)}</div>
+          <div class="from">
+            ${S.stamp === "1" ? `<div class="stamp">${esc((S.company || "印").slice(0, 4))}</div>` : ""}
+            <b>${esc(S.company)}</b><br>${esc(S.addr)}<br>TEL ${esc(S.tel)}<br>担当：${esc(S.person)}<br>${S.reg ? `登録番号：${esc(S.reg)}` : ""}
+          </div>
+        </div>
+      </div>
+      <table class="lines">
+        <thead><tr><th style="width:44%">品目</th><th>数量</th><th>単位</th><th>単価</th><th>金額</th></tr></thead>
+        <tbody>
+          ${S.items.map((it) => `<tr><td>${esc(it.name)}${it.tax == 8 ? " ※" : ""}</td><td class="num">${it.qty}</td><td class="c">${esc(it.unit)}</td><td class="num">${yen(it.price)}</td><td class="num">${yen(it.qty * it.price)}</td></tr>`).join("")}
+          ${Array.from({ length: Math.max(0, 8 - S.items.length) }, () => "<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>").join("")}
+        </tbody>
+      </table>
+      <table class="sum">
+        <tr><td>小計（税抜）</td><td class="num">${yen(c.sub)}</td></tr>
+        <tr><td>10%対象 ${yen(c.by[10])} の消費税</td><td class="num">${yen(c.tax10)}</td></tr>
+        ${c.by[8] ? `<tr><td>8%対象 ${yen(c.by[8])} の消費税</td><td class="num">${yen(c.tax8)}</td></tr>` : ""}
+        <tr class="grand"><td>合計（税込）</td><td class="num">${yen(c.total)}</td></tr>
+      </table>
+      ${c.by[8] ? `<div class="legend-mark" style="text-align:right">※ は軽減税率（8%）対象です。</div>` : ""}
+      ${isInv && S.bank ? `<div class="bank"><b>お振込先：</b>${esc(S.bank)}<br>※ 振込手数料はご負担をお願いいたします。</div>` : ""}
+      <div class="note"><b>備考</b><br>${esc(S.note)}</div>`;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { store.set(KEY, S); document.getElementById("saved").textContent = "自動保存しました"; }, 400);
+  }
+  drawItems(); update();
+</script>
+</body>
+</html>
