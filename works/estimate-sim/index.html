@@ -18,7 +18,7 @@
   .hero .pts { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; font-size: 13.5px; color: var(--text-2); } .hero .pts span { display: inline-flex; gap: 6px; align-items: center; } .hero .pts .i { color: var(--success); }
   .layout { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; padding-bottom: 120px; } @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
   .step { padding: 22px; margin-bottom: 16px; } .step h2 { font-size: 16px; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; } .step h2 .n { width: 26px; height: 26px; border-radius: 50%; background: var(--deep); color: #fff; display: grid; place-items: center; font-size: 12.5px; font-family: var(--font-num); }
-  .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 10px; }
   .it { display: grid; grid-template-columns: 42px 1fr; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--r-lg); background: #fff; transition: border-color .15s, background .15s, box-shadow .15s; }
   .it.on { border-color: var(--accent); background: var(--mint); box-shadow: inset 0 0 0 1px var(--accent); }
   .it .ic { width: 42px; height: 42px; border-radius: 11px; background: var(--gray-100); color: var(--deep); display: grid; place-items: center; } .it.on .ic { background: var(--accent); color: #fff; }
@@ -36,7 +36,14 @@
   .nudge { margin: 0 22px; padding: 10px 12px; border-radius: var(--r); background: #fff7e0; color: #8a5a00; font-size: 13px; display: flex; gap: 8px; align-items: center; } .nudge.best { background: var(--success-soft); color: var(--success); }
   .sum .ft { padding: 16px 22px 22px; display: grid; gap: 10px; } .sum .ft small { color: var(--text-3); font-size: 12px; line-height: 1.7; }
   .mbar { display: none; } @media (max-width: 960px) { .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--border); padding: 12px 16px; align-items: center; gap: 12px; z-index: 30; box-shadow: 0 -6px 20px rgba(0,0,0,.06); } .mbar b { font-family: var(--font-num); font-size: 22px; } .mbar .btn { margin-left: auto; } }
-  .empty-sum { padding: 26px 22px; color: var(--text-3); font-size: 13.5px; text-align: center; }
+  .date-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .date-fields input { min-width: 0; }
+  @media (max-width: 460px) {
+    .top .w { padding-inline: 16px; }
+    .date-fields { grid-template-columns: 1fr; }
+    .opt { flex-wrap: wrap; }
+    .opt .p { margin-left: 28px; }
+  }
 </style>
 </head>
 <body data-work="estimate-sim">
@@ -51,14 +58,60 @@
     <div class="card step"><h2><span class="n">3</span>ご希望の日程</h2><div class="when" id="when"></div></div></div>
     <aside class="card sum" id="sum"></aside></div></div>
 <div class="mbar"><div><small class="muted">お支払い総額（税込）</small><br><b id="mTotal">¥0</b></div><button class="btn btn-primary" id="mBook">申し込む</button></div>
-<dialog class="modal" id="dlg"></dialog>
+<dialog class="modal" id="dlg" aria-labelledby="dialogTitle"></dialog>
+<dialog class="modal" id="shareDialog" aria-labelledby="shareTitle">
+  <div class="modal-head"><h3 id="shareTitle">この見積もりを共有</h3></div>
+  <div class="modal-body"><label class="field"><span class="label">URLを選択してコピーしてください</span><input class="input" id="shareUrl" type="url" readonly></label></div>
+  <div class="modal-foot"><button class="btn btn-secondary" id="shareClose">閉じる</button></div>
+</dialog>
 <script>
   const $ = (id) => document.getElementById(id);
   const IT = [{ id: "ac", ic: "wind", n: "エアコン", d: "壁掛け・分解洗浄", p: 11000, m: 90 }, { id: "acp", ic: "zap", n: "お掃除機能付きエアコン", d: "自動お掃除機能つき", p: 19800, m: 150 }, { id: "kit", ic: "home", n: "キッチン", d: "シンク・コンロ・壁面", p: 16500, m: 120 }, { id: "fan", ic: "refresh", n: "レンジフード", d: "分解して油汚れを除去", p: 15400, m: 120 },
     { id: "bath", ic: "layers", n: "浴室", d: "カビ・水あか・鏡", p: 16500, m: 150 }, { id: "wc", ic: "box", n: "トイレ", d: "便器・床・壁", p: 8800, m: 60 }, { id: "wash", ic: "grid", n: "洗面所", d: "洗面台・鏡・排水口", p: 8800, m: 60 }, { id: "win", ic: "image", n: "窓・網戸", d: "1枚あたり・内外両面", p: 2200, m: 15 }];
   const OP = [{ id: "mold", n: "浴室の防カビコート", p: 5500, need: "bath", m: 20 }, { id: "out", n: "エアコン室外機の洗浄", p: 4400, need: "ac", m: 30 }, { id: "anti", n: "エアコンの抗菌コート（1台ごと）", p: 2200, need: "ac", per: true, m: 10 }, { id: "wax", n: "フローリングのワックスがけ（6畳）", p: 7700, m: 60 }];
   const WH = [{ id: "soon", n: "1週間以内", s: "", r: 0 }, { id: "flex", n: "日程はおまかせ", s: "5% 割引", r: .05 }, { id: "am", n: "平日の午前中", s: "3% 割引", r: .03 }];
-  const Q = { ac: 1, bath: 1 }, O = new Set(["mold"]); let when = "flex";
+  const params = new URLSearchParams(location.search), hasEstimate = params.has("timing");
+  const Q = {}, O = new Set();
+  let when = "flex";
+  if (hasEstimate) {
+    for (const item of IT) {
+      const n = parseNum(params.get(item.id));
+      if (Number.isInteger(n) && n >= 1 && n <= 20) Q[item.id] = n;
+    }
+    const options = (params.get("options") || "").split(",");
+    for (const option of OP) if (options.includes(option.id)) O.add(option.id);
+    if (WH.some((w) => w.id === params.get("timing"))) when = params.get("timing");
+  } else {
+    Q.ac = 1;
+    Q.bath = 1;
+    O.add("mold");
+  }
+  function estimateUrl() {
+    const url = new URL(location.href);
+    for (const { id } of IT) {
+      if (Q[id]) url.searchParams.set(id, Q[id]);
+      else url.searchParams.delete(id);
+    }
+    url.searchParams.set("options", OP.filter((option) => O.has(option.id)).map((option) => option.id).join(","));
+    url.searchParams.set("timing", when);
+    return url;
+  }
+  async function share() {
+    const url = estimateUrl();
+    url.searchParams.delete("thumb");
+    url.hash = "";
+    try {
+      await navigator.clipboard.writeText(url.href);
+      toast("見積もりのURLをコピーしました");
+    } catch {
+      const dialog = $("shareDialog"), input = $("shareUrl");
+      input.value = url.href;
+      dialog.showModal();
+      input.focus();
+      input.select();
+    }
+  }
+  $("shareClose").onclick = () => $("shareDialog").close();
   const ICON_FIX = { wind: "activity" };
   function calc() { const lines = []; let sub = 0, min = 0, places = 0;
     IT.forEach((x) => { const n = Q[x.id] || 0; if (!n) return; lines.push([`${x.n} × ${n}`, x.p * n]); sub += x.p * n; min += x.m * n; places++; });
@@ -66,30 +119,82 @@
     const set = places >= 3 ? .1 : places === 2 ? .05 : 0, sd = Math.floor(sub * set), w = WH.find((x) => x.id === when), wd = Math.floor((sub - sd) * w.r);
     return { lines, sub, sd, set, wd, w, places, min, total: sub - sd - wd, staff: min > 240 ? 2 : 1 }; }
   function draw() {
-    $("items").innerHTML = IT.map((x) => { const n = Q[x.id] || 0; return `<div class="it ${n ? "on" : ""}"><span class="ic">${icon(ICON_FIX[x.ic] || x.ic)}</span><div><b>${x.n}</b><small>${x.d}</small><div class="p">${fmt.yen(x.p)}${x.id === "win" ? " / 枚" : ""}</div><div class="qty"><button data-id="${x.id}" data-d="-1" ${n ? "" : "disabled"} aria-label="${x.n}を減らす">${icon("minus", "i-sm")}</button><b>${n}</b><button data-id="${x.id}" data-d="1" aria-label="${x.n}を増やす">${icon("plus", "i-sm")}</button></div></div></div>`; }).join("");
-    $("items").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { Q[b.dataset.id] = Math.max(0, Math.min(20, (Q[b.dataset.id] || 0) + +b.dataset.d)); draw(); }));
-    $("opts").innerHTML = OP.map((o) => { const ok = !o.need || Q[o.need]; return `<button class="choice opt" data-o="${o.id}" aria-pressed="${ok && O.has(o.id)}" ${ok ? "" : 'aria-disabled="true"'}><span class="l"><span class="box">${icon("check", "i-sm")}</span><span>${o.n}${ok ? "" : `<br><small class="muted">${IT.find((i) => i.id === o.need).n}を選ぶと追加できます</small>`}</span></span><span class="p">${fmt.yen(o.p)}</span></button>`; }).join("");
-    $("opts").querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => { if (b.getAttribute("aria-disabled")) return; O.has(b.dataset.o) ? O.delete(b.dataset.o) : O.add(b.dataset.o); draw(); }));
+    const url = estimateUrl();
+    if (url.href !== location.href && /^https?:$/.test(url.protocol)) history.replaceState(history.state, "", url);
+    $("items").innerHTML = IT.map((x) => { const n = Q[x.id] || 0; return `<div class="it ${n ? "on" : ""}"><span class="ic">${icon(ICON_FIX[x.ic] || x.ic)}</span><div><b>${x.n}</b><small>${x.d}</small><div class="p">${fmt.yen(x.p)}${x.id === "win" ? " / 枚" : ""}</div><div class="qty"><button data-id="${x.id}" data-d="-1" ${n ? "" : "disabled"} aria-label="${x.n}を減らす">${icon("minus", "i-sm")}</button><b>${n}</b><button data-id="${x.id}" data-d="1" ${n === 20 ? "disabled" : ""} aria-label="${x.n}を増やす">${icon("plus", "i-sm")}</button></div></div></div>`; }).join("");
+    $("items").querySelectorAll("[data-d]").forEach((button) => (button.onclick = () => {
+      const { id, d } = button.dataset;
+      Q[id] = (Q[id] || 0) + Number(d);
+      draw();
+      const controls = $("items").querySelectorAll(`[data-id="${id}"]:not(:disabled)`);
+      ([...controls].find((el) => el.dataset.d === d) || controls[0]).focus();
+    }));
+    $("opts").innerHTML = OP.map((o) => { const ok = !o.need || Boolean(Q[o.need]); return `<button class="choice opt" data-o="${o.id}" aria-pressed="${ok && O.has(o.id)}" ${ok ? "" : 'aria-disabled="true"'}><span class="l"><span class="box">${icon("check", "i-sm")}</span><span>${o.n}${ok ? "" : `<br><small class="muted">${IT.find((i) => i.id === o.need).n}を選ぶと追加できます</small>`}</span></span><span class="p">${fmt.yen(o.p)}</span></button>`; }).join("");
+    $("opts").querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => { if (b.getAttribute("aria-disabled")) return; O.has(b.dataset.o) ? O.delete(b.dataset.o) : O.add(b.dataset.o); draw(); $("opts").querySelector(`[data-o="${b.dataset.o}"]`).focus(); }));
     $("when").innerHTML = WH.map((w) => `<button class="choice" data-w="${w.id}" aria-pressed="${w.id === when}"><b>${w.n}</b><small>${w.s || "　"}</small></button>`).join("");
-    $("when").querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { when = b.dataset.w; draw(); }));
+    $("when").querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { when = b.dataset.w; draw(); $("when").querySelector(`[data-w="${when}"]`).focus(); }));
     const c = calc();
     $("sum").innerHTML = `<div class="hd"><span>お支払い総額（税込）</span><b>${fmt.yen(c.total)}</b><small>${c.min ? `作業時間 約${Math.ceil(c.min / c.staff / 30) / 2}時間 ・ スタッフ${c.staff}名` : "場所を選んでください"}</small></div>
-      ${c.lines.length ? `<div class="lines">${c.lines.map(([l, p]) => `<div><span>${l}</span><span class="num">${fmt.yen(p)}</span></div>`).join("")}${c.sd ? `<div class="disc"><span>セット割（${c.places}か所 ・ ${c.set * 100}%）</span><span class="num">−${fmt.yen(c.sd)}</span></div>` : ""}${c.wd ? `<div class="disc"><span>${c.w.n}（${c.w.s}）</span><span class="num">−${fmt.yen(c.wd)}</span></div>` : ""}</div>` : `<div class="empty-sum">おそうじする場所を選ぶと、ここに内訳が表示されます</div>`}
+      ${c.lines.length ? `<div class="lines">${c.lines.map(([l, p]) => `<div><span>${l}</span><span class="num">${fmt.yen(p)}</span></div>`).join("")}${c.sd ? `<div class="disc"><span>セット割（${c.places}か所 ・ ${c.set * 100}%）</span><span class="num">−${fmt.yen(c.sd)}</span></div>` : ""}${c.wd ? `<div class="disc"><span>${c.w.n}（${c.w.s}）</span><span class="num">−${fmt.yen(c.wd)}</span></div>` : ""}</div>` : `<div class="empty">おそうじする場所を選ぶと、ここに内訳が表示されます</div>`}
       ${c.places === 1 ? `<div class="nudge">${icon("tag", "i-sm")}あと1か所でセット割 5%</div>` : c.places === 2 ? `<div class="nudge">${icon("tag", "i-sm")}あと1か所でセット割 10%（最大）</div>` : c.places >= 3 ? `<div class="nudge best">${icon("check", "i-sm")}最大のセット割が適用されています</div>` : ""}
-      <div class="ft"><button class="btn btn-primary btn-lg btn-block" id="book" ${c.total ? "" : "disabled"}>この内容で申し込む</button><small>表示の金額から追加料金はいただきません。汚れの状態によって作業時間が前後することがあります。</small></div>`;
+      <div class="ft"><button class="btn btn-primary btn-lg btn-block" id="book" ${c.total ? "" : "disabled"}>この内容で申し込む</button><button class="btn btn-secondary btn-block" id="share">${icon("copy", "i-sm")}この見積もりを共有</button><small>表示の金額から追加料金はいただきません。汚れの状態によって作業時間が前後することがあります。</small></div>`;
     $("mTotal").textContent = fmt.yen(c.total); $("mBook").disabled = !c.total;
+    $("share").onclick = share;
     $("book").onclick = $("mBook").onclick = book;
+  }
+  function tomorrow() {
+    const day = new Date();
+    day.setDate(day.getDate() + 1);
+    return fmt.iso(day);
   }
   function book() {
     const c = calc(), d = $("dlg");
-    d.innerHTML = `<form method="dialog" id="bf"><div class="modal-head"><h3>お申し込み</h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-x aria-label="閉じる">${icon("x")}</button></div><div class="modal-body stack">
+    const field = (id, label, attrs = "") => `<div class="field"><label class="label" for="${id}">${label}</label>
+      <input class="input" id="${id}" ${attrs} required><span class="error" id="${id}Error" hidden></span></div>`;
+    d.innerHTML = `<form id="bf" novalidate><div class="modal-head"><h3 id="dialogTitle">お申し込み</h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-x aria-label="閉じる">${icon("x")}</button></div><div class="modal-body stack">
       <div class="card card-pad" style="background:var(--mint);border:0;box-shadow:none;font-size:13.5px">${c.lines.map(([l]) => l).join(" ・ ")}<div style="margin-top:6px"><b class="num" style="font-size:18px">${fmt.yen(c.total)}</b> <span class="muted">（${c.w.n}）</span></div></div>
-      <label class="field"><span class="label">お名前</span><input class="input" name="n" required autocomplete="name"></label><label class="field"><span class="label">電話番号</span><input class="input" name="t" type="tel" required autocomplete="tel"></label><label class="field"><span class="label">住所（市区町村まで）</span><input class="input" name="a" required placeholder="例：森野市木陰町"></label></div>
+      ${field("name", "お名前", 'autocomplete="name"')}${field("tel", "電話番号", 'type="tel" autocomplete="tel"')}
+      ${field("address", "住所（市区町村まで）", 'placeholder="例：森野市木陰町"')}
+      <div class="date-fields">${field("firstDate", "第1希望日", `type="date" min="${tomorrow()}"`)}
+        ${field("secondDate", "第2希望日", `type="date" min="${tomorrow()}"`)}</div></div>
       <div class="modal-foot"><button type="button" class="btn btn-secondary" data-x>戻る</button><button class="btn btn-primary">申し込む</button></div></form>`;
-    d.showModal(); d.querySelectorAll("[data-x]").forEach((x) => (x.onclick = () => d.close()));
-    $("bf").onsubmit = (ev) => { ev.preventDefault(); const f = ev.target; if (!/^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(f.t.value.trim())) { f.t.setAttribute("aria-invalid", "true"); toast("電話番号の形式をご確認ください", "error"); return; }
-      d.innerHTML = `<div class="modal-body" style="text-align:center;padding:32px 24px"><div style="width:60px;height:60px;border-radius:50%;background:var(--success-soft);color:var(--success);display:grid;place-items:center;margin:0 auto 14px">${icon("check", "i-lg")}</div><h3>お申し込みを受け付けました</h3><p class="muted" style="margin-top:10px;line-height:1.8">日程の候補を、1営業日以内にお電話でご連絡します。</p></div><div class="modal-foot"><button class="btn btn-primary" data-x>閉じる</button></div>`;
-      d.querySelector("[data-x]").onclick = () => d.close(); };
+    d.showModal();
+    $("name").focus();
+    d.querySelectorAll("[data-x]").forEach((x) => (x.onclick = () => d.close()));
+    $("bf").onsubmit = (ev) => {
+      ev.preventDefault();
+      const min = tomorrow();
+      const validDate = (input) => /^\d{4}-\d{2}-\d{2}$/.test(input.value) && input.value >= min && !input.validity.badInput;
+      const tel = $("tel").value.normalize("NFKC").replace(/[\s()-]/g, "");
+      const checks = [
+        ["name", $("name").value.trim(), "お名前を入力してください"],
+        ["tel", /^0\d{9,10}$/.test(tel), "電話番号を入力してください"],
+        ["address", $("address").value.trim(), "市区町村を入力してください"],
+        ["firstDate", validDate($("firstDate")), "明日以降の日付を選んでください"],
+        ["secondDate", validDate($("secondDate")), "明日以降の日付を選んでください"],
+      ];
+      let first;
+      for (const [id, valid, message] of checks) {
+        const input = $(id), error = $(id + "Error");
+        error.hidden = !!valid;
+        error.textContent = valid ? "" : message;
+        if (valid) {
+          input.removeAttribute("aria-invalid");
+          input.removeAttribute("aria-describedby");
+        } else {
+          input.setAttribute("aria-invalid", "true");
+          input.setAttribute("aria-describedby", error.id);
+          first ||= input;
+        }
+      }
+      if (first) { first.focus(); return; }
+      const dates = [$("firstDate").value, $("secondDate").value].map((date) => `${date.slice(0, 4)}年${fmt.jdate(date)}`);
+      d.innerHTML = `<div class="modal-body" style="text-align:center;padding:32px 24px"><div style="width:60px;height:60px;border-radius:50%;background:var(--success-soft);color:var(--success);display:grid;place-items:center;margin:0 auto 14px">${icon("check", "i-lg")}</div>
+        <h3 id="dialogTitle">お申し込みを受け付けました</h3><p class="muted" style="margin-top:10px;line-height:1.8">第1希望日 ${dates[0]}<br>第2希望日 ${dates[1]}</p></div><div class="modal-foot"><button class="btn btn-primary" data-x>閉じる</button></div>`;
+      const close = d.querySelector("[data-x]");
+      close.onclick = () => d.close();
+      close.focus();
+    };
   }
   draw();
 </script>
