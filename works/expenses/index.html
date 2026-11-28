@@ -20,6 +20,9 @@
   .cat { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; } .cat i { width: 8px; height: 8px; border-radius: 50%; }
   .bars { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding-top: 10px; } .bars div { flex: 1; display: grid; gap: 6px; justify-items: center; height: 100%; align-content: end; }
   .bars i { width: 100%; max-width: 36px; border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, var(--accent) 25%, #fff); } .bars div.cur i { background: var(--accent); } .bars span { font-size: 11px; color: var(--text-3); }
+  .bars div { min-width: 0; }
+  .bars .num, .leg b { overflow-wrap: anywhere; }
+  .leg div { grid-template-columns: 10px minmax(0, 1fr) minmax(0, auto) 48px; }
   .receipt-row { cursor: pointer; }
   .receipt-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
   .receipt-fields input { min-width: 0; }
@@ -124,7 +127,8 @@
   }
   function go(v) { view = v; document.querySelectorAll(".nav-item").forEach((n) => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")); render(); }
   document.querySelectorAll(".nav-item").forEach((n) => (n.onclick = () => go(n.dataset.v)));
-  function render() { const nm = E.filter((x) => !x.memo).length; $("cMemo").textContent = nm || ""; (view === "home" ? home : list)(); fillIcons(); }
+  function updateMemoCount() { $("cMemo").textContent = E.filter((x) => !x.memo).length || ""; }
+  function render() { updateMemoCount(); (view === "home" ? home : list)(); fillIcons(); }
   const months = () => [...new Set([month, fmt.iso(new Date()).slice(0, 7), ...E.map((x) => x.date.slice(0, 7))])].sort().reverse();
   function home() {
     $("crumb").textContent = `${new Date().getFullYear()}年`; $("title").textContent = "経費の記録";
@@ -146,7 +150,7 @@
             <text x="21" y="20" text-anchor="middle" font-size="2.6" fill="var(--text-3)">合計</text><text x="21" y="24.6" text-anchor="middle" font-size="4" font-weight="700" fill="var(--text)" font-family="Inter">${(total / 10000).toFixed(1)}万</text></svg>
           <div class="leg">${sorted.map((c) => `<div><i style="background:${col(c)}"></i><span>${c}</span><b>${fmt.yen(by[c])}</b><span class="p">${Math.round((by[c] / total) * 100)}%</span></div>`).join("") || `<div class="empty">この月の記録はありません</div>`}</div></div></div>
         <div class="card"><div class="card-head"><h2>月別の推移</h2><span class="sub">直近6か月</span></div><div class="card-body"><div class="bars">${ms.map((m, i) => `<div class="${m === month ? "cur" : ""}"><span class="num" style="font-size:10.5px">${(mv[i] / 10000).toFixed(1)}万</span><i style="height:${(mv[i] / mmax) * 100}px" title="${fmt.yen(mv[i])}"></i><span>${+m.slice(5)}月</span></div>`).join("")}</div></div></div></div></div>`;
-    $("month").onchange = (ev) => { month = ev.target.value; render(); };
+    $("month").onchange = (ev) => { month = ev.target.value; render(); $("month").focus(); };
     $("photo").onchange = (ev) => {
       const file = ev.target.files[0];
       if (!file) return;
@@ -174,11 +178,11 @@
     $("crumb").textContent = "記録"; $("title").textContent = "領収書一覧";
     $("acts").innerHTML = `<select class="select" id="month" aria-label="表示する月" style="width:auto">${months().map((m) => `<option value="${m}" ${m === month ? "selected" : ""}>${+m.slice(0, 4)}年${+m.slice(5)}月</option>`).join("")}</select><button class="btn btn-secondary" id="csv"><span data-icon="download"></span>会計ソフト用CSV</button>`;
     const rows = E.filter((x) => x.date.startsWith(month) && (!category || x.cat === category) && (!q.trim() || `${x.shop} ${x.memo}`.includes(q.trim()))).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id), miss = rows.filter((x) => !x.memo).length;
-    $("view").innerHTML = `<div class="stack">${miss ? `<div class="card card-pad row" style="background:var(--warning-soft);border-color:#f3d9a8;color:var(--warning)">${icon("alert")}<span>メモが空欄の領収書が ${miss}件 あります。「誰と・何のため」を書いておくと、あとで説明しやすくなります。</span></div>` : ""}
+    $("view").innerHTML = `<div class="stack">${miss ? `<div class="card card-pad row" id="memoNotice" style="background:var(--warning-soft);border-color:#f3d9a8;color:var(--warning)">${icon("alert")}<span>メモが空欄の領収書が<span id="memoMissing">${miss}</span>件あります。「誰と・何のため」を書いておくと、あとで説明しやすくなります。</span></div>` : ""}
       <div class="card"><div class="card-head"><div class="input-group" style="max-width:320px;flex:1"><span data-icon="search"></span><input id="q" aria-label="支払先・メモで検索" placeholder="支払先・メモで検索" value="${e(q)}"></div><select class="select" id="category" aria-label="勘定科目で絞り込む" style="width:auto"><option value="">すべての勘定科目</option>${CATS.map((c) => `<option ${c === category ? "selected" : ""}>${c}</option>`).join("")}</select><span class="sub">${rows.length}件 ・ ${fmt.yen(rows.reduce((a, x) => a + x.amt, 0))}</span></div>
       <div class="table-wrap" style="max-height:640px"><table class="table"><thead><tr><th>日付</th><th>支払先</th><th>勘定科目</th><th class="r">金額</th><th>支払方法</th><th>メモ</th><th></th></tr></thead><tbody>
       ${rows.length ? rows.map((x) => `<tr class="receipt-row ${x.id === lastNew ? "new" : ""}"><td class="num">${fmt.md(x.date)}</td><td><button class="btn btn-ghost btn-sm" data-edit="${x.id}" aria-label="${e(x.shop)}の領収書を編集">${e(x.shop)}</button></td><td><span class="cat"><i style="background:${col(x.cat)}"></i>${x.cat}</span></td><td class="r">${fmt.yen(x.amt)}</td><td>${x.pay}</td><td>${x.memo ? e(x.memo) : `<input class="input" data-memo="${x.id}" aria-label="${e(x.shop)}のメモ" placeholder="メモを追加" style="height:30px;font-size:12.5px;border-color:#f3d9a8">`}</td><td class="r"><button class="btn btn-ghost btn-icon btn-sm" data-del="${x.id}" aria-label="削除">${icon("trash", "i-sm")}</button></td></tr>`).join("") : `<tr><td colspan="7"><div class="empty">${icon("receipt")}<b>${q.trim() || category ? "条件に合う領収書はありません" : "この月の領収書はありません"}</b></div></td></tr>`}</tbody></table></div></div></div>`;
-    $("month").onchange = (ev) => { month = ev.target.value; render(); };
+    $("month").onchange = (ev) => { month = ev.target.value; render(); $("month").focus(); };
     $("category").onchange = (ev) => { category = ev.target.value; render(); $("category").focus(); };
     $("q").oninput = (ev) => {
       if (ev.isComposing) return;
@@ -196,7 +200,18 @@
         if (!ev.target.closest("button, input")) editReceipt(receipt);
       };
     });
-    $("view").querySelectorAll("[data-memo]").forEach((i) => (i.onchange = () => { if (!i.value.trim()) return; E.find((x) => x.id === +i.dataset.memo).memo = i.value.trim(); save(); render(); toast("メモを追加しました"); }));
+    $("view").querySelectorAll("[data-memo]").forEach((input) => (input.onchange = () => {
+      const memo = input.value.trim();
+      if (!memo) return;
+      rows.find((x) => x.id === +input.dataset.memo).memo = memo;
+      save();
+      input.closest("td").textContent = memo;
+      updateMemoCount();
+      const remaining = rows.filter((x) => !x.memo).length;
+      if (remaining) $("memoMissing").textContent = remaining;
+      else $("memoNotice").remove();
+      toast("メモを追加しました");
+    }));
     $("view").querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => { const x = E.find((y) => y.id === +b.dataset.del); const decision = ask("この領収書を削除しますか？", `${x.shop} ${fmt.yen(x.amt)}`, "削除する", true);
       document.querySelector('.modal[open] [data-r="1"]').focus();
       if (await decision) { E = E.filter((y) => y !== x); save(); render(); toast("削除しました"); } }));
