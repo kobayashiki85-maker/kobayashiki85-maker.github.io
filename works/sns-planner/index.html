@@ -3,136 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SNS投稿カレンダー | 花屋 ひだまり</title>
+<title>SNS投稿プランナー｜花屋 ひだまり</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/base.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ui.css">
 <style>
-  :root { --bg: #fbf5f7; --panel: #fff; --ink: #2b1f25; --muted: #85707a; --line: #f0e2e8; --b: #d6336c; --b-soft: #fde8ef; --t1: #d6336c; --t2: #1c7ed6; --t3: #2f9e44; --t4: #f08c00; }
-  body { background: var(--bg); color: var(--ink); }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 16px 60px; }
-  h1 { font-size: 22px; margin: 0; } .lead { color: var(--muted); margin: 4px 0 14px; font-size: 14px; }
-  .cols { display: grid; grid-template-columns: 1fr 400px; gap: 16px; align-items: start; }
-  @media (max-width: 1040px) { .cols { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; min-width: 0; }
-  .card h2 { font-size: 15px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .mh button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 2px 10px; cursor: pointer; }
-  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-  .cal .w { font-size: 11px; color: var(--muted); text-align: center; padding: 2px; }
-  .day { min-height: 84px; border: 1px solid var(--line); border-radius: 10px; padding: 4px; font-size: 11px; cursor: pointer; background: #fff; text-align: left; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
-  .day:hover { border-color: var(--b); } .day.today { box-shadow: inset 0 0 0 2px var(--b); } .day.sel { background: var(--b-soft); }
-  .day .d { font-weight: 700; font-size: 12px; } .day .ev { color: var(--b); font-size: 10px; }
-  .day .p { border-radius: 4px; padding: 1px 4px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .day.empty { visibility: hidden; }
-  @media (max-width: 560px) { .day { min-height: 56px; } .day .p { font-size: 0; height: 6px; padding: 0; } }
-  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
-  .ideas { display: grid; gap: 8px; }
-  .idea { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; cursor: pointer; background: #fff; text-align: left; }
-  .idea:hover { border-color: var(--b); } .idea b { display: block; font-size: 14px; }
-  label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-  input, select, textarea { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; color: var(--ink); width: 100%; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .btn { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 14px; background: var(--b); color: #fff; }
-  .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
-  .ig { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
-  .ig .top { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 13px; font-weight: 700; }
-  .ig .top i { width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(#f58529, #dd2a7b, #8134af, #f58529); }
-  .ig .img { aspect-ratio: 1; display: grid; place-items: center; font-size: 90px; }
-  .ig .cap { padding: 10px; font-size: 13px; white-space: pre-wrap; line-height: 1.6; }
-  .ig .cap .tag { color: #1c5fb5; }
-  .count { font-size: 12px; color: var(--muted); text-align: right; }
-  .count.over { color: #c92a2a; font-weight: 700; }
-  .tip { background: var(--b-soft); border-radius: 10px; padding: 8px 10px; font-size: 12px; margin-bottom: 10px; }
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 99px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  :root { --accent: #c2255c; --t1: #c2255c; --t2: #1c7ed6; --t3: #2b8a3e; --t4: #e67700; }
+  .g2 { display: grid; grid-template-columns: 1fr 380px; gap: 16px; align-items: start; } @media (max-width: 1200px) { .g2 { grid-template-columns: 1fr; } }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--border); border-top: 1px solid var(--border); }
+  .cal .w { background: var(--surface-2); font-size: 11.5px; color: var(--text-3); text-align: center; padding: 8px 0; font-weight: 600; }
+  .day { background: var(--surface); min-height: 96px; padding: 6px; text-align: left; border: 0; cursor: pointer; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+  .day:hover { background: var(--gray-50); } .day.sel { background: var(--accent-soft); } .day.out { background: var(--gray-50); cursor: default; }
+  .day .d { font-family: var(--font-num); font-size: 12px; font-weight: 600; color: var(--text-2); } .day.today .d { background: var(--accent); color: #fff; border-radius: 99px; width: 22px; height: 22px; display: grid; place-items: center; }
+  .day .ev { font-size: 10.5px; color: var(--accent-text); font-weight: 600; }
+  .day .p { font-size: 11px; padding: 2px 6px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 2px solid var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); }
+  @media (max-width: 640px) { .day { min-height: 60px; } .day .p { font-size: 0; height: 5px; padding: 0; } .day .ev { display: none; } }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-3); } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .ideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .idea { text-align: left; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); cursor: pointer; display: grid; gap: 4px; } .idea:hover { border-color: var(--accent); } .idea b { font-size: 14px; } .idea small { color: var(--text-3); font-size: 12px; }
+  .ig { border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: #fff; }
+  .ig .top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 13px; font-weight: 600; } .ig .top i { width: 28px; height: 28px; border-radius: 50%; padding: 2px; background: conic-gradient(#f58529, #dd2a7b, #8134af, #f58529); } .ig .top i span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #fff; }
+  .ig .img { aspect-ratio: 1; display: grid; place-items: center; text-align: center; padding: 28px; color: #fff; position: relative; overflow: hidden; }
+  .ig .img::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 50% at 30% 20%, rgba(255,255,255,.35), transparent 70%); }
+  .ig .img b { position: relative; font-family: "Noto Serif JP", serif; font-size: 24px; line-height: 1.5; letter-spacing: .06em; } .ig .img small { position: relative; display: block; margin-top: 10px; font-size: 12px; letter-spacing: .2em; opacity: .85; }
+  .ig .acts { display: flex; gap: 14px; padding: 10px 12px 0; color: var(--text); }
+  .ig .cap { padding: 8px 12px 14px; font-size: 13px; white-space: pre-wrap; line-height: 1.7; } .ig .cap .tag { color: #2357a8; }
+  .count { font-size: 12px; color: var(--text-3); text-align: right; margin-top: 6px; font-family: var(--font-num); }
 </style>
 </head>
-<body>
-<script src="../../assets/site.js" data-work="sns-planner"></script>
-<div class="wrap">
-  <h1>SNS投稿カレンダー ＋ 投稿文の下書き</h1>
-  <p class="lead">花屋 ひだまり（架空）。季節の行事から「何を投稿するか」のネタを出し、投稿文とハッシュタグを作って、カレンダーに予定として並べます。「毎日なにを載せればいいか分からない」をなくします。</p>
-  <div class="cols">
-    <div>
-      <div class="card"><h2 class="mh"><button type="button" id="prev" aria-label="前の月">‹</button><span id="mt"></span><button type="button" id="next" aria-label="次の月">›</button></h2>
-        <div class="cal" id="cal"></div>
-        <div class="legend" id="legend"></div></div>
-      <div class="card"><h2>この月の投稿ネタ <small style="font-weight:400;color:var(--muted);font-size:12px">押すと右で投稿文になります</small></h2><div class="ideas" id="ideas"></div></div>
-    </div>
-    <div>
-      <div class="card"><h2>投稿をつくる</h2>
-        <div class="tip" id="tip"></div>
-        <div class="two"><label>投稿する日<input type="date" id="pDate"></label><label>種類<select id="pType"></select></label></div>
-        <label>主役（商品・話題）<input id="pItem" value="冬のミニブーケ"></label>
-        <label>伝えたいこと<input id="pPoint" value="玄関に飾れるサイズ。1,500円から"></label>
-        <div class="two"><label>雰囲気<select id="pTone"><option value="soft">やさしく</option><option value="pop">明るく元気に</option><option value="calm">落ち着いて上品に</option></select></label><label>ハッシュタグ<select id="pTagN"><option value="5">5個</option><option value="10" selected>10個</option><option value="15">15個</option></select></label></div>
-        <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn" id="make" type="button">投稿文を作る</button><button class="btn ghost" id="again" type="button">別の言い方</button></div>
-        <div class="ig"><div class="top"><i></i>hidamari_flowers</div><div class="img" id="img">💐</div><div class="cap" id="cap"></div></div>
-        <div class="count" id="count"></div>
-        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="add" type="button">カレンダーに入れる</button><button class="btn ghost" id="copy" type="button">コピー</button></div>
-      </div>
-    </div>
-  </div>
+<body data-work="sns-planner">
+<script src="../../assets/site.js"></script>
+<script src="../../assets/ui.js"></script>
+<div class="app">
+  <aside class="app-side">
+    <div class="app-brand"><span class="mark">ひ</span><div>花屋 ひだまり<small>SNS投稿プランナー</small></div></div>
+    <button class="nav-item" aria-current="page" data-icon="calendar">投稿カレンダー</button>
+    <div class="app-user"><span class="avatar" style="background:var(--accent)">日</span><div><b>日向 さき</b>店主</div></div>
+  </aside>
+  <main class="app-main"><div class="app-top"><div><div class="crumb" id="crumb"></div><h1>投稿カレンダー</h1></div><span class="spacer"></span><button class="btn btn-secondary btn-icon" id="prev" aria-label="前の月" data-icon="left"></button><b class="num" id="mt" style="min-width:110px;text-align:center"></b><button class="btn btn-secondary btn-icon" id="next" aria-label="次の月" data-icon="right"></button></div>
+    <div class="app-content"><div class="g2"><div class="stack">
+      <div class="card" id="tipCard"></div>
+      <div class="card" style="overflow:hidden"><div class="cal" id="cal"></div><div class="card-body" style="padding:12px 16px"><div class="legend" id="legend"></div></div></div>
+      <div class="card"><div class="card-head"><h2>この月の投稿テーマ</h2><span class="sub">季節の行事から提案 ・ 押すと右で投稿文を作成</span></div><div class="card-body"><div class="ideas" id="ideas"></div></div></div></div>
+      <div class="card"><div class="card-head"><h2>投稿をつくる</h2></div><div class="card-body stack">
+        <div class="row" style="flex-wrap:nowrap"><label class="field" style="flex:1"><span class="label">投稿日</span><input class="input" type="date" id="pDate"></label><label class="field" style="flex:1"><span class="label">種類</span><select class="select" id="pType"></select></label></div>
+        <label class="field"><span class="label">主役（商品・話題）</span><input class="input" id="pItem" value="冬のミニブーケ"></label>
+        <label class="field"><span class="label">伝えたいこと（読点で区切る）</span><input class="input" id="pPoint" value="玄関に飾れるサイズ、1,500円から"></label>
+        <div class="row" style="flex-wrap:nowrap"><label class="field" style="flex:1"><span class="label">文体</span><select class="select" id="pTone"><option value="soft">やさしく</option><option value="pop">明るく</option><option value="calm">上品に</option></select></label><label class="field" style="flex:1"><span class="label">ハッシュタグ</span><select class="select" id="pN"><option>5</option><option selected>10</option><option>15</option></select></label></div>
+        <div class="row"><button class="btn btn-secondary" id="again"><span data-icon="refresh"></span>別の言い回し</button><span class="spacer"></span><button class="btn btn-secondary" id="copy"><span data-icon="copy"></span>コピー</button></div>
+        <div class="ig"><div class="top"><i><span></span></i>hidamari_flowers</div><div class="img" id="img"></div><div class="acts">${""}</div><div class="cap" id="cap"></div></div><div class="count" id="count"></div>
+        <button class="btn btn-primary btn-lg" id="add"><span data-icon="calendar"></span>カレンダーに予約する</button></div></div></div></div></main>
 </div>
-<div class="toast" id="toast"></div>
 <script>
-  const TYPES = { "商品紹介": ["var(--t1)", "💐"], "お店の日常": ["var(--t2)", "🏠"], "季節・行事": ["var(--t3)", "🍂"], "お知らせ": ["var(--t4)", "📣"] };
-  const EVENTS = { "1-1": "元日", "1-7": "七草", "2-3": "節分", "2-14": "バレンタイン", "3-3": "ひな祭り", "3-14": "ホワイトデー", "4-1": "新年度", "5-1": "母の日の準備", "6-1": "父の日の準備", "7-7": "七夕", "8-11": "山の日", "9-1": "敬老の日の準備", "10-31": "ハロウィン", "11-1": "クリスマスの準備", "11-22": "いい夫婦の日", "11-23": "勤労感謝の日", "12-1": "年末の準備", "12-24": "クリスマスイブ", "12-25": "クリスマス", "12-31": "大みそか" };
-  const MONTH_IDEAS = {
-    0: [["お正月のアレンジ", "季節・行事", "松と千両のしめ飾り"], ["冬の花の育て方", "お店の日常", "シクラメンを長持ちさせるコツ"]], 1: [["バレンタインの花束", "商品紹介", "チョコと一緒に渡せるミニブーケ"], ["スタッフ紹介", "お店の日常", "春の花が好きなスタッフ"]],
-    2: [["卒業・送別の花束", "商品紹介", "ご予算に合わせてお作りします"], ["ひな祭りの桃の花", "季節・行事", "桃の枝 1本 880円"]], 3: [["新生活のグリーン", "商品紹介", "日当たりが悪くても育つ観葉植物"], ["入学式の写真スポット", "お店の日常", "店先に桜を飾りました"]],
-    4: [["母の日の予約開始", "お知らせ", "5/1から予約受付。早割あり"], ["カーネーションの色の意味", "季節・行事", "色ごとの花言葉"]], 5: [["父の日のひまわり", "商品紹介", "黄色いバラとひまわりの花束"], ["梅雨の紫陽花", "季節・行事", "鉢植えの紫陽花が入荷"]],
-    6: [["七夕の笹飾り", "季節・行事", "店頭で短冊を書けます"], ["暑い日の花の持たせ方", "お店の日常", "水を毎日替えるだけで長持ち"]], 7: [["お盆のお供え花", "商品紹介", "ご予約で当日お渡し"], ["夏休みの寄せ植え教室", "お知らせ", "親子で参加できます"]],
-    8: [["敬老の日の贈り物", "商品紹介", "長く楽しめる鉢植え"], ["秋の草花", "季節・行事", "コスモスとリンドウ"]], 9: [["ハロウィンのかぼちゃ飾り", "季節・行事", "小さなかぼちゃとドライフラワー"], ["ドライフラワーの作り方", "お店の日常", "逆さに吊るすだけ"]],
-    10: [["冬のミニブーケ", "商品紹介", "玄関に飾れるサイズ。1,500円から"], ["クリスマスリースの予約開始", "お知らせ", "11/1から予約。教室も開催"], ["いい夫婦の日の花束", "季節・行事", "感謝を伝える小さな花束"], ["仕入れの朝の様子", "お店の日常", "朝6時の市場から"]],
-    11: [["クリスマスリース", "商品紹介", "本物のもみの木の香り"], ["年末年始の営業日", "お知らせ", "12/31〜1/3はお休み"], ["お正月の花の予約", "季節・行事", "12/28まで受付"]],
-  };
-  const TAGS = { base: ["花屋", "花のある暮らし", "森野市", "森野カフェ巡り", "ひだまり花店", "flowers", "flowerstagram", "花好きな人と繋がりたい", "お花のある生活", "植物のある暮らし", "フラワーギフト", "花束", "ブーケ", "季節の花", "おうち時間"], "商品紹介": ["ギフト", "プレゼント", "花のプレゼント"], "季節・行事": ["季節を楽しむ", "行事"], "お店の日常": ["お花屋さんの日常", "花屋の仕事"], "お知らせ": ["予約受付中", "お知らせ"] };
-  const pad = (n) => String(n).padStart(2, "0"), iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const $ = (id) => document.getElementById(id);
-  const KEY = "pf-sns-v1";
-  const today = new Date();
-  const seedPosts = () => { const out = []; const base = new Date(today.getFullYear(), today.getMonth(), 1); [[2, "商品紹介", "冬のミニブーケ"], [5, "お店の日常", "仕入れの朝の様子"], [9, "お知らせ", "リース教室のお知らせ"], [12, "商品紹介", "ポインセチア入荷"], [16, "季節・行事", "冬至のゆず"], [20, "お店の日常", "スタッフ紹介"], [22, "季節・行事", "季節の小さな花束"]].forEach(([d, t, x]) => { const dt = new Date(base); dt.setDate(d); out.push({ date: iso(dt), type: t, title: x, text: "" }); }); return out; };
-  let P = store.get(KEY, null) || seedPosts(); const save = () => store.set(KEY, P);
-  let view = new Date(today.getFullYear(), today.getMonth(), 1), variant = 0, sel = iso(today);
-  $("pType").innerHTML = Object.keys(TYPES).map((t) => `<option>${t}</option>`).join("");
-  $("legend").innerHTML = Object.entries(TYPES).map(([t, [c]]) => `<span><i style="background:${c}"></i>${t}</span>`).join("");
-  function drawCal() {
-    const y = view.getFullYear(), m = view.getMonth(), first = new Date(y, m, 1).getDay(), last = new Date(y, m + 1, 0).getDate();
-    $("mt").textContent = `${y}年${m + 1}月（投稿 ${P.filter((p) => p.date.startsWith(`${y}-${pad(m + 1)}`)).length}件）`;
-    let h = "日月火水木金土".split("").map((w) => `<div class="w">${w}</div>`).join("") + '<div class="day empty"></div>'.repeat(first);
-    for (let d = 1; d <= last; d++) { const ds = `${y}-${pad(m + 1)}-${pad(d)}`, ev = EVENTS[`${m + 1}-${d}`];
-      h += `<button type="button" class="day ${ds === iso(today) ? "today" : ""} ${ds === sel ? "sel" : ""}" data-d="${ds}"><span class="d">${d}</span>${ev ? `<span class="ev">${ev}</span>` : ""}${P.filter((p) => p.date === ds).map((p) => `<span class="p" style="background:${TYPES[p.type][0]}" title="${p.title}">${p.title}</span>`).join("")}</button>`; }
-    $("cal").innerHTML = h;
-    $("cal").querySelectorAll(".day[data-d]").forEach((b) => (b.onclick = () => { sel = b.dataset.d; $("pDate").value = sel; drawCal(); }));
-    const ideas = MONTH_IDEAS[m] || [];
-    $("ideas").innerHTML = ideas.map(([t, type, point], i) => `<button type="button" class="idea" data-i="${i}"><b>${TYPES[type][1]} ${t}</b><span style="color:var(--muted)">${type} ・ ${point}</span></button>`).join("");
-    $("ideas").querySelectorAll(".idea").forEach((b) => (b.onclick = () => { const [t, type, point] = ideas[+b.dataset.i]; $("pItem").value = t; $("pType").value = type; $("pPoint").value = point; variant = 0; make(); }));
-    // 投稿の間があいている日を知らせる
-    const days = P.filter((p) => p.date.startsWith(`${y}-${pad(m + 1)}`)).map((p) => +p.date.slice(8)).sort((a, b) => a - b);
-    let gap = 0, from = 1; [0, ...days, last + 1].forEach((d, i, a) => { if (i && d - a[i - 1] - 1 > gap) { gap = d - a[i - 1] - 1; from = a[i - 1] + 1; } });
-    $("tip").innerHTML = gap >= 4 ? `💡 ${m + 1}月${from}日から ${gap}日間 投稿があいています。週2〜3回のペースが続けやすい目安です。` : "💡 いいペースです。花屋の投稿は朝7〜8時か夜20〜21時に見られやすい傾向があります。";
-  }
-  function make() {
-    const item = $("pItem").value.trim() || "季節の花", point = $("pPoint").value.trim(), type = $("pType").value, tone = $("pTone").value;
-    const open = { soft: [`こんにちは、ひだまりです🌿`, `今日は${item}のご紹介です。`, `ふわっと季節を感じる${item}。`], pop: [`じゃーん！${item}ができました✨`, `お待たせしました！${item}です💐`, `今日のイチオシは${item}！`], calm: [`${item}のご案内です。`, `季節の${item}をご用意いたしました。`, `本日は${item}をご紹介いたします。`] }[tone][variant % 3];
-    const body = point ? point.split(/[。、]/).filter(Boolean).map((s) => (tone === "pop" ? "👉 " : "・") + s).join("\n") : "";
-    const close = { "商品紹介": { soft: "店頭でぜひ手に取ってみてくださいね。", pop: "数に限りがあるので、お早めにどうぞ！", calm: "ご来店を心よりお待ちしております。" }, "お店の日常": { soft: "今日もお店でお待ちしています🌷", pop: "気軽に遊びに来てください！", calm: "季節の移ろいを感じていただけましたら幸いです。" }, "季節・行事": { soft: "季節の花で、おうちに小さな楽しみを。", pop: "みなさんはどう過ごしますか？コメントで教えてください！", calm: "季節の行事に、花を添えてみませんか。" }, "お知らせ": { soft: "ご予約はお電話かDMでどうぞ。", pop: "ご予約はプロフィールのリンクから！", calm: "ご予約はお電話またはDMにて承ります。" } }[type][tone];
-    const n = +$("pTagN").value, tags = [...TAGS[type], item.replace(/[\s・、]/g, ""), ...TAGS.base].filter((t, i, a) => t && a.indexOf(t) === i).slice(0, n).map((t) => "#" + t);
-    const text = `${open}\n\n${body}\n\n${close}\n\n📍森野駅から徒歩3分\n🕘 9:00〜19:00（水曜定休）\n\n${tags.join(" ")}`;
-    $("cap").innerHTML = text.replace(/</g, "&lt;").replace(/(#\S+)/g, '<span class="tag">$1</span>');
-    $("img").textContent = TYPES[type][1];
-    const len = [...text].length; $("count").textContent = `${len}文字（Instagramは2,200文字まで・ハッシュタグは30個まで）`; $("count").className = "count" + (len > 2200 ? " over" : "");
-    return text;
-  }
-  $("make").onclick = () => { variant = 0; make(); }; $("again").onclick = () => { variant++; make(); };
-  ["pItem", "pPoint", "pTone", "pTagN", "pType"].forEach((id) => ($(id).oninput = $(id).onchange = make));
-  $("add").onclick = () => { const d = $("pDate").value || iso(today); P.push({ date: d, type: $("pType").value, title: $("pItem").value, text: make() }); save(); sel = d; view = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1); drawCal(); toast("カレンダーに入れました。本番では予約投稿もできます"); };
-  $("copy").onclick = async () => { try { await navigator.clipboard.writeText(make()); toast("コピーしました"); } catch { toast("コピーできませんでした"); } };
-  $("prev").onclick = () => { view.setMonth(view.getMonth() - 1); drawCal(); }; $("next").onclick = () => { view.setMonth(view.getMonth() + 1); drawCal(); };
-  function toast(t) { const el = $("toast"); el.textContent = t; el.style.opacity = 1; setTimeout(() => (el.style.opacity = 0), 2000); }
-  $("pDate").value = sel; drawCal(); make();
+  const $ = (id) => document.getElementById(id), e = fmt.esc;
+  document.querySelector(".ig .acts").innerHTML = icon("heart") + icon("message") + icon("send");
+  const TY = { "商品紹介": ["var(--t1)", "linear-gradient(140deg,#e64980,#a61e4d)"], "お店の日常": ["var(--t2)", "linear-gradient(140deg,#4dabf7,#1864ab)"], "季節・行事": ["var(--t3)", "linear-gradient(140deg,#69db7c,#2b8a3e)"], "お知らせ": ["var(--t4)", "linear-gradient(140deg,#ffa94d,#d9480f)"] };
+  const EV = { "1-1": "元日", "2-3": "節分", "2-14": "バレンタイン", "3-3": "ひな祭り", "3-14": "ホワイトデー", "5-1": "母の日 準備", "6-1": "父の日 準備", "7-7": "七夕", "9-1": "敬老の日 準備", "10-31": "ハロウィン", "11-1": "クリスマス準備", "11-22": "いい夫婦の日", "11-23": "勤労感謝の日", "12-24": "クリスマスイブ", "12-25": "クリスマス", "12-31": "大みそか" };
+  const ID = { 0: [["お正月のアレンジ", "季節・行事", "松と千両のしめ飾り"], ["シクラメンを長持ちさせるコツ", "お店の日常", "水やりは鉢の受け皿から"]], 1: [["バレンタインの花束", "商品紹介", "チョコと一緒に渡せるミニブーケ"], ["スタッフ紹介", "お店の日常", "春の花が好きなスタッフ"]], 2: [["卒業・送別の花束", "商品紹介", "ご予算に合わせてお作りします"], ["ひな祭りの桃の花", "季節・行事", "桃の枝1本880円"]], 3: [["新生活のグリーン", "商品紹介", "日当たりが悪くても育つ観葉植物"], ["店先の桜", "お店の日常", "入学式の写真スポットに"]], 4: [["母の日の予約開始", "お知らせ", "5/1から受付、早割あり"], ["カーネーションの色の意味", "季節・行事", "色ごとの花言葉"]], 5: [["父の日のひまわり", "商品紹介", "黄色いバラとひまわりの花束"], ["梅雨の紫陽花", "季節・行事", "鉢植えの紫陽花が入荷"]], 6: [["七夕の笹飾り", "季節・行事", "店頭で短冊を書けます"], ["暑い日の花の持たせ方", "お店の日常", "水は毎日替えるだけ"]], 7: [["お盆のお供え花", "商品紹介", "ご予約で当日お渡し"], ["親子の寄せ植え教室", "お知らせ", "夏休み限定"]], 8: [["敬老の日の贈り物", "商品紹介", "長く楽しめる鉢植え"], ["秋の草花", "季節・行事", "コスモスとリンドウ"]], 9: [["ハロウィンの飾り", "季節・行事", "小さなかぼちゃとドライフラワー"], ["ドライフラワーの作り方", "お店の日常", "逆さに吊るすだけ"]],
+    10: [["冬のミニブーケ", "商品紹介", "玄関に飾れるサイズ、1,500円から"], ["クリスマスリースの予約", "お知らせ", "11/1から受付、教室も開催"], ["いい夫婦の日の花束", "季節・行事", "感謝を伝える小さな花束"], ["市場の朝", "お店の日常", "朝6時の仕入れの様子"]], 11: [["クリスマスリース", "商品紹介", "本物のもみの木の香り"], ["年末年始の営業日", "お知らせ", "12/31〜1/3はお休み"], ["お正月の花の予約", "季節・行事", "12/28まで受付"]] };
+  const TAGS = { base: ["花屋", "花のある暮らし", "森野市", "ひだまり花店", "flowers", "花好きな人と繋がりたい", "季節の花", "フラワーギフト", "花束", "植物のある暮らし", "おうち時間", "ブーケ", "florist", "インテリアグリーン", "お花のある生活"], "商品紹介": ["ギフト", "プレゼント"], "季節・行事": ["季節を楽しむ"], "お店の日常": ["花屋の日常"], "お知らせ": ["予約受付中"] };
+  const today = new Date(), KEY = "pf2-sns";
+  const seedP = () => { const b = new Date(today.getFullYear(), today.getMonth(), 1); return [[2, "商品紹介", "冬のミニブーケ"], [5, "お店の日常", "市場の朝"], [9, "お知らせ", "リース教室のご案内"], [12, "商品紹介", "ポインセチア入荷"], [16, "季節・行事", "冬至のゆず"], [22, "季節・行事", "季節の小さな花束"]].map(([d, t, x]) => { const z = new Date(b); z.setDate(d); return { date: fmt.iso(z), type: t, title: x }; }); };
+  let P = store.get(KEY, null) || seedP(); const save = () => store.set(KEY, P);
+  let view = new Date(today.getFullYear(), today.getMonth(), 1), sel = fmt.iso(today), variant = 0;
+  $("pType").innerHTML = Object.keys(TY).map((t) => `<option>${t}</option>`).join(""); $("legend").innerHTML = Object.entries(TY).map(([t, [c]]) => `<span><i style="background:${c}"></i>${t}</span>`).join("");
+  function cal() { const y = view.getFullYear(), m = view.getMonth(), first = new Date(y, m, 1).getDay(), last = new Date(y, m + 1, 0).getDate(), ym = `${y}-${fmt.pad(m + 1)}`, cnt = P.filter((p) => p.date.startsWith(ym)).length;
+    $("mt").textContent = `${y}年${m + 1}月`; $("crumb").textContent = `今月の投稿 ${cnt}件 ・ 目安は週2〜3回`;
+    let h = "日月火水木金土".split("").map((w) => `<div class="w">${w}</div>`).join("") + `<div class="day out"></div>`.repeat(first);
+    for (let d = 1; d <= last; d++) { const ds = `${ym}-${fmt.pad(d)}`, ev = EV[`${m + 1}-${d}`]; h += `<button class="day ${ds === fmt.iso(today) ? "today" : ""} ${ds === sel ? "sel" : ""}" data-d="${ds}"><span class="d">${d}</span>${ev ? `<span class="ev">${ev}</span>` : ""}${P.filter((p) => p.date === ds).map((p) => `<span class="p" style="--c:${TY[p.type][0]}" title="${e(p.title)}">${e(p.title)}</span>`).join("")}</button>`; }
+    const rest = (7 - ((first + last) % 7)) % 7; h += `<div class="day out"></div>`.repeat(rest); $("cal").innerHTML = h;
+    $("cal").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { sel = b.dataset.d; $("pDate").value = sel; cal(); }));
+    const ideas = ID[m] || []; $("ideas").innerHTML = ideas.map(([t, ty, pt], i) => `<button class="idea" data-i="${i}"><span class="badge" style="background:color-mix(in srgb, ${TY[ty][0]} 12%, #fff);color:${TY[ty][0]};justify-self:start">${ty}</span><b>${t}</b><small>${pt}</small></button>`).join("");
+    $("ideas").querySelectorAll(".idea").forEach((b) => (b.onclick = () => { const [t, ty, pt] = ideas[+b.dataset.i]; $("pItem").value = t; $("pType").value = ty; $("pPoint").value = pt.replace(/、/g, "、"); variant = 0; make(); }));
+    const ds = P.filter((p) => p.date.startsWith(ym)).map((p) => +p.date.slice(8)).sort((a, b) => a - b); let gap = 0, from = 1; [0, ...ds, last + 1].forEach((d, i, a) => { if (i && d - a[i - 1] - 1 > gap) { gap = d - a[i - 1] - 1; from = a[i - 1] + 1; } });
+    $("tipCard").innerHTML = `<div class="card-body row" style="gap:12px">${gap >= 4 ? `<span class="avatar" style="background:var(--warning-soft);color:var(--warning)">${icon("alert", "i-sm")}</span><span><b>${m + 1}月${from}日から${gap}日間、投稿が空いています。</b><br><span class="muted">間が空くと表示されにくくなります。下のテーマから投稿を追加しましょう。</span></span>` : `<span class="avatar" style="background:var(--success-soft);color:var(--success)">${icon("check", "i-sm")}</span><span><b>良いペースで投稿できています。</b><br><span class="muted">花屋の投稿は、朝7〜8時か夜20〜21時に見られやすい傾向があります。</span></span>`}</div>`; }
+  function make() { const item = $("pItem").value.trim() || "季節の花", pts = $("pPoint").value.split(/[、,。]/).map((s) => s.trim()).filter(Boolean), type = $("pType").value, tone = $("pTone").value;
+    const open = { soft: [`こんにちは、ひだまりです。`, `今日は${item}のご紹介です。`, `季節を感じる${item}をご用意しました。`], pop: [`${item}、できました！`, `お待たせしました、${item}です！`, `今日のおすすめは${item}！`], calm: [`${item}のご案内です。`, `季節の${item}をご用意いたしました。`, `本日は${item}をご紹介いたします。`] }[tone][variant % 3];
+    const close = { "商品紹介": { soft: "店頭でぜひ手に取ってみてくださいね。", pop: "数に限りがあるので、お早めにどうぞ！", calm: "ご来店を心よりお待ちしております。" }, "お店の日常": { soft: "今日もお店でお待ちしています。", pop: "気軽に遊びに来てください！", calm: "季節の移ろいを感じていただけましたら幸いです。" }, "季節・行事": { soft: "季節の花で、おうちに小さな楽しみを。", pop: "みなさんはどう過ごしますか？", calm: "季節の行事に、花を添えてみませんか。" }, "お知らせ": { soft: "ご予約はお電話かDMでどうぞ。", pop: "ご予約はプロフィールのリンクから！", calm: "ご予約はお電話またはDMにて承ります。" } }[type][tone];
+    const n = +$("pN").value, tags = [...TAGS[type], item.replace(/[\s・、]/g, ""), ...TAGS.base].filter((t, i, a) => t && a.indexOf(t) === i).slice(0, n).map((t) => "#" + t);
+    const text = `${open}\n\n${pts.map((p) => "・" + p).join("\n")}\n\n${close}\n\n森野駅から徒歩3分\n9:00〜19:00（水曜定休）\n\n${tags.join(" ")}`;
+    $("cap").innerHTML = `<b>hidamari_flowers</b> ` + e(text).replace(/(#\S+)/g, '<span class="tag">$1</span>');
+    $("img").style.background = TY[type][1]; $("img").innerHTML = `<div><b>${e(item)}</b><small>HIDAMARI FLOWERS</small></div>`;
+    $("count").textContent = `${[...text].length} / 2,200文字 ・ ハッシュタグ ${tags.length} / 30`; return text; }
+  $("again").onclick = () => { variant++; make(); }; ["pItem", "pPoint", "pTone", "pN", "pType"].forEach((id) => ($(id).oninput = $(id).onchange = make));
+  $("copy").onclick = async () => { try { await navigator.clipboard.writeText(make()); toast("投稿文をコピーしました"); } catch { toast("コピーできませんでした", "error"); } };
+  $("add").onclick = () => { const d = $("pDate").value || fmt.iso(today); P.push({ date: d, type: $("pType").value, title: $("pItem").value.trim() || "投稿" }); save(); sel = d; view = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1); cal(); toast(`${fmt.jdate(d)}に予約しました（本番では自動投稿もできます）`); };
+  $("prev").onclick = () => { view.setMonth(view.getMonth() - 1); cal(); }; $("next").onclick = () => { view.setMonth(view.getMonth() + 1); cal(); };
+  $("pDate").value = sel; cal(); make();
 </script>
 </body>
 </html>

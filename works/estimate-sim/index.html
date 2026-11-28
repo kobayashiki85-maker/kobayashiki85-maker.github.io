@@ -3,106 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>料金シミュレーター | おそうじ便 きらり</title>
+<title>料金シミュレーション｜おそうじ便 きらり</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/base.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ui.css">
 <style>
-  :root { --bg: #eef8fb; --panel: #fff; --ink: #0f2b36; --muted: #5a7682; --line: #d6e9f0; --b: #0ca5c9; --b-dark: #087f9c; --b-soft: #e0f5fa; --y: #ffd43b; --save: #2b8a3e; }
-  body { background: var(--bg); color: var(--ink); }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 120px; }
-  .hero { text-align: center; margin-bottom: 20px; } .hero h1 { font-size: clamp(24px, 4.6vw, 34px); margin: 0; font-weight: 900; } .hero p { color: var(--muted); margin: 6px 0 0; }
-  .hero .badge { display: inline-block; background: var(--y); font-weight: 900; border-radius: 99px; padding: 3px 12px; font-size: 13px; margin-bottom: 8px; }
-  .cols { display: grid; grid-template-columns: 1fr 360px; gap: 18px; align-items: start; }
-  @media (max-width: 920px) { .cols { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
-  .card h2 { font-size: 16px; margin: 0 0 12px; display: flex; gap: 8px; align-items: center; }
-  .card h2 .n { width: 26px; height: 26px; border-radius: 50%; background: var(--b); color: #fff; display: grid; place-items: center; font-size: 13px; }
-  .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-  .item { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; }
-  .item.on { border-color: var(--b); background: var(--b-soft); }
-  .item .ic { font-size: 30px; text-align: center; }
-  .item b { display: block; font-size: 15px; } .item small { color: var(--muted); font-size: 12px; }
-  .qty { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
-  .qty button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 16px; cursor: pointer; }
-  .qty b { min-width: 20px; text-align: center; display: inline; }
-  .opts { display: grid; gap: 8px; }
-  .opt { display: flex; gap: 10px; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; font-size: 14px; }
-  .opt:has(input:checked) { border-color: var(--b); background: var(--b-soft); }
-  .opt span { margin-left: auto; font-weight: 700; white-space: nowrap; }
-  .when { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  @media (max-width: 520px) { .when { grid-template-columns: 1fr; } }
-  .when label { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; cursor: pointer; font-size: 14px; display: grid; gap: 2px; }
-  .when label:has(input:checked) { border-color: var(--b); background: var(--b-soft); }
-  .when input { display: none; } .when small { color: var(--save); font-weight: 700; }
-  .sum { position: sticky; top: 16px; }
-  .sum .lines { display: grid; gap: 6px; font-size: 14px; margin-bottom: 10px; }
-  .sum .lines div { display: flex; justify-content: space-between; gap: 8px; }
-  .sum .disc { color: var(--save); font-weight: 700; }
-  .total { border-top: 2px solid var(--ink); padding-top: 10px; display: flex; justify-content: space-between; align-items: baseline; }
-  .total b { font-size: 32px; font-weight: 900; font-variant-numeric: tabular-nums; }
-  .time { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .nudge { background: #fff9db; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-top: 10px; }
-  .btn { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-weight: 700; font-size: 16px; cursor: pointer; background: var(--b); color: #fff; margin-top: 12px; }
-  .btn:disabled { opacity: .4; cursor: not-allowed; }
-  .mobile-bar { display: none; }
-  @media (max-width: 920px) { .mobile-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 10px 16px; align-items: center; gap: 12px; z-index: 30; } .mobile-bar b { font-size: 22px; } .mobile-bar a { margin-left: auto; background: var(--b); color: #fff; text-decoration: none; font-weight: 700; padding: 10px 16px; border-radius: 10px; } }
-  dialog { border: 0; border-radius: 18px; padding: 22px; max-width: 420px; width: calc(100% - 32px); }
-  dialog::backdrop { background: rgba(0,0,0,.4); }
-  dialog label { display: grid; gap: 4px; font-size: 13px; margin-bottom: 10px; } dialog input { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px; }
+  :root { --accent: #0b8fb0; --deep: #08324a; --mint: #e8f7fb; }
+  body { background: #f5fafc; }
+  .top { background: #fff; border-bottom: 1px solid var(--border); } .top .w { max-width: 1160px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; gap: 12px; }
+  .logo { font-weight: 900; font-size: 17px; display: flex; gap: 10px; align-items: center; margin-right: auto; } .logo .mk { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+  .w { max-width: 1160px; margin: 0 auto; padding: 0 24px; } @media (max-width: 600px) { .w { padding: 0 16px; } }
+  .hero { padding: 44px 0 28px; } .hero h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 900; letter-spacing: -.01em; } .hero p { color: var(--text-2); margin-top: 10px; }
+  .hero .pts { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; font-size: 13.5px; color: var(--text-2); } .hero .pts span { display: inline-flex; gap: 6px; align-items: center; } .hero .pts .i { color: var(--success); }
+  .layout { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; padding-bottom: 120px; } @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  .step { padding: 22px; margin-bottom: 16px; } .step h2 { font-size: 16px; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; } .step h2 .n { width: 26px; height: 26px; border-radius: 50%; background: var(--deep); color: #fff; display: grid; place-items: center; font-size: 12.5px; font-family: var(--font-num); }
+  .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .it { display: grid; grid-template-columns: 42px 1fr; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--r-lg); background: #fff; transition: border-color .15s, background .15s, box-shadow .15s; }
+  .it.on { border-color: var(--accent); background: var(--mint); box-shadow: inset 0 0 0 1px var(--accent); }
+  .it .ic { width: 42px; height: 42px; border-radius: 11px; background: var(--gray-100); color: var(--deep); display: grid; place-items: center; } .it.on .ic { background: var(--accent); color: #fff; }
+  .it b { font-size: 14.5px; display: block; } .it small { color: var(--text-3); font-size: 12px; display: block; } .it .p { font-family: var(--font-num); font-weight: 700; font-size: 13.5px; margin-top: 4px; }
+  .qty { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .qty button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: #fff; display: grid; place-items: center; cursor: pointer; } .qty button:disabled { opacity: .35; cursor: default; }
+  .qty b { min-width: 18px; text-align: center; font-family: var(--font-num); }
+  .opts { display: grid; gap: 8px; } .opt { justify-content: space-between; } .opt .l { display: flex; gap: 10px; align-items: center; } .opt .p { font-family: var(--font-num); font-weight: 700; white-space: nowrap; }
+  .opt .box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border-strong); display: grid; place-items: center; color: #fff; flex: none; } .choice[aria-pressed="true"] .box { background: var(--accent); border-color: var(--accent); }
+  .opt[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+  .when { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } @media (max-width: 560px) { .when { grid-template-columns: 1fr; } }
+  .when .choice { flex-direction: column; align-items: flex-start; gap: 2px; } .when small { color: var(--success); font-weight: 700; font-size: 12px; }
+  .sum { position: sticky; top: 56px; padding: 0; overflow: hidden; }
+  .sum .hd { background: var(--deep); color: #fff; padding: 20px 22px; } .sum .hd span { font-size: 12.5px; color: #9fc4d3; } .sum .hd b { display: block; font-family: var(--font-num); font-size: 38px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin-top: 4px; } .sum .hd small { color: #9fc4d3; font-size: 12.5px; }
+  .sum .lines { padding: 16px 22px; display: grid; gap: 8px; font-size: 13.5px; } .sum .lines div { display: flex; justify-content: space-between; gap: 10px; } .sum .lines .num { font-weight: 600; } .sum .disc { color: var(--success); }
+  .nudge { margin: 0 22px; padding: 10px 12px; border-radius: var(--r); background: #fff7e0; color: #8a5a00; font-size: 13px; display: flex; gap: 8px; align-items: center; } .nudge.best { background: var(--success-soft); color: var(--success); }
+  .sum .ft { padding: 16px 22px 22px; display: grid; gap: 10px; } .sum .ft small { color: var(--text-3); font-size: 12px; line-height: 1.7; }
+  .mbar { display: none; } @media (max-width: 960px) { .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--border); padding: 12px 16px; align-items: center; gap: 12px; z-index: 30; box-shadow: 0 -6px 20px rgba(0,0,0,.06); } .mbar b { font-family: var(--font-num); font-size: 22px; } .mbar .btn { margin-left: auto; } }
+  .empty-sum { padding: 26px 22px; color: var(--text-3); font-size: 13.5px; text-align: center; }
 </style>
 </head>
-<body>
-<script src="../../assets/site.js" data-work="estimate-sim"></script>
-<div class="wrap">
-  <div class="hero"><span class="badge">電話しなくても、料金がすぐ分かる</span><h1>おそうじ料金シミュレーター</h1><p>おそうじ便 きらり（架空）｜ 選ぶだけで、追加料金なしの総額が分かります</p></div>
-  <div class="cols">
-    <div>
-      <div class="card"><h2><span class="n">1</span>おそうじする場所</h2><div class="items" id="items"></div></div>
-      <div class="card"><h2><span class="n">2</span>オプション</h2><div class="opts" id="opts"></div></div>
-      <div class="card"><h2><span class="n">3</span>ご希望の日にち</h2><div class="when" id="when"></div></div>
-    </div>
-    <div class="card sum" id="sumCard"><h2>お見積り</h2><div class="lines" id="lines"></div><div class="total"><span>合計（税込）</span><b id="total">¥0</b></div><div class="time" id="time"></div><div id="nudge"></div><button class="btn" id="book" disabled>この内容で予約を申し込む</button><p style="font-size:12px;color:var(--muted);margin:8px 0 0">出張費・駐車場代・洗剤代はすべて込み。当日の追加料金はありません（架空の料金です）。</p></div>
-  </div>
-</div>
-<div class="mobile-bar"><div><small style="color:var(--muted)">合計（税込）</small><br><b id="mTotal">¥0</b></div><a href="#sumCard">内訳を見る</a></div>
-<dialog id="dlg"><h3 style="margin:0 0 10px">予約の申し込み</h3><div id="dlgSum" style="background:var(--b-soft);border-radius:10px;padding:10px;font-size:14px;margin-bottom:12px"></div><form id="dform" method="dialog"><label>お名前<input required autocomplete="name"></label><label>電話番号<input required type="tel" autocomplete="tel"></label><label>住所（市区町村まで）<input required placeholder="例）森野市木陰町"></label><button class="btn" style="margin-top:0">申し込む（見本）</button></form></dialog>
+<body data-work="estimate-sim">
+<script src="../../assets/site.js"></script>
+<script src="../../assets/ui.js"></script>
+<div class="top"><div class="w"><div class="logo"><span class="mk" data-icon="sparkles"></span>おそうじ便 きらり</div><span class="muted" style="font-size:13px" data-icon="phone">0120-000-000</span></div></div>
+<div class="w"><section class="hero"><h1>おそうじ料金シミュレーション</h1><p>場所と台数を選ぶだけで、割引を含めたお支払い総額がすぐに分かります。</p>
+  <div class="pts"><span data-icon="check">出張費・駐車場代・洗剤代すべて込み</span><span data-icon="check">当日の追加料金なし</span><span data-icon="check">万が一の損害保険に加入</span></div></section>
+  <div class="layout"><div>
+    <div class="card step"><h2><span class="n">1</span>おそうじする場所</h2><div class="items" id="items"></div></div>
+    <div class="card step"><h2><span class="n">2</span>オプション</h2><div class="opts" id="opts"></div></div>
+    <div class="card step"><h2><span class="n">3</span>ご希望の日程</h2><div class="when" id="when"></div></div></div>
+    <aside class="card sum" id="sum"></aside></div></div>
+<div class="mbar"><div><small class="muted">お支払い総額（税込）</small><br><b id="mTotal">¥0</b></div><button class="btn btn-primary" id="mBook">申し込む</button></div>
+<dialog class="modal" id="dlg"></dialog>
 <script>
-  const ITEMS = [
-    { id: "ac", ic: "❄️", name: "エアコン", note: "壁かけタイプ・分解洗浄", price: 11000, min: 90 }, { id: "acp", ic: "🌀", name: "お掃除機能付きエアコン", note: "自動お掃除機能つき", price: 19800, min: 150 },
-    { id: "kitchen", ic: "🍳", name: "キッチン", note: "シンク・コンロ・壁まわり", price: 16500, min: 120 }, { id: "fan", ic: "💨", name: "レンジフード（換気扇）", note: "分解して油汚れを落とす", price: 15400, min: 120 },
-    { id: "bath", ic: "🛁", name: "浴室", note: "カビ・水あか・鏡", price: 16500, min: 150 }, { id: "toilet", ic: "🚽", name: "トイレ", note: "便器・床・壁", price: 8800, min: 60 },
-    { id: "wash", ic: "🪞", name: "洗面所", note: "洗面台・鏡・排水口", price: 8800, min: 60 }, { id: "window", ic: "🪟", name: "窓・網戸", note: "1枚あたり（内外両面）", price: 2200, min: 15 },
-  ];
-  const OPTS = [{ id: "mold", name: "浴室の防カビコート", price: 5500, need: "bath", min: 20 }, { id: "out", name: "エアコン室外機の洗浄", price: 4400, need: "ac", min: 30 }, { id: "anti", name: "エアコンの抗菌コート", price: 2200, need: "ac", perUnit: true, min: 10 }, { id: "wax", name: "フローリングのワックスがけ（6畳）", price: 7700, min: 60 }];
-  const WHEN = [{ id: "soon", name: "1週間以内", note: "", rate: 0 }, { id: "flex", name: "日にちはお任せ", note: "5% 引き", rate: .05 }, { id: "off", name: "平日の午前", note: "3% 引き", rate: .03 }];
-  const Q = { ac: 1, bath: 1 }, O = new Set(["mold"]); let when = "flex";
-  const yen = (n) => "¥" + Math.round(n).toLocaleString("ja-JP");
   const $ = (id) => document.getElementById(id);
+  const IT = [{ id: "ac", ic: "wind", n: "エアコン", d: "壁掛け・分解洗浄", p: 11000, m: 90 }, { id: "acp", ic: "zap", n: "お掃除機能付きエアコン", d: "自動お掃除機能つき", p: 19800, m: 150 }, { id: "kit", ic: "home", n: "キッチン", d: "シンク・コンロ・壁面", p: 16500, m: 120 }, { id: "fan", ic: "refresh", n: "レンジフード", d: "分解して油汚れを除去", p: 15400, m: 120 },
+    { id: "bath", ic: "layers", n: "浴室", d: "カビ・水あか・鏡", p: 16500, m: 150 }, { id: "wc", ic: "box", n: "トイレ", d: "便器・床・壁", p: 8800, m: 60 }, { id: "wash", ic: "grid", n: "洗面所", d: "洗面台・鏡・排水口", p: 8800, m: 60 }, { id: "win", ic: "image", n: "窓・網戸", d: "1枚あたり・内外両面", p: 2200, m: 15 }];
+  const OP = [{ id: "mold", n: "浴室の防カビコート", p: 5500, need: "bath", m: 20 }, { id: "out", n: "エアコン室外機の洗浄", p: 4400, need: "ac", m: 30 }, { id: "anti", n: "エアコンの抗菌コート（1台ごと）", p: 2200, need: "ac", per: true, m: 10 }, { id: "wax", n: "フローリングのワックスがけ（6畳）", p: 7700, m: 60 }];
+  const WH = [{ id: "soon", n: "1週間以内", s: "", r: 0 }, { id: "flex", n: "日程はおまかせ", s: "5% 割引", r: .05 }, { id: "am", n: "平日の午前中", s: "3% 割引", r: .03 }];
+  const Q = { ac: 1, bath: 1 }, O = new Set(["mold"]); let when = "flex";
+  const ICON_FIX = { wind: "activity" };
+  function calc() { const lines = []; let sub = 0, min = 0, places = 0;
+    IT.forEach((x) => { const n = Q[x.id] || 0; if (!n) return; lines.push([`${x.n} × ${n}`, x.p * n]); sub += x.p * n; min += x.m * n; places++; });
+    OP.forEach((o) => { if (!O.has(o.id) || (o.need && !Q[o.need])) return; const n = o.per ? Q[o.need] : 1; lines.push([`${o.n.replace(/（.*）/, "")}${n > 1 ? " × " + n : ""}`, o.p * n]); sub += o.p * n; min += o.m * n; });
+    const set = places >= 3 ? .1 : places === 2 ? .05 : 0, sd = Math.floor(sub * set), w = WH.find((x) => x.id === when), wd = Math.floor((sub - sd) * w.r);
+    return { lines, sub, sd, set, wd, w, places, min, total: sub - sd - wd, staff: min > 240 ? 2 : 1 }; }
   function draw() {
-    $("items").innerHTML = ITEMS.map((x) => `<div class="item ${Q[x.id] ? "on" : ""}"><div class="ic">${x.ic}</div><div><b>${x.name}</b><small>${x.note}・${yen(x.price)}</small><div class="qty"><button type="button" data-id="${x.id}" data-d="-1" aria-label="${x.name}を減らす">−</button><b>${Q[x.id] || 0}</b><button type="button" data-id="${x.id}" data-d="1" aria-label="${x.name}を増やす">＋</button></div></div></div>`).join("");
+    $("items").innerHTML = IT.map((x) => { const n = Q[x.id] || 0; return `<div class="it ${n ? "on" : ""}"><span class="ic">${icon(ICON_FIX[x.ic] || x.ic)}</span><div><b>${x.n}</b><small>${x.d}</small><div class="p">${fmt.yen(x.p)}${x.id === "win" ? " / 枚" : ""}</div><div class="qty"><button data-id="${x.id}" data-d="-1" ${n ? "" : "disabled"} aria-label="${x.n}を減らす">${icon("minus", "i-sm")}</button><b>${n}</b><button data-id="${x.id}" data-d="1" aria-label="${x.n}を増やす">${icon("plus", "i-sm")}</button></div></div></div>`; }).join("");
     $("items").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { Q[b.dataset.id] = Math.max(0, Math.min(20, (Q[b.dataset.id] || 0) + +b.dataset.d)); draw(); }));
-    $("opts").innerHTML = OPTS.map((o) => { const ok = !o.need || Q[o.need]; return `<label class="opt" style="${ok ? "" : "opacity:.4"}"><input type="checkbox" data-o="${o.id}" ${O.has(o.id) && ok ? "checked" : ""} ${ok ? "" : "disabled"}>${o.name}${o.need && !ok ? `<small style="color:var(--muted)">（${ITEMS.find((i) => i.id === o.need).name}を選ぶと付けられます）</small>` : ""}<span>${o.perUnit ? "1台 " : ""}${yen(o.price)}</span></label>`; }).join("");
-    $("opts").querySelectorAll("[data-o]").forEach((c) => (c.onchange = () => { c.checked ? O.add(c.dataset.o) : O.delete(c.dataset.o); draw(); }));
-    $("when").innerHTML = WHEN.map((w) => `<label><input type="radio" name="when" value="${w.id}" ${w.id === when ? "checked" : ""}><b>${w.name}</b><small>${w.note || "　"}</small></label>`).join("");
-    $("when").querySelectorAll("input").forEach((r) => (r.onchange = () => { when = r.value; draw(); }));
-    // 計算
-    const lines = []; let sub = 0, min = 0, places = 0;
-    ITEMS.forEach((x) => { const n = Q[x.id] || 0; if (!n) return; lines.push([`${x.name} × ${n}`, x.price * n]); sub += x.price * n; min += x.min * n; places++; });
-    OPTS.forEach((o) => { if (!O.has(o.id) || (o.need && !Q[o.need])) return; const n = o.perUnit ? Q[o.need] : 1; lines.push([`${o.name}${n > 1 ? " × " + n : ""}`, o.price * n]); sub += o.price * n; min += o.min * n; });
-    const set = places >= 3 ? 0.1 : places === 2 ? 0.05 : 0, setDisc = Math.floor(sub * set), w = WHEN.find((x) => x.id === when), wDisc = Math.floor((sub - setDisc) * w.rate);
-    const total = sub - setDisc - wDisc;
-    $("lines").innerHTML = lines.map(([l, p]) => `<div><span>${l}</span><span>${yen(p)}</span></div>`).join("") + (setDisc ? `<div class="disc"><span>セット割（${places}か所・${set * 100}%）</span><span>−${yen(setDisc)}</span></div>` : "") + (wDisc ? `<div class="disc"><span>${w.name}（${w.note}）</span><span>−${yen(wDisc)}</span></div>` : "") || "<div style='color:var(--muted)'>場所を選んでください</div>";
-    $("total").textContent = yen(total); $("mTotal").textContent = yen(total);
-    const staff = min > 240 ? 2 : 1;
-    $("time").textContent = min ? `作業時間の目安：約${Math.ceil(min / staff / 30) / 2}時間（スタッフ${staff}名）` : "";
-    $("nudge").innerHTML = places === 1 ? `<div class="nudge">💡 あと1か所追加すると「セット割 5%」になります</div>` : places === 2 ? `<div class="nudge">💡 あと1か所追加すると「セット割 10%」になります</div>` : places >= 3 ? `<div class="nudge" style="background:#e6f4ea">🎉 いちばんお得なセット割が適用されています</div>` : "";
-    $("book").disabled = !total;
-    $("dlgSum").innerHTML = lines.map(([l]) => l).join("<br>") + `<br><b>合計 ${yen(total)}（${w.name}）</b>`;
+    $("opts").innerHTML = OP.map((o) => { const ok = !o.need || Q[o.need]; return `<button class="choice opt" data-o="${o.id}" aria-pressed="${ok && O.has(o.id)}" ${ok ? "" : 'aria-disabled="true"'}><span class="l"><span class="box">${icon("check", "i-sm")}</span><span>${o.n}${ok ? "" : `<br><small class="muted">${IT.find((i) => i.id === o.need).n}を選ぶと追加できます</small>`}</span></span><span class="p">${fmt.yen(o.p)}</span></button>`; }).join("");
+    $("opts").querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => { if (b.getAttribute("aria-disabled")) return; O.has(b.dataset.o) ? O.delete(b.dataset.o) : O.add(b.dataset.o); draw(); }));
+    $("when").innerHTML = WH.map((w) => `<button class="choice" data-w="${w.id}" aria-pressed="${w.id === when}"><b>${w.n}</b><small>${w.s || "　"}</small></button>`).join("");
+    $("when").querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { when = b.dataset.w; draw(); }));
+    const c = calc();
+    $("sum").innerHTML = `<div class="hd"><span>お支払い総額（税込）</span><b>${fmt.yen(c.total)}</b><small>${c.min ? `作業時間 約${Math.ceil(c.min / c.staff / 30) / 2}時間 ・ スタッフ${c.staff}名` : "場所を選んでください"}</small></div>
+      ${c.lines.length ? `<div class="lines">${c.lines.map(([l, p]) => `<div><span>${l}</span><span class="num">${fmt.yen(p)}</span></div>`).join("")}${c.sd ? `<div class="disc"><span>セット割（${c.places}か所 ・ ${c.set * 100}%）</span><span class="num">−${fmt.yen(c.sd)}</span></div>` : ""}${c.wd ? `<div class="disc"><span>${c.w.n}（${c.w.s}）</span><span class="num">−${fmt.yen(c.wd)}</span></div>` : ""}</div>` : `<div class="empty-sum">おそうじする場所を選ぶと、ここに内訳が表示されます</div>`}
+      ${c.places === 1 ? `<div class="nudge">${icon("tag", "i-sm")}あと1か所でセット割 5%</div>` : c.places === 2 ? `<div class="nudge">${icon("tag", "i-sm")}あと1か所でセット割 10%（最大）</div>` : c.places >= 3 ? `<div class="nudge best">${icon("check", "i-sm")}最大のセット割が適用されています</div>` : ""}
+      <div class="ft"><button class="btn btn-primary btn-lg btn-block" id="book" ${c.total ? "" : "disabled"}>この内容で申し込む</button><small>表示の金額から追加料金はいただきません。汚れの状態によって作業時間が前後することがあります。</small></div>`;
+    $("mTotal").textContent = fmt.yen(c.total); $("mBook").disabled = !c.total;
+    $("book").onclick = $("mBook").onclick = book;
   }
-  $("book").onclick = () => $("dlg").showModal();
-  $("dform").onsubmit = (e) => { e.preventDefault(); $("dlg").innerHTML = `<div style="text-align:center"><div style="font-size:40px">✨</div><h3>お申し込みありがとうございます</h3><p style="color:var(--muted)">日程の候補を、1営業日以内にお電話でご連絡します。（見本のため送信はされません）</p><button class="btn" onclick="this.closest('dialog').close()">閉じる</button></div>`; };
+  function book() {
+    const c = calc(), d = $("dlg");
+    d.innerHTML = `<form method="dialog" id="bf"><div class="modal-head"><h3>お申し込み</h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-x aria-label="閉じる">${icon("x")}</button></div><div class="modal-body stack">
+      <div class="card card-pad" style="background:var(--mint);border:0;box-shadow:none;font-size:13.5px">${c.lines.map(([l]) => l).join(" ・ ")}<div style="margin-top:6px"><b class="num" style="font-size:18px">${fmt.yen(c.total)}</b> <span class="muted">（${c.w.n}）</span></div></div>
+      <label class="field"><span class="label">お名前</span><input class="input" name="n" required autocomplete="name"></label><label class="field"><span class="label">電話番号</span><input class="input" name="t" type="tel" required autocomplete="tel"></label><label class="field"><span class="label">住所（市区町村まで）</span><input class="input" name="a" required placeholder="例：森野市木陰町"></label></div>
+      <div class="modal-foot"><button type="button" class="btn btn-secondary" data-x>戻る</button><button class="btn btn-primary">申し込む</button></div></form>`;
+    d.showModal(); d.querySelectorAll("[data-x]").forEach((x) => (x.onclick = () => d.close()));
+    $("bf").onsubmit = (ev) => { ev.preventDefault(); const f = ev.target; if (!/^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(f.t.value.trim())) { f.t.setAttribute("aria-invalid", "true"); toast("電話番号の形式をご確認ください", "error"); return; }
+      d.innerHTML = `<div class="modal-body" style="text-align:center;padding:32px 24px"><div style="width:60px;height:60px;border-radius:50%;background:var(--success-soft);color:var(--success);display:grid;place-items:center;margin:0 auto 14px">${icon("check", "i-lg")}</div><h3>お申し込みを受け付けました</h3><p class="muted" style="margin-top:10px;line-height:1.8">日程の候補を、1営業日以内にお電話でご連絡します。</p></div><div class="modal-foot"><button class="btn btn-primary" data-x>閉じる</button></div>`;
+      d.querySelector("[data-x]").onclick = () => d.close(); };
+  }
   draw();
 </script>
 </body>

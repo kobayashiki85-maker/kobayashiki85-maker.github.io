@@ -3,242 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>採用情報 | みどり設備株式会社</title>
+<title>採用情報｜みどり設備株式会社</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/base.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ui.css">
 <style>
-  :root { --ink: #10231c; --muted: #5a6d66; --line: #dce6e1; --bg: #f5f8f6; --g: #16a34a; --g-dark: #0f5a32; --g-soft: #e5f6ea; --y: #facc15; }
-  body { background: #fff; color: var(--ink); }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
-  nav { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  nav .wrap { display: flex; align-items: center; height: 58px; gap: 16px; }
-  .logo { font-weight: 900; margin-right: auto; display: flex; gap: 8px; align-items: center; }
-  .logo i { width: 26px; height: 26px; border-radius: 7px; background: var(--g); display: grid; place-items: center; color: #fff; font-style: normal; font-size: 14px; }
-  nav a.l { font-size: 14px; text-decoration: none; color: var(--muted); }
-  @media (max-width: 720px) { nav a.l { display: none; } }
-  .apply { background: var(--g); color: #fff; text-decoration: none; font-weight: 700; padding: 9px 18px; border-radius: 999px; font-size: 14px; border: 0; cursor: pointer; }
-  .hero { background: var(--g-dark); color: #fff; position: relative; overflow: hidden; }
-  .hero .wrap { padding: 72px 16px 84px; position: relative; z-index: 1; }
-  .hero small { display: inline-block; background: var(--y); color: var(--ink); font-weight: 900; padding: 4px 12px; border-radius: 6px; font-size: 13px; }
-  .hero h1 { font-size: clamp(32px, 6.4vw, 60px); line-height: 1.25; margin: 18px 0; font-weight: 900; }
-  .hero p { max-width: 520px; opacity: .88; margin: 0 0 26px; }
-  .hero .deco { position: absolute; right: -60px; top: -40px; width: 460px; height: 460px; border-radius: 50%; border: 60px solid rgba(255,255,255,.06); }
-  .hero .deco2 { position: absolute; right: 120px; bottom: -120px; width: 260px; height: 260px; border-radius: 50%; background: rgba(250,204,21,.12); }
-  .hero .apply { background: var(--y); color: var(--ink); padding: 14px 28px; font-size: 16px; }
-  section { padding: 80px 0; }
-  .h { margin-bottom: 32px; }
-  .h small { color: var(--g); font-weight: 900; letter-spacing: .14em; font-size: 12px; }
-  .h h2 { font-size: clamp(24px, 4vw, 34px); margin: 4px 0 0; font-weight: 900; }
-  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  @media (max-width: 760px) { .nums { grid-template-columns: repeat(2, 1fr); } }
-  .num { background: var(--bg); border-radius: 18px; padding: 20px; }
-  .num span { font-size: 13px; color: var(--muted); }
-  .num b { display: block; font-size: 40px; font-weight: 900; color: var(--g-dark); line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .num b em { font-size: 16px; font-style: normal; margin-left: 2px; }
-  .day { display: grid; gap: 0; max-width: 720px; }
-  .t { display: grid; grid-template-columns: 70px 20px 1fr; gap: 12px; }
-  .t time { font-weight: 900; color: var(--g-dark); font-variant-numeric: tabular-nums; padding-top: 2px; }
-  .t .dot { position: relative; }
-  .t .dot::before { content: ""; position: absolute; left: 5px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--g); }
-  .t .dot::after { content: ""; position: absolute; left: 9px; top: 20px; bottom: -6px; width: 2px; background: var(--line); }
-  .t:last-child .dot::after { display: none; }
-  .t div.c { padding-bottom: 22px; }
-  .t h3 { margin: 0; font-size: 16px; } .t p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
-  .voices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  @media (max-width: 860px) { .voices { grid-template-columns: 1fr; } }
-  .voice { border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
-  .voice .who { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
-  .voice .av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 18px; }
-  .voice .who b { display: block; } .voice .who span { font-size: 12px; color: var(--muted); }
-  .voice blockquote { margin: 0; font-size: 15px; line-height: 1.8; }
-  .quiz { background: var(--g-soft); border-radius: 24px; padding: 28px; }
-  .q { margin-bottom: 18px; } .q p { font-weight: 700; margin: 0 0 8px; }
-  .q .opts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .q button { border: 1.5px solid var(--g); background: #fff; color: var(--g-dark); border-radius: 999px; padding: 7px 16px; cursor: pointer; font-weight: 700; font-size: 14px; }
-  .q button[aria-pressed="true"] { background: var(--g); color: #fff; }
-  .result { background: #fff; border-radius: 16px; padding: 18px; margin-top: 8px; display: none; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-  .tabs button { border: 0; background: var(--bg); border-radius: 999px; padding: 9px 18px; font-weight: 700; cursor: pointer; }
-  .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
-  table.req { width: 100%; border-collapse: collapse; font-size: 15px; }
-  table.req th { width: 130px; text-align: left; vertical-align: top; padding: 14px 12px 14px 0; color: var(--muted); font-weight: 700; border-bottom: 1px solid var(--line); }
-  table.req td { padding: 14px 0; border-bottom: 1px solid var(--line); }
-  @media (max-width: 560px) { table.req th { width: 90px; } }
-  details { border-bottom: 1px solid var(--line); padding: 16px 0; }
-  summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
-  summary::after { content: "＋"; color: var(--g); } details[open] summary::after { content: "－"; }
-  details p { margin: 10px 0 0; color: var(--muted); }
-  .form-sec { background: var(--bg); }
-  .form { background: #fff; border-radius: 24px; padding: 28px; max-width: 640px; margin: 0 auto; }
-  .steps { display: flex; gap: 6px; margin-bottom: 22px; }
-  .steps div { flex: 1; height: 6px; border-radius: 99px; background: var(--line); }
-  .steps div.on { background: var(--g); }
-  .form label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; margin-bottom: 14px; }
-  .form label span.req { color: #dc2626; font-size: 11px; margin-left: 4px; }
-  .form input, .form select, .form textarea { border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 16px; font-weight: 400; }
-  .form input:focus, .form select:focus, .form textarea:focus { border-color: var(--g); outline: none; }
-  .form .err { color: #dc2626; font-size: 12px; font-weight: 400; min-height: 1em; }
-  .choice { display: flex; gap: 8px; flex-wrap: wrap; }
-  .choice label { flex: 1; min-width: 120px; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; cursor: pointer; margin: 0; flex-direction: row; display: flex; align-items: center; gap: 8px; }
-  .choice label:has(input:checked) { border-color: var(--g); background: var(--g-soft); }
-  .form .nav { display: flex; gap: 8px; margin-top: 8px; }
-  .form .nav button { flex: 1; padding: 13px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 15px; }
-  .back { background: #fff; border: 1.5px solid var(--line); }
-  .next { background: var(--g); color: #fff; border: 0; }
-  .confirm dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px; margin: 0 0 16px; font-size: 14px; }
-  .confirm dt { color: var(--muted); } .confirm dd { margin: 0; }
-  .sticky-apply { display: none; }
-  @media (max-width: 720px) { .sticky-apply { display: block; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; text-align: center; padding: 14px; box-shadow: 0 10px 30px -10px rgba(0,0,0,.4); } }
-  footer { padding: 30px 0 90px; text-align: center; font-size: 13px; color: var(--muted); }
+  :root { --accent: #0e7a4f; --deep: #0b2b22; --lime: #c8f169; --mint: #eef7f2; }
+  body { background: #fff; font-size: 15px; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 28px; } @media (max-width: 600px) { .wrap { padding: 0 18px; } }
+  nav.site { position: sticky; top: var(--bar-h); z-index: 40; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  nav.site .wrap { height: 64px; display: flex; align-items: center; gap: 28px; }
+  .logo { font-weight: 900; text-decoration: none; margin-right: auto; display: flex; align-items: center; gap: 10px; }
+  .logo .mk { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; }
+  .logo small { font-weight: 600; color: var(--text-3); font-size: 12px; margin-left: 6px; }
+  nav.site .links { display: flex; gap: 24px; font-size: 14px; font-weight: 600; } nav.site .links a { text-decoration: none; color: var(--text-2); }
+  @media (max-width: 820px) { nav.site .links { display: none; } }
+  .hero { background: var(--deep); color: #fff; overflow: hidden; position: relative; }
+  .hero .wrap { padding-top: 96px; padding-bottom: 104px; position: relative; z-index: 1; }
+  .hero .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero .tags span { background: rgba(200,241,105,.14); color: var(--lime); border: 1px solid rgba(200,241,105,.3); padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .hero h1 { font-size: clamp(36px, 6.4vw, 76px); font-weight: 900; line-height: 1.18; letter-spacing: -.02em; margin: 26px 0 24px; }
+  .hero h1 em { font-style: normal; color: var(--lime); }
+  .hero p { color: #a9c2b8; max-width: 520px; line-height: 2; font-size: 15.5px; }
+  .hero .cta { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+  .btn-lime { background: var(--lime); color: var(--deep); font-weight: 800; } .btn-lime:hover { background: #d7f78a; }
+  .hero .ghost { color: #fff; border: 1px solid #2c5245; background: transparent; }
+  .hero .bg { position: absolute; right: -120px; top: -80px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(14,122,79,.55), transparent 65%); }
+  .hero .pipes { position: absolute; right: 0; bottom: 0; width: 46%; opacity: .5; }
+  section { padding: 96px 0; }
+  .sh { margin-bottom: 40px; } .sh .k { font-size: 12.5px; font-weight: 800; color: var(--accent); letter-spacing: .16em; } .sh h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 900; margin-top: 8px; letter-spacing: -.01em; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; } @media (max-width: 860px) { .nums { grid-template-columns: repeat(2, 1fr); } }
+  .num-card { padding: 26px; border-radius: 16px; background: var(--mint); }
+  .num-card span { font-size: 13px; color: var(--text-2); font-weight: 600; } .num-card b { display: block; font-family: var(--font-num); font-size: 48px; font-weight: 800; letter-spacing: -.03em; color: var(--deep); line-height: 1.1; margin-top: 10px; }
+  .num-card b small { font-size: 17px; margin-left: 3px; font-weight: 700; } .num-card p { font-size: 12.5px; color: var(--text-3); margin-top: 6px; }
+  .day { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; } @media (max-width: 860px) { .day { grid-template-columns: 1fr; } }
+  .t { display: grid; grid-template-columns: 64px 24px 1fr; gap: 0 12px; }
+  .t time { font-family: var(--font-num); font-weight: 700; color: var(--accent); padding-top: 1px; }
+  .t .rail { position: relative; } .t .rail::before { content: ""; position: absolute; left: 7px; top: 6px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--accent); background: #fff; } .t .rail::after { content: ""; position: absolute; left: 11px; top: 20px; bottom: -2px; width: 2px; background: var(--border); }
+  .t .c { padding-bottom: 26px; } .t h3 { font-size: 15.5px; } .t p { font-size: 13.5px; color: var(--text-2); margin-top: 4px; line-height: 1.8; }
+  .voices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; } @media (max-width: 900px) { .voices { grid-template-columns: 1fr; } }
+  .voice { padding: 26px; border: 1px solid var(--border); border-radius: 16px; display: grid; gap: 16px; align-content: start; }
+  .voice .who { display: flex; gap: 12px; align-items: center; } .voice .av { width: 48px; height: 48px; border-radius: 50%; font-size: 17px; }
+  .voice b { display: block; } .voice .who span { font-size: 12.5px; color: var(--text-3); }
+  .voice blockquote { margin: 0; font-size: 15px; line-height: 1.95; } .voice .tag { justify-self: start; }
+  .quiz { border-radius: 24px; background: var(--deep); color: #fff; padding: 44px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; } @media (max-width: 900px) { .quiz { grid-template-columns: 1fr; padding: 28px; } }
+  .quiz h2 { font-size: 28px; font-weight: 900; } .quiz > div > p { color: #a9c2b8; margin-top: 12px; line-height: 1.9; }
+  .qq { display: grid; gap: 18px; } .qq p { font-weight: 700; margin-bottom: 8px; font-size: 14.5px; }
+  .qq .opts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .qq button { height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid #2c5245; background: transparent; color: #dfeee8; font-weight: 600; cursor: pointer; }
+  .qq button[aria-pressed="true"] { background: var(--lime); color: var(--deep); border-color: var(--lime); }
+  .res { background: #133c31; border-radius: 14px; padding: 18px; display: none; } .res.on { display: block; animation: fade-in .3s var(--ease); }
+  .res b { color: var(--lime); }
+  .req-table { width: 100%; border-collapse: collapse; } .req-table th { width: 140px; text-align: left; vertical-align: top; padding: 18px 16px 18px 0; color: var(--text-3); font-weight: 600; font-size: 14px; border-bottom: 1px solid var(--border); }
+  .req-table td { padding: 18px 0; border-bottom: 1px solid var(--border); line-height: 1.85; } @media (max-width: 560px) { .req-table th { width: 92px; } }
+  .entry { background: var(--mint); }
+  .form { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 20px; padding: 32px; box-shadow: var(--shadow-md); }
+  .steps { display: flex; gap: 8px; margin-bottom: 26px; } .steps div { flex: 1; } .steps i { display: block; height: 4px; border-radius: 99px; background: var(--border); transition: background .3s; } .steps div.on i { background: var(--accent); }
+  .steps span { font-size: 11.5px; color: var(--text-3); font-weight: 600; display: block; margin-top: 6px; } .steps div.on span { color: var(--accent-text); }
+  .form .stack { gap: 18px; } .req { color: var(--danger); font-size: 11px; margin-left: 4px; }
+  .confirm { display: grid; grid-template-columns: 110px 1fr; gap: 10px; font-size: 14px; background: var(--gray-50); border-radius: 12px; padding: 16px; } .confirm dt { color: var(--text-3); } .confirm dd { margin: 0; font-weight: 600; }
+  .sticky { display: none; } @media (max-width: 760px) { .sticky { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 45; box-shadow: var(--shadow-lg); } }
+  footer { padding: 40px 0 90px; font-size: 13px; color: var(--text-3); text-align: center; }
 </style>
 </head>
-<body>
-<script src="../../assets/site.js" data-work="recruit"></script>
-<nav><div class="wrap"><div class="logo"><i>み</i>みどり設備株式会社</div><a class="l" href="#numbers">数字で見る</a><a class="l" href="#voice">先輩の声</a><a class="l" href="#req">募集要項</a><a class="apply" href="#entry">応募する</a></div></nav>
+<body data-work="recruit">
+<script src="../../assets/site.js"></script>
+<script src="../../assets/ui.js"></script>
+<nav class="site"><div class="wrap"><a class="logo" href="#top"><span class="mk"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#c8f169" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h9a4 4 0 0 1 4 4v8M4 14h5a2 2 0 0 1 2 2v4"/></svg></span>みどり設備<small>RECRUIT</small></a><div class="links"><a href="#numbers">数字で見る</a><a href="#day">1日の流れ</a><a href="#voice">社員の声</a><a href="#req">募集要項</a></div><a class="btn btn-primary" href="#entry">応募する</a></div></nav>
 
-<header class="hero"><span class="deco"></span><span class="deco2"></span><div class="wrap">
-  <small>未経験OK ／ 資格取得の費用は全額会社負担</small>
-  <h1>町の「当たり前」を、<br>支える仕事。</h1>
-  <p>私たちは、住まいの水まわりと空調を守る、社員18名の設備会社です。道具の持ち方から、先輩が一緒に教えます。</p>
-  <a class="apply" href="#entry">1分で応募する →</a>
-</div></header>
+<header class="hero" id="top"><span class="bg"></span>
+  <svg class="pipes" viewBox="0 0 500 300" aria-hidden="true" fill="none" stroke="#c8f169" stroke-width="3" stroke-linecap="round"><path d="M500 60H320a40 40 0 0 0-40 40v120a40 40 0 0 1-40 40H0" opacity=".5"/><path d="M500 120H380a30 30 0 0 0-30 30v150" opacity=".3"/><circle cx="280" cy="100" r="10" opacity=".6"/><circle cx="350" cy="150" r="7" opacity=".4"/></svg>
+  <div class="wrap"><div class="tags"><span>未経験から始められる</span><span>資格取得費用は全額会社負担</span><span>年間休日118日</span></div>
+    <h1>街の「当たり前」を、<br><em>支える</em>側へ。</h1>
+    <p>私たちは、住まいの水まわりと空調を守る社員18名の設備会社です。工具の名前を知らなくても大丈夫。先輩が現場で一つずつ教えます。</p>
+    <div class="cta"><a class="btn btn-lime btn-lg" href="#entry">1分で応募する</a><a class="btn ghost btn-lg" href="#quiz">自分に合うか診断する</a></div></div></header>
 
-<section id="numbers"><div class="wrap">
-  <div class="h"><small>NUMBERS</small><h2>数字で見る、みどり設備</h2></div>
+<section id="numbers"><div class="wrap"><div class="sh"><div class="k">NUMBERS</div><h2>数字で見る、みどり設備</h2></div>
   <div class="nums">
-    <div class="num"><span>月の平均残業</span><b data-n="8">0<em>時間</em></b></div>
-    <div class="num"><span>年間休日</span><b data-n="118">0<em>日</em></b></div>
-    <div class="num"><span>未経験で入社した人</span><b data-n="72">0<em>%</em></b></div>
-    <div class="num"><span>3年後も働いている人</span><b data-n="91">0<em>%</em></b></div>
-  </div>
-</div></section>
+    <div class="num-card"><span>月の平均残業</span><b data-n="8">0<small>時間</small></b><p>繁忙期（6〜8月）を含む年間平均</p></div>
+    <div class="num-card"><span>年間休日</span><b data-n="118">0<small>日</small></b><p>土日祝・夏季・年末年始</p></div>
+    <div class="num-card"><span>未経験で入社した社員</span><b data-n="72">0<small>%</small></b><p>前職は飲食・販売・運送など</p></div>
+    <div class="num-card"><span>入社3年後の定着率</span><b data-n="91">0<small>%</small></b><p>過去5年間の入社者</p></div>
+  </div></div></section>
 
-<section style="background:var(--bg)"><div class="wrap">
-  <div class="h"><small>ONE DAY</small><h2>入社1年目の、ある1日</h2></div>
-  <div class="day">
-    <div class="t"><time>8:00</time><span class="dot"></span><div class="c"><h3>出社・朝礼</h3><p>今日の現場と担当を確認。道具と部品を車に積みます。</p></div></div>
-    <div class="t"><time>9:00</time><span class="dot"></span><div class="c"><h3>1件目：キッチンの水漏れ修理</h3><p>先輩と2人で訪問。部品の交換を任されました。</p></div></div>
-    <div class="t"><time>12:00</time><span class="dot"></span><div class="c"><h3>お昼休み</h3><p>1時間しっかり休憩。現場近くの定食屋が楽しみです。</p></div></div>
-    <div class="t"><time>13:00</time><span class="dot"></span><div class="c"><h3>2件目：エアコンの取り付け</h3><p>夏前は取り付けの依頼が増える時期です。</p></div></div>
-    <div class="t"><time>16:30</time><span class="dot"></span><div class="c"><h3>帰社・報告</h3><p>スマホで作業報告を入れて、明日の準備をします。</p></div></div>
-    <div class="t"><time>17:00</time><span class="dot"></span><div class="c"><h3>退社</h3><p>ほとんど定時。週2回はジムに通っています。</p></div></div>
-  </div>
-</div></section>
+<section id="day" style="background:var(--gray-50)"><div class="wrap"><div class="sh"><div class="k">ONE DAY</div><h2>入社1年目の、ある1日</h2></div><div class="day" id="dayList"></div></div></section>
 
-<section id="voice"><div class="wrap">
-  <div class="h"><small>VOICE</small><h2>先輩の声</h2></div>
-  <div class="voices">
-    <div class="voice"><div class="who"><span class="av" style="background:#16a34a">K</span><div><b>K.Tさん（24歳）</b><span>入社2年目 ／ 前職：飲食店</span></div></div><blockquote>「工具の名前も分からない状態で入りましたが、半年で一人で現場を任されるようになりました。お客さんの『助かった』が一番うれしいです。」</blockquote></div>
-    <div class="voice"><div class="who"><span class="av" style="background:#0ea5e9">M</span><div><b>M.Sさん（31歳）</b><span>入社5年目 ／ 2児の父</span></div></div><blockquote>「子どもの行事のときは休みを取りやすいです。会社の費用で資格を3つ取り、給料も上がりました。」</blockquote></div>
-    <div class="voice"><div class="who"><span class="av" style="background:#f59e0b">A</span><div><b>A.Hさん（45歳）</b><span>入社3年目 ／ 事務・受付</span></div></div><blockquote>「パートで入り、今は正社員です。電話の受付や予定の管理をしています。職人さんたちは見た目より優しいです（笑）」</blockquote></div>
-  </div>
-</div></section>
+<section id="voice"><div class="wrap"><div class="sh"><div class="k">VOICE</div><h2>社員の声</h2></div><div class="voices" id="voices"></div></div></section>
 
-<section style="padding-top:0"><div class="wrap"><div class="quiz">
-  <div class="h" style="margin-bottom:18px"><small>CHECK</small><h2>あなたに合う働き方は？（3問）</h2></div>
-  <div id="quiz"></div>
-  <div class="result" id="result"></div>
-</div></div></section>
+<section id="quiz" style="padding-top:0"><div class="wrap"><div class="quiz"><div><h2>あなたに合う<br>働き方は？</h2><p>3つの質問に答えると、向いている職種が分かります。応募フォームにも自動で反映されます。</p></div><div class="qq" id="qq"></div></div></div></section>
 
-<section id="req" style="padding-top:0"><div class="wrap">
-  <div class="h"><small>REQUIREMENTS</small><h2>募集要項</h2></div>
-  <div class="tabs" role="tablist" id="tabs"></div>
-  <table class="req" id="reqTable"></table>
-  <div style="margin-top:40px">
-    <div class="h" style="margin-bottom:8px"><small>FAQ</small><h2>よくある質問</h2></div>
-    <details><summary>体力に自信がなくても大丈夫ですか？</summary><p>重い機材は2人で運ぶ決まりです。最初の3か月は先輩と必ず一緒に動くので、少しずつ慣れていけます。</p></details>
-    <details><summary>運転免許は必要ですか？</summary><p>現場への移動で使うため、普通自動車免許（AT限定可）が必要です。入社後の取得でも相談できます。</p></details>
-    <details><summary>面接では何を聞かれますか？</summary><p>これまでの経験よりも、「どんな働き方をしたいか」をお聞きします。私服でお越しください。</p></details>
-  </div>
-</div></section>
+<section id="req" style="padding-top:0"><div class="wrap"><div class="sh"><div class="k">REQUIREMENTS</div><h2>募集要項</h2></div><div class="seg" id="reqTabs" style="margin-bottom:20px"></div><table class="req-table" id="reqTable"></table></div></section>
 
-<section class="form-sec" id="entry"><div class="wrap">
-  <div class="h" style="text-align:center"><small>ENTRY</small><h2>応募フォーム</h2><p style="color:var(--muted);margin:8px 0 0">履歴書は不要です。まずは気軽にお話ししましょう。</p></div>
-  <form class="form" id="form" novalidate>
-    <div class="steps"><div class="on"></div><div></div><div></div></div>
-    <div data-step="0">
-      <label>希望する職種<span class="req">必須</span></label>
-      <div class="choice" style="margin-bottom:16px"><label><input type="radio" name="job" value="設備スタッフ（正社員）" checked>設備スタッフ（正社員）</label><label><input type="radio" name="job" value="事務・受付（パート）">事務・受付（パート）</label></div>
-      <label>面接の希望<span class="req">必須</span></label>
-      <div class="choice"><label><input type="radio" name="style" value="会社に行って話したい" checked>会社で面接</label><label><input type="radio" name="style" value="オンラインで話したい">オンライン</label><label><input type="radio" name="style" value="まずは見学だけしたい">見学だけ</label></div>
-    </div>
-    <div data-step="1" hidden>
-      <label>お名前<span class="req">必須</span><input name="name" autocomplete="name" required><span class="err"></span></label>
-      <label>年齢<input name="age" type="number" min="15" max="80" inputmode="numeric"><span class="err"></span></label>
-      <label>電話番号<span class="req">必須</span><input name="tel" type="tel" autocomplete="tel" required placeholder="090-0000-0000"><span class="err"></span></label>
-      <label>メールアドレス<input name="mail" type="email" autocomplete="email"><span class="err"></span></label>
-    </div>
-    <div data-step="2" hidden>
-      <label>質問や伝えておきたいこと<textarea name="memo" rows="4" placeholder="例）平日の夕方なら電話に出られます"></textarea></label>
-      <div class="confirm" id="confirm"></div>
-    </div>
-    <div class="nav"><button type="button" class="back" id="back" hidden>戻る</button><button type="button" class="next" id="next">次へ</button></div>
-  </form>
-</div></section>
-<a class="apply sticky-apply" href="#entry">1分で応募する</a>
-<footer>© みどり設備株式会社（架空の会社です）</footer>
-
+<section class="entry" id="entry"><div class="wrap"><div class="sh" style="text-align:center"><div class="k">ENTRY</div><h2>応募フォーム</h2><p class="muted" style="margin-top:10px;font-size:14px">履歴書は不要です。まずは気軽にお話ししましょう。</p></div>
+  <form class="form" id="form" novalidate></form></div></section>
+<a class="btn btn-primary btn-lg sticky" href="#entry">1分で応募する</a>
+<footer>© MIDORI SETSUBI Co., Ltd.</footer>
 <script>
+  const $ = (id) => document.getElementById(id);
   // 数字のカウントアップ
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target);
-    const el = e.target, n = +el.dataset.n, unit = el.querySelector("em").outerHTML, t0 = performance.now();
-    const step = (t) => { const p = Math.min(1, (t - t0) / 900); el.innerHTML = Math.round(n * (1 - Math.pow(1 - p, 3))) + unit; if (p < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step); }), { threshold: .4 });
-  document.querySelectorAll("[data-n]").forEach((el) => { if (matchMedia("(prefers-reduced-motion: reduce)").matches || location.search.includes("thumb")) el.innerHTML = el.dataset.n + el.querySelector("em").outerHTML; else io.observe(el); });
-
+  const nio = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; nio.unobserve(e.target); const el = e.target, n = +el.dataset.n, u = el.querySelector("small").outerHTML, t0 = performance.now();
+    const step = (t) => { const p = Math.min(1, (t - t0) / 1100); el.innerHTML = Math.round(n * (1 - Math.pow(1 - p, 4))) + u; if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }), { threshold: .5 });
+  document.querySelectorAll("[data-n]").forEach((el) => (IS_THUMB || matchMedia("(prefers-reduced-motion: reduce)").matches ? (el.innerHTML = el.dataset.n + el.querySelector("small").outerHTML) : nio.observe(el)));
+  // 1日の流れ
+  const DAY = [["7:50", "出社・朝礼", "今日の現場と担当を確認し、部品と工具を車に積み込みます。"], ["9:00", "1件目：キッチンの水漏れ修理", "先輩と2人で訪問。今日は部品の交換を任されました。"], ["11:30", "2件目：給湯器の点検", "点検の手順を、チェックリストを見ながら確認します。"], ["12:30", "お昼休み", "1時間しっかり休憩。現場近くの定食屋に寄ることも。"], ["13:30", "3件目：エアコンの取り付け", "夏前は取り付けの依頼が増える時期です。"], ["16:30", "帰社・報告", "スマホで作業報告を入力して、翌日の準備をします。"], ["17:00", "退社", "ほとんど定時。週2回はジムに通っています。"]];
+  const half = Math.ceil(DAY.length / 2);
+  $("dayList").innerHTML = [DAY.slice(0, half), DAY.slice(half)].map((g) => `<div>${g.map(([t, h, p]) => `<div class="t"><time>${t}</time><span class="rail"></span><div class="c"><h3>${h}</h3><p>${p}</p></div></div>`).join("")}</div>`).join("");
+  // 社員の声
+  const V = [["高田 健太", "入社2年目 ・ 前職 飲食店", "#0e7a4f", "工具の名前も分からないまま入社しましたが、半年で一人で現場を任されるようになりました。お客さまに「助かった」と言われるのが一番うれしいです。", "未経験入社"], ["森本 真司", "入社5年目 ・ 二児の父", "#2563c9", "子どもの行事の日は休みを取りやすい会社です。会社の費用で資格を3つ取り、そのたびに給料も上がりました。", "資格取得"], ["原田 明美", "入社3年目 ・ 事務", "#b25e09", "パートで入り、今は正社員として受付と予定の管理をしています。職人さんたちは見た目より、ずっと優しいです。", "パートから正社員"]];
+  $("voices").innerHTML = V.map(([n, r, c, q, t]) => `<div class="voice"><div class="who"><span class="avatar av" style="background:${c}">${n[0]}</span><div><b>${n}</b><span>${r}</span></div></div><blockquote>「${q}」</blockquote><span class="badge badge-accent tag">${t}</span></div>`).join("");
   // 適性チェック
-  const Q = [["体を動かす仕事と、座ってする仕事、どちらが好き？", ["体を動かしたい", "座ってしたい", "どちらも"]], ["人と話すのは？", ["得意", "ふつう", "少し苦手"]], ["働く時間の希望は？", ["フルタイム", "短い時間がいい"]]];
+  const Q = [["体を動かす仕事と、座ってする仕事、どちらが好きですか？", ["体を動かしたい", "座ってしたい", "どちらでも"]], ["人と話すのは得意ですか？", ["得意", "ふつう", "少し苦手"]], ["希望する働き方は？", ["フルタイム", "短時間がいい"]]];
   const ans = [];
-  document.getElementById("quiz").innerHTML = Q.map(([q, o], i) => `<div class="q"><p>Q${i + 1}. ${q}</p><div class="opts">${o.map((x, j) => `<button type="button" data-q="${i}" data-a="${j}" aria-pressed="false">${x}</button>`).join("")}</div></div>`).join("");
-  document.querySelectorAll(".q button").forEach((b) => (b.onclick = () => {
-    const i = +b.dataset.q; ans[i] = +b.dataset.a;
-    document.querySelectorAll(`.q button[data-q="${i}"]`).forEach((x) => x.setAttribute("aria-pressed", x === b));
-    if (ans.filter((x) => x !== undefined).length === Q.length) {
-      const office = ans[0] === 1 || ans[2] === 1;
-      const r = document.getElementById("result"); r.style.display = "block";
-      r.innerHTML = office ? `<b>おすすめ：事務・受付（パート）</b><p style="margin:6px 0 0">お客さまからの電話を受けて、職人さんの予定を組む「会社の司令塔」です。週3日・1日5時間から始められます。</p>`
-        : `<b>おすすめ：設備スタッフ（正社員）</b><p style="margin:6px 0 0">先輩と一緒に現場を回りながら、技術を身につけていく仕事です。${ans[1] === 2 ? "話すのが苦手でも、最初は先輩がお客さま対応をするので大丈夫です。" : "お客さまと話すのが好きな人に向いています。"}</p>`;
-      document.querySelector(`input[value="${office ? "事務・受付（パート）" : "設備スタッフ（正社員）"}"]`).checked = true;
+  function drawQuiz() {
+    $("qq").innerHTML = Q.map(([q, o], i) => `<div><p>Q${i + 1}. ${q}</p><div class="opts">${o.map((x, j) => `<button type="button" data-q="${i}" data-a="${j}" aria-pressed="${ans[i] === j}">${x}</button>`).join("")}</div></div>`).join("") + `<div class="res ${ans.filter((x) => x !== undefined).length === 3 ? "on" : ""}" id="res"></div>`;
+    $("qq").querySelectorAll("button").forEach((b) => (b.onclick = () => { ans[+b.dataset.q] = +b.dataset.a; drawQuiz(); }));
+    if (ans.filter((x) => x !== undefined).length === 3) {
+      const office = ans[0] === 1 || ans[2] === 1; job = office ? 1 : 0;
+      $("res").innerHTML = office ? `おすすめは <b>事務・受付（パート）</b> です。お客さまからの電話を受け、職人の予定を組む「会社の司令塔」。週3日・1日5時間から始められます。` : `おすすめは <b>設備スタッフ（正社員）</b> です。先輩と現場を回りながら技術を身につけます。${ans[1] === 2 ? "話すのが苦手でも、最初は先輩がお客さま対応をするので安心です。" : "お客さまと話すのが好きな方に向いています。"}`;
+      drawForm();
     }
-  }));
-
-  // 募集要項
-  const REQ = {
-    "設備スタッフ（正社員）": [["仕事内容", "住宅の給排水設備・空調設備の取り付け、修理、点検"], ["給与", "月給 24万円〜38万円（経験・資格による）※試用期間3か月は月給22万円"], ["勤務時間", "8:00〜17:00（休憩1時間）"], ["休日", "土日・祝日（繁忙期は月1回土曜出勤あり）、夏季・年末年始休暇　年間118日"], ["待遇", "社会保険完備、資格取得費用の全額負担、作業着支給、賞与年2回（昨年実績 計3.2か月分）"], ["応募資格", "普通自動車免許（AT限定可）。経験・学歴は問いません"]],
-    "事務・受付（パート）": [["仕事内容", "電話・メールの受付、職人さんの予定管理、見積書・請求書の作成補助"], ["給与", "時給 1,150円〜1,300円"], ["勤務時間", "9:00〜15:00 の間で、1日4〜5時間（相談できます）"], ["休日", "土日・祝日。週3日〜OK"], ["待遇", "交通費支給、正社員への登用あり（実績あり）"], ["応募資格", "パソコンで文字入力ができる方"]],
-  };
-  const tabs = document.getElementById("tabs");
-  Object.keys(REQ).forEach((k, i) => { const b = document.createElement("button"); b.role = "tab"; b.textContent = k; b.setAttribute("aria-selected", i === 0); b.onclick = () => { tabs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", x === b)); showReq(k); }; tabs.appendChild(b); });
-  const showReq = (k) => (document.getElementById("reqTable").innerHTML = REQ[k].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join(""));
-  showReq(Object.keys(REQ)[0]);
-
-  // 応募フォーム（3ステップ）
-  let step = 0; const form = document.getElementById("form");
-  const show = () => {
-    form.querySelectorAll("[data-step]").forEach((s) => (s.hidden = +s.dataset.step !== step));
-    form.querySelectorAll(".steps div").forEach((d, i) => d.classList.toggle("on", i <= step));
-    document.getElementById("back").hidden = step === 0;
-    document.getElementById("next").textContent = step === 2 ? "この内容で応募する（見本）" : "次へ";
-    if (step === 2) { const f = new FormData(form); const esc = (s) => String(s || "-").replace(/</g, "&lt;");
-      document.getElementById("confirm").innerHTML = `<p style="font-weight:700;margin:0 0 8px">入力内容の確認</p><dl><dt>職種</dt><dd>${esc(f.get("job"))}</dd><dt>面接</dt><dd>${esc(f.get("style"))}</dd><dt>お名前</dt><dd>${esc(f.get("name"))}</dd><dt>電話</dt><dd>${esc(f.get("tel"))}</dd><dt>メール</dt><dd>${esc(f.get("mail"))}</dd></dl>`; }
-  };
-  function check() {
-    if (step !== 1) return true; let ok = true;
-    const set = (name, msg) => { const el = form.elements[name], err = el.parentElement.querySelector(".err"); err.textContent = msg; if (msg) ok = false; };
-    set("name", form.elements.name.value.trim() ? "" : "お名前を入れてください");
-    set("tel", /^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(form.elements.tel.value.trim()) ? "" : "電話番号の形が正しくないようです（例：090-0000-0000）");
-    set("mail", !form.elements.mail.value || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.elements.mail.value) ? "" : "メールアドレスの形が正しくないようです");
-    set("age", "");
-    return ok;
   }
-  document.getElementById("next").onclick = () => {
-    if (!check()) return;
-    if (step < 2) { step++; show(); return; }
-    form.innerHTML = `<div style="text-align:center;padding:20px 0"><div style="font-size:44px">🎉</div><h3>ご応募ありがとうございます</h3><p style="color:var(--muted)">2営業日以内に、採用担当からお電話します。<br>（見本のため実際には送信されません。本番では担当者のメールやLINEに通知され、応募者の一覧表にも自動で追加されます）</p></div>`;
-  };
-  document.getElementById("back").onclick = () => { step--; show(); };
+  // 募集要項
+  const JOBS = ["設備スタッフ（正社員）", "事務・受付（パート）"];
+  const REQ = [[["仕事内容", "住宅の給排水設備・空調設備の取り付け、修理、点検"], ["給与", "月給 24万〜38万円（経験・資格により決定）<br><span class='muted'>試用期間3か月は月給22万円</span>"], ["勤務時間", "8:00〜17:00（休憩60分）"], ["休日", "土日祝、夏季・年末年始休暇（年間休日118日）<br><span class='muted'>繁忙期は月1回程度の土曜出勤あり</span>"], ["待遇", "社会保険完備、資格取得費用の全額負担、作業着支給、賞与年2回（昨年実績 計3.2か月分）"], ["応募資格", "普通自動車免許（AT限定可）。経験・学歴は問いません"]],
+    [["仕事内容", "電話・メールの受付、職人の予定管理、見積書・請求書の作成補助"], ["給与", "時給 1,150〜1,300円"], ["勤務時間", "9:00〜15:00 のうち1日4〜5時間（相談可）"], ["休日", "土日祝。週3日から勤務可"], ["待遇", "交通費支給、正社員への登用制度あり（実績あり）"], ["応募資格", "パソコンで文字入力ができる方"]]];
+  let job = 0, reqTab = 0;
+  function drawReq() { $("reqTabs").innerHTML = JOBS.map((j, i) => `<button aria-pressed="${i === reqTab}">${j}</button>`).join(""); $("reqTabs").querySelectorAll("button").forEach((b, i) => (b.onclick = () => { reqTab = i; drawReq(); })); $("reqTable").innerHTML = REQ[reqTab].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join(""); }
+  // 応募フォーム（3ステップ）
+  const F = { style: "会社で面接", name: "", age: "", tel: "", mail: "", memo: "" }; let step = 0;
+  const STEPS = ["希望", "連絡先", "確認"];
+  function drawForm() {
+    const f = $("form"), e = fmt.esc;
+    const bar = `<div class="steps">${STEPS.map((s, i) => `<div class="${i <= step ? "on" : ""}"><i></i><span>${i + 1}. ${s}</span></div>`).join("")}</div>`;
+    let body = "";
+    if (step === 0) body = `<div class="stack"><div class="field"><span class="label">希望する職種</span><div class="stack-sm">${JOBS.map((j, i) => `<button type="button" class="choice" data-job="${i}" aria-pressed="${i === job}">${icon(i ? "clipboard" : "tool")}${j}</button>`).join("")}</div></div>
+      <div class="field"><span class="label">面接の形式</span><div class="row">${["会社で面接", "オンライン面接", "まずは見学だけ"].map((s) => `<button type="button" class="choice" style="flex:1;justify-content:center" data-style="${s}" aria-pressed="${s === F.style}">${s}</button>`).join("")}</div></div></div>`;
+    if (step === 1) body = `<div class="stack"><label class="field"><span class="label">お名前<span class="req">必須</span></span><input class="input" data-f="name" value="${e(F.name)}" autocomplete="name"><span class="error"></span></label>
+      <label class="field"><span class="label">年齢</span><input class="input" data-f="age" value="${e(F.age)}" inputmode="numeric" style="max-width:120px"><span class="error"></span></label>
+      <label class="field"><span class="label">電話番号<span class="req">必須</span></span><input class="input" data-f="tel" type="tel" value="${e(F.tel)}" autocomplete="tel" placeholder="090-0000-0000"><span class="error"></span></label>
+      <label class="field"><span class="label">メールアドレス</span><input class="input" data-f="mail" type="email" value="${e(F.mail)}" autocomplete="email"><span class="error"></span></label></div>`;
+    if (step === 2) body = `<div class="stack"><dl class="confirm"><dt>職種</dt><dd>${JOBS[job]}</dd><dt>面接</dt><dd>${F.style}</dd><dt>お名前</dt><dd>${e(F.name)}</dd><dt>年齢</dt><dd>${e(F.age) || "—"}</dd><dt>電話番号</dt><dd>${e(F.tel)}</dd><dt>メール</dt><dd>${e(F.mail) || "—"}</dd></dl>
+      <label class="field"><span class="label">伝えておきたいこと（任意）</span><textarea class="textarea" data-f="memo" rows="3" placeholder="例：平日の夕方なら電話に出られます">${e(F.memo)}</textarea></label></div>`;
+    f.innerHTML = bar + body + `<div class="row" style="margin-top:24px">${step ? `<button type="button" class="btn btn-secondary btn-lg" id="back">戻る</button>` : ""}<button type="button" class="btn btn-primary btn-lg" style="flex:1" id="next">${step === 2 ? "この内容で応募する" : "次へ"}</button></div>`;
+    f.querySelectorAll("[data-job]").forEach((b) => (b.onclick = () => { job = +b.dataset.job; drawForm(); }));
+    f.querySelectorAll("[data-style]").forEach((b) => (b.onclick = () => { F.style = b.dataset.style; drawForm(); }));
+    f.querySelectorAll("[data-f]").forEach((el) => (el.oninput = () => (F[el.dataset.f] = el.value)));
+    if ($("back")) $("back").onclick = () => { step--; drawForm(); };
+    $("next").onclick = () => {
+      if (step === 1) { let ok = true; const set = (k, msg) => { const el = f.querySelector(`[data-f="${k}"]`); el.setAttribute("aria-invalid", msg ? "true" : "false"); el.parentElement.querySelector(".error").textContent = msg; if (msg) ok = false; };
+        set("name", F.name.trim() ? "" : "お名前を入力してください"); set("tel", /^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(F.tel.trim()) ? "" : "電話番号の形式をご確認ください（例：090-0000-0000）");
+        set("mail", !F.mail || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.mail) ? "" : "メールアドレスの形式をご確認ください"); set("age", !F.age || (+F.age >= 15 && +F.age <= 80) ? "" : "15〜80の数字で入力してください"); if (!ok) return; }
+      if (step < 2) { step++; drawForm(); return; }
+      f.innerHTML = `<div style="text-align:center;padding:20px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--mint);color:var(--accent);display:grid;place-items:center;margin:0 auto 16px">${icon("check", "i-lg")}</div><h3 style="font-size:20px">ご応募ありがとうございます</h3><p class="muted" style="margin-top:12px;font-size:14px;line-height:1.9">${fmt.esc(F.name)} 様<br>2営業日以内に、採用担当の原田からお電話します。</p></div>`;
+    };
+  }
+  drawQuiz(); drawReq(); drawForm();
 </script>
 </body>
 </html>

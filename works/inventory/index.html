@@ -3,116 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>在庫・発注かんたん管理 | 洋食屋 つばめ</title>
+<title>在庫・発注｜洋食 つばめ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/base.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ui.css">
 <style>
-  :root { --bg: #f4f5f2; --panel: #fff; --ink: #1f241e; --muted: #687163; --line: #e0e4dc; --b: #3f6212; --b-soft: #eef5e1; --warn: #b45309; --warn-soft: #fff4e2; --ng: #b91c1c; --ng-soft: #fdeaea; }
-  body { background: var(--bg); color: var(--ink); }
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 60px; }
-  h1 { font-size: 22px; margin: 0; } .lead { color: var(--muted); margin: 4px 0 14px; font-size: 14px; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
-  @media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
-  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; } .kpi span { font-size: 12px; color: var(--muted); } .kpi b { display: block; font-size: 24px; }
-  .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
-  @media (max-width: 980px) { .cols { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; min-width: 0; }
-  .card h2 { font-size: 15px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .card h2 small { font-weight: 400; color: var(--muted); font-size: 12px; }
-  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-  .filters button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
-  .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
-  th { text-align: left; font-size: 12px; color: var(--muted); padding: 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  td { padding: 7px 6px; border-bottom: 1px solid var(--bg); vertical-align: middle; }
-  td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .stepper button { border: 0; background: var(--bg); width: 32px; height: 32px; cursor: pointer; font-size: 16px; }
-  .stepper input { width: 52px; border: 0; text-align: center; font-size: 15px; font-weight: 700; padding: 0; height: 32px; }
-  .gauge { width: 80px; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; }
-  .gauge i { display: block; height: 100%; border-radius: 99px; }
-  .pill { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 2px 8px; white-space: nowrap; }
-  .pill.ng { background: var(--ng-soft); color: var(--ng); } .pill.warn { background: var(--warn-soft); color: var(--warn); } .pill.ok { background: var(--b-soft); color: var(--b); }
-  .sup { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
-  .sup h3 { margin: 0 0 4px; font-size: 14px; display: flex; justify-content: space-between; }
-  .sup .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-  .sup ul { margin: 0 0 8px; padding-left: 18px; font-size: 14px; }
-  .msg { white-space: pre-wrap; font-size: 12px; background: var(--bg); border-radius: 10px; padding: 10px; display: none; }
-  .msg.on { display: block; }
-  .btn { border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 13px; background: var(--b); color: #fff; }
-  .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
-  .row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 99px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  :root { --accent: #5c7a1f; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; background: var(--surface); }
+  .stepper button { width: 32px; height: 32px; border: 0; background: var(--gray-50); cursor: pointer; display: grid; place-items: center; color: var(--text-2); } .stepper button:hover { background: var(--gray-100); }
+  .stepper input { width: 56px; height: 32px; border: 0; text-align: center; font-family: var(--font-num); font-weight: 700; font-size: 14px; outline: none; }
+  .gauge { display: inline-block; width: 72px; height: 6px; background: var(--sunken); border-radius: 99px; overflow: hidden; vertical-align: middle; margin-right: 8px; } .gauge i { display: block; height: 100%; border-radius: 99px; }
+  .sup { border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
+  .sup-h { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--gray-100); }
+  .sup-h .ic { width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+  .sup-h b { display: block; } .sup-h small { color: var(--text-3); font-size: 12px; }
+  .sup ul { list-style: none; margin: 0; padding: 6px 16px; } .sup li { display: flex; justify-content: space-between; padding: 7px 0; font-size: 13.5px; border-bottom: 1px dashed var(--gray-150); } .sup li:last-child { border: 0; }
+  .sup li b { font-family: var(--font-num); }
+  .sup-f { display: flex; gap: 8px; padding: 12px 16px; background: var(--surface-2); border-top: 1px solid var(--gray-100); align-items: center; }
+  .msg { white-space: pre-wrap; font-size: 12.5px; background: var(--gray-50); padding: 12px 16px; border-top: 1px solid var(--gray-100); display: none; font-family: var(--font); line-height: 1.7; } .msg.on { display: block; }
+  .grid2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; } @media (max-width: 1440px) { .grid2 { grid-template-columns: 1fr; } .orders { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); } .orders > .row { grid-column: 1 / -1; } }
+  .orders { display: grid; gap: 12px; align-items: start; }
+  .table td { white-space: nowrap; }
+  .ordered { opacity: .55; }
 </style>
 </head>
-<body>
-<script src="../../assets/site.js" data-work="inventory"></script>
-<div class="wrap">
-  <h1>在庫・発注かんたん管理</h1>
-  <p class="lead">洋食屋 つばめ（架空）。閉店後に今ある数を ＋/− で入れるだけで、足りなくなる食材と「どこに・何を・いくつ頼むか」が自動で分かります。発注のメッセージもそのまま送れる形で作ります。</p>
-  <div class="kpis"><div class="kpi"><span>すぐ発注が必要</span><b id="k1" style="color:var(--ng)"></b></div><div class="kpi"><span>そろそろ発注</span><b id="k2" style="color:var(--warn)"></b></div><div class="kpi"><span>今回の発注金額（見込み）</span><b id="k3"></b></div><div class="kpi"><span>在庫の金額</span><b id="k4"></b></div></div>
-  <div class="cols">
-    <div class="card"><h2>今日の在庫 <small>数を直すと、右の発注リストがすぐ変わります</small></h2>
-      <div class="filters" id="filters"></div>
-      <div class="scroll"><table id="tbl"></table></div>
-      <div class="row-btns" style="margin-top:10px"><button class="btn ghost" id="reset">見本データに戻す</button></div>
-    </div>
-    <div class="card"><h2>発注リスト <small>仕入れ先ごと</small></h2><div id="orders"></div></div>
-  </div>
+<body data-work="inventory">
+<script src="../../assets/site.js"></script>
+<script src="../../assets/ui.js"></script>
+<div class="app">
+  <aside class="app-side">
+    <div class="app-brand"><span class="mark">燕</span><div>洋食 つばめ<small>在庫・発注</small></div></div>
+    <div class="nav-label">毎日</div>
+    <button class="nav-item" data-v="stock" aria-current="page" data-icon="box">棚卸しと発注</button>
+    <div class="nav-label">設定</div>
+    <button class="nav-item" data-v="supp" data-icon="truck">仕入れ先</button>
+    <div class="app-user"><span class="avatar" style="background:var(--accent)">燕</span><div><b>燕 拓海</b>料理長</div></div>
+  </aside>
+  <main class="app-main"><div class="app-top"><div><div class="crumb" id="crumb"></div><h1 id="title"></h1></div><span class="spacer"></span><span class="row" id="acts"></span></div><div class="app-content" id="view"></div></main>
 </div>
-<div class="toast" id="toast" role="status"></div>
 <script>
-  // name, 分類, 単位, 1日に使う量, 最低限ほしい日数, 仕入れ先, 単価, 1回の発注単位
-  const SUP = { "森野青果": { how: "LINE", lead: 1, note: "前日17時までの注文で翌朝届く" }, "つばさ精肉": { how: "電話", lead: 2, note: "火・金の配送" }, "みなと酒販": { how: "FAX", lead: 3, note: "週1回 水曜配送" }, "業務スーパー（自分で買う）": { how: "買い出し", lead: 0, note: "" } };
-  const BASE = [
-    ["玉ねぎ", "野菜", "kg", 3, 3, "森野青果", 260, 10, 14], ["にんじん", "野菜", "kg", 1.2, 3, "森野青果", 300, 5, 8], ["じゃがいも", "野菜", "kg", 2, 3, "森野青果", 280, 10, 2],
-    ["キャベツ", "野菜", "玉", 2, 2, "森野青果", 180, 6, 12], ["トマト", "野菜", "kg", 1, 2, "森野青果", 700, 4, 1],
-    ["牛ひき肉", "肉・魚", "kg", 2.5, 2, "つばさ精肉", 1600, 5, 3], ["豚ロース", "肉・魚", "kg", 1.5, 2, "つばさ精肉", 1800, 5, 6], ["鶏もも肉", "肉・魚", "kg", 2, 2, "つばさ精肉", 1100, 5, 12], ["えび", "肉・魚", "kg", 0.5, 3, "つばさ精肉", 3200, 2, 3.5],
-    ["卵", "乳製品・卵", "個", 40, 2, "業務スーパー（自分で買う）", 25, 60, 150], ["牛乳", "乳製品・卵", "L", 3, 2, "業務スーパー（自分で買う）", 220, 12, 10], ["バター", "乳製品・卵", "kg", 0.3, 4, "業務スーパー（自分で買う）", 1900, 2, 2],
-    ["デミグラスソース", "調味料", "缶", 0.5, 6, "みなと酒販", 1400, 6, 5], ["赤ワイン（料理用）", "調味料", "本", 0.3, 7, "みなと酒販", 900, 6, 4], ["生ビール樽", "飲み物", "樽", 0.4, 5, "みなと酒販", 9800, 2, 3],
-  ];
-  const KEY = "pf-inventory-v1";
-  const fresh = () => BASE.map(([name, cat, unit, use, days, sup, price, lot, stock]) => ({ name, cat, unit, use, days, sup, price, lot, stock }));
-  let I = store.get(KEY, null) || fresh();
-  const save = () => store.set(KEY, I);
-  let cat = "すべて";
-  const $ = (id) => document.getElementById(id);
-  const yen = (n) => "¥" + Math.round(n).toLocaleString("ja-JP");
-  // あと何日もつか → 仕入れ先の届く日数より短ければ「すぐ発注」
-  const state = (x) => { const left = x.stock / x.use, need = SUP[x.sup].lead + 1; return { left, cls: left <= need ? "ng" : left <= need + x.days ? "warn" : "ok" }; };
-  const orderQty = (x) => { const target = x.use * (SUP[x.sup].lead + x.days + 3), lack = target - x.stock; return lack <= 0 ? 0 : Math.ceil(lack / x.lot) * x.lot; };
-  function draw() {
-    const cats = ["すべて", ...new Set(I.map((x) => x.cat))];
-    $("filters").innerHTML = cats.map((c) => `<button type="button" aria-pressed="${c === cat}">${c}</button>`).join("");
-    $("filters").querySelectorAll("button").forEach((b) => (b.onclick = () => { cat = b.textContent; draw(); }));
-    $("tbl").innerHTML = `<thead><tr><th>食材</th><th>今の数</th><th>1日に使う量</th><th>あと何日もつか</th><th>状態</th></tr></thead><tbody>${I.map((x, i) => ({ x, i })).filter(({ x }) => cat === "すべて" || x.cat === cat).map(({ x, i }) => { const s = state(x), pct = Math.min(100, (s.left / 7) * 100);
-      return `<tr><td><b>${x.name}</b><br><small style="color:var(--muted)">${x.sup}</small></td><td><span class="stepper"><button type="button" data-i="${i}" data-d="-1" aria-label="減らす">−</button><input data-i="${i}" value="${x.stock}" inputmode="decimal" aria-label="${x.name}の数"><button type="button" data-i="${i}" data-d="1" aria-label="増やす">＋</button></span> ${x.unit}</td><td class="n">${x.use}${x.unit}</td><td class="n"><span class="gauge"><i style="width:${pct}%;background:var(--${s.cls === "ok" ? "b" : s.cls})"></i></span> ${s.left.toFixed(1)}日</td><td><span class="pill ${s.cls}">${{ ng: "すぐ発注", warn: "そろそろ", ok: "十分" }[s.cls]}</span></td></tr>`; }).join("")}</tbody>`;
-    $("tbl").querySelectorAll("button[data-d]").forEach((b) => (b.onclick = () => { const x = I[+b.dataset.i], step = x.unit === "個" ? 10 : x.unit === "kg" || x.unit === "L" ? 0.5 : 1; x.stock = Math.max(0, +(x.stock + step * +b.dataset.d).toFixed(1)); save(); draw(); }));
-    $("tbl").querySelectorAll("input").forEach((f) => (f.onchange = () => { I[+f.dataset.i].stock = Math.max(0, parseFloat(f.value) || 0); save(); draw(); }));
-    drawOrders();
+  const $ = (id) => document.getElementById(id), e = fmt.esc;
+  const SUP = { "森野青果": { how: "LINE", lead: 1, note: "前日17時までの注文で翌朝着", ic: "leaf" }, "つばさ精肉": { how: "電話", lead: 2, note: "火・金の配送", ic: "tag" }, "みなと酒販": { how: "FAX", lead: 3, note: "毎週水曜の配送", ic: "truck" }, "業務スーパー": { how: "買い出し", lead: 0, note: "自分で買いに行く", ic: "store" } };
+  const BASE = [["玉ねぎ", "野菜", "kg", 3, 3, "森野青果", 260, 10, 14], ["にんじん", "野菜", "kg", 1.2, 3, "森野青果", 300, 5, 8], ["じゃがいも", "野菜", "kg", 2, 3, "森野青果", 280, 10, 2], ["キャベツ", "野菜", "玉", 2, 2, "森野青果", 180, 6, 12], ["トマト", "野菜", "kg", 1, 2, "森野青果", 700, 4, 1],
+    ["牛ひき肉", "肉・魚", "kg", 2.5, 2, "つばさ精肉", 1600, 5, 3], ["豚ロース", "肉・魚", "kg", 1.5, 2, "つばさ精肉", 1800, 5, 6], ["鶏もも肉", "肉・魚", "kg", 2, 2, "つばさ精肉", 1100, 5, 12], ["えび", "肉・魚", "kg", .5, 3, "つばさ精肉", 3200, 2, 3.5],
+    ["卵", "乳製品・卵", "個", 40, 2, "業務スーパー", 25, 60, 150], ["牛乳", "乳製品・卵", "L", 3, 2, "業務スーパー", 220, 12, 10], ["バター", "乳製品・卵", "kg", .3, 4, "業務スーパー", 1900, 2, 2],
+    ["デミグラスソース", "調味料", "缶", .5, 6, "みなと酒販", 1400, 6, 5], ["赤ワイン（料理用）", "調味料", "本", .3, 7, "みなと酒販", 900, 6, 4], ["生ビール樽", "飲み物", "樽", .4, 5, "みなと酒販", 9800, 2, 3]];
+  const KEY = "pf2-inventory";
+  const fresh = () => ({ items: BASE.map(([name, cat, unit, use, days, sup, price, lot, stock]) => ({ name, cat, unit, use, days, sup, price, lot, stock })), ordered: {} });
+  let S = store.get(KEY, null) || fresh(); const save = () => store.set(KEY, S);
+  const state = (x) => { const left = x.stock / x.use, need = SUP[x.sup].lead + 1; return { left, lv: left <= need ? "danger" : left <= need + x.days ? "warning" : "success" }; };
+  const qty = (x) => { const target = x.use * (SUP[x.sup].lead + x.days + 3), lack = target - x.stock; return lack <= 0 ? 0 : Math.ceil(lack / x.lot) * x.lot; };
+  const LBL = { danger: "至急", warning: "そろそろ", success: "十分" };
+  let view = "stock", cat = "すべて";
+  function go(v) { view = v; document.querySelectorAll(".nav-item").forEach((n) => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")); render(); }
+  document.querySelectorAll(".nav-item").forEach((n) => (n.onclick = () => go(n.dataset.v)));
+  function render() { (view === "stock" ? stock : supp)(); fillIcons(); }
+  function stock() {
+    $("crumb").textContent = fmt.jdate(new Date()) + " ・ 閉店後"; $("title").textContent = "棚卸しと発注";
+    $("acts").innerHTML = `<button class="btn btn-secondary" id="reset"><span data-icon="refresh"></span>見本に戻す</button>`;
+    const I = S.items, cats = ["すべて", ...new Set(I.map((x) => x.cat))];
+    const by = {}; I.forEach((x) => { const q = qty(x), s = state(x); if (q && s.lv !== "success") (by[x.sup] ??= []).push({ x, q, s }); });
+    const total = Object.entries(by).filter(([k]) => !S.ordered[k]).flatMap(([, v]) => v).reduce((a, o) => a + o.q * o.x.price, 0);
+    $("view").innerHTML = `<div class="stack"><div class="kpis">
+      <div class="card kpi"><div class="k-label" data-icon="alert">至急発注</div><div class="k-value" style="color:var(--danger)">${I.filter((x) => state(x).lv === "danger").length}<small>品</small></div><div class="k-foot">届くまでに切れる見込み</div></div>
+      <div class="card kpi"><div class="k-label" data-icon="clock">そろそろ発注</div><div class="k-value" style="color:var(--warning)">${I.filter((x) => state(x).lv === "warning").length}<small>品</small></div><div class="k-foot">数日以内に発注</div></div>
+      <div class="card kpi"><div class="k-label" data-icon="wallet">未発注の金額</div><div class="k-value">${fmt.yen(total)}</div><div class="k-foot">発注リストの合計</div></div>
+      <div class="card kpi"><div class="k-label" data-icon="box">在庫の金額</div><div class="k-value">${fmt.yen(I.reduce((a, x) => a + x.stock * x.price, 0))}</div><div class="k-foot">${I.length}品目</div></div></div>
+      <div class="grid2"><div class="card"><div class="card-head"><div class="seg" id="cats">${cats.map((c) => `<button aria-pressed="${c === cat}">${c}</button>`).join("")}</div><span class="sub">数を直すと右の発注リストが変わります</span></div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>食材</th><th>今の在庫</th><th class="r">1日の使用量</th><th>あと何日もつか</th><th>状態</th></tr></thead><tbody>
+        ${I.map((x, i) => ({ x, i })).filter(({ x }) => cat === "すべて" || x.cat === cat).map(({ x, i }) => { const s = state(x); return `<tr><td><b>${x.name}</b><div class="muted">${x.sup}</div></td><td><span class="stepper"><button data-i="${i}" data-d="-1" aria-label="減らす">${icon("minus", "i-sm")}</button><input data-i="${i}" value="${x.stock}" inputmode="decimal" aria-label="${x.name}の在庫"><button data-i="${i}" data-d="1" aria-label="増やす">${icon("plus", "i-sm")}</button></span> <span class="muted">${x.unit}</span></td><td class="r">${x.use}${x.unit}</td><td class="num"><span class="gauge"><i style="width:${Math.min(100, (s.left / 8) * 100)}%;background:var(--${s.lv})"></i></span>${s.left.toFixed(1)}日</td><td><span class="badge badge-${s.lv}"><span class="dot"></span>${LBL[s.lv]}</span></td></tr>`; }).join("")}</tbody></table></div></div>
+      <div class="orders"><div class="row"><b style="font-size:15px">発注リスト</b><span class="muted">仕入れ先ごと</span></div>
+        ${Object.keys(by).length ? Object.entries(by).map(([k, list]) => { const sp = SUP[k], sum = list.reduce((a, o) => a + o.q * o.x.price, 0), done = S.ordered[k];
+          const d = new Date(), msg = sp.how === "買い出し" ? `【買い出しメモ ${d.getMonth() + 1}/${d.getDate()}】\n` + list.map((o) => `□ ${o.x.name}　${o.q}${o.x.unit}`).join("\n") : `${k} 様\nいつもお世話になっております。洋食つばめです。\n下記の発注をお願いいたします。\n\n` + list.map((o) => `・${o.x.name}　${o.q}${o.x.unit}`).join("\n") + `\n\nよろしくお願いいたします。`;
+          return `<div class="sup ${done ? "ordered" : ""}"><div class="sup-h"><span class="ic">${icon(sp.ic)}</span><div style="flex:1"><b>${k}</b><small>${sp.how}${sp.lead ? ` ・ 届くまで${sp.lead}日` : ""} ・ ${sp.note}</small></div><b class="num">${fmt.yen(sum)}</b></div>
+            <ul>${list.map((o) => `<li><span>${o.x.name}${o.s.lv === "danger" ? ' <span class="badge badge-danger">至急</span>' : ""}</span><b>${o.q}${o.x.unit}</b></li>`).join("")}</ul>
+            <div class="msg" data-msg>${e(msg)}</div>
+            <div class="sup-f">${done ? `<span class="badge badge-success">${icon("check", "i-sm")}発注済み</span><span class="spacer"></span><button class="btn btn-ghost btn-sm" data-undo="${k}">取り消す</button>` : `<button class="btn btn-primary btn-sm" data-copy>${icon("copy", "i-sm")}${sp.how === "買い出し" ? "メモをコピー" : sp.how + "用の文面をコピー"}</button><button class="btn btn-ghost btn-sm" data-show>文面を見る</button><span class="spacer"></span><button class="btn btn-secondary btn-sm" data-done="${k}">発注済みにする</button>`}</div></div>`; }).join("") : `<div class="card"><div class="empty">${icon("check")}<b>今日は発注の必要はありません</b></div></div>`}</div></div></div>`;
+    $("cats").querySelectorAll("button").forEach((b) => (b.onclick = () => { cat = b.textContent; render(); }));
+    $("view").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { const x = S.items[+b.dataset.i], st = x.unit === "個" ? 10 : ["kg", "L"].includes(x.unit) ? .5 : 1; x.stock = Math.max(0, +(x.stock + st * +b.dataset.d).toFixed(1)); delete S.ordered[x.sup]; save(); render(); }));
+    $("view").querySelectorAll("input[data-i]").forEach((f) => (f.onchange = () => { const v = parseFloat(f.value); if (isNaN(v) || v < 0) { toast("0以上の数を入力してください", "error"); render(); return; } const x = S.items[+f.dataset.i]; x.stock = v; delete S.ordered[x.sup]; save(); render(); }));
+    $("view").querySelectorAll(".sup").forEach((el) => { const m = el.querySelector("[data-msg]");
+      el.querySelector("[data-show]")?.addEventListener("click", () => m.classList.toggle("on"));
+      el.querySelector("[data-copy]")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(m.textContent); toast("コピーしました。LINEやメールに貼り付けて送れます"); } catch { m.classList.add("on"); toast("文面を選択してコピーしてください", "error"); } }); });
+    $("view").querySelectorAll("[data-done]").forEach((b) => (b.onclick = () => { S.ordered[b.dataset.done] = true; save(); render(); toast(`${b.dataset.done}を発注済みにしました`); }));
+    $("view").querySelectorAll("[data-undo]").forEach((b) => (b.onclick = () => { delete S.ordered[b.dataset.undo]; save(); render(); }));
+    $("reset").onclick = async () => { if (await ask("見本データに戻しますか？", "入力した在庫数は元に戻ります。", "戻す")) { S = fresh(); save(); render(); } };
   }
-  function drawOrders() {
-    const by = {}; I.forEach((x) => { const q = orderQty(x), s = state(x); if (q && s.cls !== "ok") (by[x.sup] ??= []).push({ x, q, s }); });
-    const total = Object.values(by).flat().reduce((a, o) => a + o.q * o.x.price, 0);
-    $("k1").textContent = I.filter((x) => state(x).cls === "ng").length + "品"; $("k2").textContent = I.filter((x) => state(x).cls === "warn").length + "品";
-    $("k3").textContent = yen(total); $("k4").textContent = yen(I.reduce((a, x) => a + x.stock * x.price, 0));
-    const d = new Date(); const day = `${d.getMonth() + 1}/${d.getDate()}`;
-    $("orders").innerHTML = Object.keys(by).length ? Object.entries(by).map(([sup, list]) => { const info = SUP[sup], sum = list.reduce((a, o) => a + o.q * o.x.price, 0);
-      const msg = info.how === "買い出し" ? `【買い出しメモ ${day}】\n` + list.map((o) => `□ ${o.x.name} ${o.q}${o.x.unit}`).join("\n") : `${sup} 様\nいつもお世話になっております。洋食屋つばめです。\n下記の発注をお願いいたします。\n\n` + list.map((o) => `・${o.x.name}　${o.q}${o.x.unit}`).join("\n") + `\n\nよろしくお願いいたします。`;
-      return `<div class="sup"><h3><span>${sup}</span><span>${yen(sum)}</span></h3><div class="meta">${info.how}${info.lead ? `・届くまで${info.lead}日` : ""}${info.note ? "・" + info.note : ""}</div><ul>${list.map((o) => `<li>${o.x.name} <b>${o.q}${o.x.unit}</b> ${o.s.cls === "ng" ? '<span class="pill ng">急ぎ</span>' : ""}</li>`).join("")}</ul>
-        <div class="row-btns"><button class="btn" data-copy>${info.how === "買い出し" ? "買い出しメモをコピー" : `${info.how}用の文章をコピー`}</button><button class="btn ghost" data-show>文章を見る</button></div><div class="msg">${msg.replace(/</g, "&lt;")}</div></div>`; }).join("")
-      : "<p style='color:var(--muted)'>今日は発注の必要はありません 👍</p>";
-    $("orders").querySelectorAll(".sup").forEach((el) => {
-      el.querySelector("[data-show]").onclick = () => el.querySelector(".msg").classList.toggle("on");
-      el.querySelector("[data-copy]").onclick = async () => { try { await navigator.clipboard.writeText(el.querySelector(".msg").textContent); toast("コピーしました。LINEやメールに貼り付けて送れます"); } catch { el.querySelector(".msg").classList.add("on"); toast("文章を選んでコピーしてください"); } };
-    });
+  function supp() {
+    $("crumb").textContent = "設定"; $("title").textContent = "仕入れ先"; $("acts").innerHTML = "";
+    $("view").innerHTML = `<div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>仕入れ先</th><th>発注方法</th><th class="r">届くまで</th><th>備考</th><th class="r">扱う品目</th></tr></thead><tbody>${Object.entries(SUP).map(([k, v]) => `<tr><td><span class="row" style="gap:10px"><span class="avatar" style="background:var(--accent-soft);color:var(--accent)">${icon(v.ic, "i-sm")}</span><b>${k}</b></span></td><td><span class="badge">${v.how}</span></td><td class="r">${v.lead ? v.lead + "日" : "当日"}</td><td>${v.note}</td><td class="r">${S.items.filter((x) => x.sup === k).length}品</td></tr>`).join("")}</tbody></table></div></div>`;
   }
-  function toast(t) { const el = $("toast"); el.textContent = t; el.style.opacity = 1; setTimeout(() => (el.style.opacity = 0), 2200); }
-  $("reset").onclick = () => { I = fresh(); save(); draw(); };
-  draw();
+  go("stock");
 </script>
 </body>
 </html>

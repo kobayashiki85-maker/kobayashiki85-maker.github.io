@@ -3,180 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>作業日報 | さくらクリーン</title>
+<title>作業日報｜さくらクリーン</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/base.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ui.css">
 <style>
-  :root { --bg: #eef2f6; --panel: #fff; --ink: #172033; --muted: #64708a; --line: #dde3ec; --b: #db2777; --b-soft: #fdeaf3; --ok: #0f9d6b; --warn: #c2410c; --warn-soft: #fff0e6; --c1: #db2777; --c2: #2563eb; --c3: #0d9488; --c4: #ca8a04; --c5: #7c3aed; }
-  body { background: var(--bg); color: var(--ink); }
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 60px; display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
-  @media (max-width: 1000px) { .wrap { grid-template-columns: 1fr; } }
-  .phone { background: #111; border-radius: 40px; padding: 12px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); position: sticky; top: 16px; }
-  @media (max-width: 1000px) { .phone { position: static; max-width: 420px; margin: 0 auto; } }
-  .screen { background: #f8f9fb; border-radius: 30px; overflow: hidden; height: min(760px, calc(100vh - 60px)); display: flex; flex-direction: column; }
-  .app-head { background: var(--b); color: #fff; padding: 18px 18px 14px; }
-  .app-head b { font-size: 17px; } .app-head small { display: block; opacity: .85; font-size: 12px; }
-  .app-body { flex: 1; overflow-y: auto; padding: 14px; display: grid; gap: 12px; align-content: start; }
-  .fld { background: #fff; border-radius: 14px; padding: 12px; display: grid; gap: 6px; font-size: 13px; }
-  .fld > span { font-weight: 700; color: var(--muted); font-size: 12px; }
-  .fld input, .fld select, .fld textarea { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px; width: 100%; background: #fff; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
-  .chips button[aria-pressed="true"] { background: var(--b); color: #fff; border-color: var(--b); }
-  .photo { border: 2px dashed var(--line); border-radius: 12px; padding: 14px; text-align: center; color: var(--muted); cursor: pointer; font-size: 13px; }
-  .thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
-  .send { margin: 0 14px 14px; border: 0; background: var(--b); color: #fff; font-weight: 700; padding: 14px; border-radius: 14px; font-size: 16px; cursor: pointer; }
-  .toggle { display: flex; gap: 8px; } .toggle button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px; cursor: pointer; font-size: 13px; }
-  .toggle button[aria-pressed="true"] { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); font-weight: 700; }
-  .sent { text-align: center; padding: 40px 18px; }
-  .sent .ck { width: 70px; height: 70px; border-radius: 50%; background: #dcfce7; color: var(--ok); font-size: 34px; display: grid; place-items: center; margin: 0 auto 10px; }
-
-  h1 { font-size: 21px; margin: 0; } .lead { color: var(--muted); margin: 4px 0 14px; font-size: 14px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
-  .bar select, .bar button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
-  @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
-  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
-  .kpi span { font-size: 12px; color: var(--muted); } .kpi b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; min-width: 0; }
-  .card.full { grid-column: 1 / -1; }
-  .card h2 { font-size: 14px; margin: 0 0 10px; }
-  .hb { display: grid; grid-template-columns: 110px 1fr 56px; gap: 8px; align-items: center; font-size: 13px; margin-bottom: 8px; }
-  .hb .tr { height: 14px; background: var(--bg); border-radius: 99px; overflow: hidden; display: flex; }
-  .hb .tr i { height: 100%; }
-  .hb b { text-align: right; font-variant-numeric: tabular-nums; }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--muted); }
-  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 3px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th { text-align: left; color: var(--muted); font-size: 12px; padding: 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  td { padding: 8px 6px; border-bottom: 1px solid var(--bg); vertical-align: top; }
-  .trouble { background: var(--warn-soft); color: var(--warn); font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
-  .new { background: var(--b-soft); }
-  .scroll { overflow-x: auto; max-height: 360px; overflow-y: auto; }
-  .missing { display: flex; flex-wrap: wrap; gap: 6px; }
-  .missing span { background: var(--warn-soft); color: var(--warn); border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+  :root { --accent: #0c8599; --c1: #0c8599; --c2: #e8590c; --c3: #7048e8; --c4: #2b8a3e; --c5: #c2255c; }
+  .two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; } @media (max-width: 1100px) { .two-col { grid-template-columns: 1fr; } }
+  .hb { display: grid; grid-template-columns: 96px 1fr 52px; gap: 10px; align-items: center; font-size: 13px; padding: 7px 0; }
+  .hb .tr { height: 12px; background: var(--sunken); border-radius: 99px; overflow: hidden; display: flex; } .hb .tr i { height: 100%; }
+  .hb b { text-align: right; font-family: var(--font-num); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11.5px; color: var(--text-3); margin-top: 8px; } .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; }
+  .sub-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .issue { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--gray-100); font-size: 13.5px; } .issue:last-child { border: 0; }
+  .issue .ic { width: 30px; height: 30px; border-radius: 8px; background: var(--warning-soft); color: var(--warning); display: grid; place-items: center; }
+  .issue small { color: var(--text-3); display: block; font-size: 12px; }
+  .done-tag { background: var(--success-soft); color: var(--success); }
+  tr.new td { background: color-mix(in srgb, var(--accent) 7%, #fff); }
+  .phone-wrap { display: grid; grid-template-columns: 1fr 380px; gap: 28px; align-items: start; } @media (max-width: 1100px) { .phone-wrap { grid-template-columns: 1fr; } }
+  .phone { background: #111; border-radius: 44px; padding: 10px; max-width: 380px; width: 100%; margin: 0 auto; box-shadow: var(--shadow-lg); }
+  .screen { background: var(--gray-50); border-radius: 35px; height: 740px; overflow: hidden; display: flex; flex-direction: column; }
+  .ph-head { background: var(--accent); color: #fff; padding: 26px 18px 16px; } .ph-head b { font-size: 17px; } .ph-head small { display: block; opacity: .85; font-size: 12px; margin-top: 2px; }
+  .ph-body { flex: 1; overflow-y: auto; padding: 14px; display: grid; gap: 10px; align-content: start; }
+  .blk { background: #fff; border-radius: 14px; padding: 12px; display: grid; gap: 8px; border: 1px solid var(--border); }
+  .blk > .label { font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips button { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 13px; cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .drop { border: 1.5px dashed var(--border-strong); border-radius: 12px; padding: 14px; text-align: center; color: var(--text-3); font-size: 13px; cursor: pointer; display: flex; gap: 8px; justify-content: center; align-items: center; }
+  .thumbs { display: flex; gap: 6px; } .thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+  .ph-foot { padding: 12px 14px 18px; background: #fff; border-top: 1px solid var(--border); }
+  .sent { text-align: center; padding: 80px 20px; } .sent .ok { width: 64px; height: 64px; border-radius: 50%; background: var(--success-soft); color: var(--success); display: grid; place-items: center; margin: 0 auto 14px; }
+  .explain .card { padding: 20px; } .explain h3 { font-size: 15px; display: flex; gap: 8px; align-items: center; } .explain p { color: var(--text-2); font-size: 13.5px; margin-top: 6px; line-height: 1.8; }
 </style>
 </head>
-<body>
-<script src="../../assets/site.js" data-work="daily-report"></script>
-<div class="wrap">
-  <div class="phone" aria-label="スタッフのスマホ画面"><div class="screen" id="screen"></div></div>
-  <div>
-    <h1>日報の集計画面（事務所のパソコン）</h1>
-    <p class="lead">ビル清掃会社 さくらクリーン（架空）。左のスマホから送った日報が、すぐにここへ集計されます。紙の日報を手で打ち直す作業がなくなります。</p>
-    <div class="bar"><select id="month"></select><button id="csv">表計算用に保存（CSV）</button></div>
-    <div class="kpis"><div class="kpi"><span>日報の件数</span><b id="kN"></b></div><div class="kpi"><span>作業時間の合計</span><b id="kH"></b></div><div class="kpi"><span>トラブル・気づき</span><b id="kT"></b></div><div class="kpi"><span>今日まだ出していない人</span><b id="kM"></b></div></div>
-    <div class="cards">
-      <div class="card"><h2>人ごとの作業時間</h2><div id="byStaff"></div></div>
-      <div class="card"><h2>現場ごとの作業時間 <small style="font-weight:400;color:var(--muted)">請求や人の配置の見直しに</small></h2><div id="bySite"></div><div class="legend" id="legend"></div></div>
-      <div class="card full"><h2>今日の提出状況</h2><div class="missing" id="missing"></div></div>
-      <div class="card full"><h2>日報の一覧 <small style="font-weight:400;color:var(--muted)">新しい順</small></h2><div class="scroll"><table id="list"></table></div></div>
-    </div>
-  </div>
+<body data-work="daily-report">
+<script src="../../assets/site.js"></script>
+<script src="../../assets/ui.js"></script>
+<div class="app">
+  <aside class="app-side">
+    <div class="app-brand"><span class="mark">桜</span><div>さくらクリーン<small>作業日報</small></div></div>
+    <div class="nav-label">事務所</div>
+    <button class="nav-item" data-v="dash" aria-current="page" data-icon="chart">集計</button>
+    <button class="nav-item" data-v="list" data-icon="list">日報一覧</button>
+    <button class="nav-item" data-v="issues" data-icon="alert">要確認の報告<span class="count" id="cIss"></span></button>
+    <div class="nav-label">現場スタッフ</div>
+    <button class="nav-item" data-v="phone" data-icon="phone">日報の入力（スマホ）</button>
+    <div class="app-user"><span class="avatar" style="background:var(--accent)">桜</span><div><b>桜井 美和</b>事務</div></div>
+  </aside>
+  <main class="app-main"><div class="app-top"><div><div class="crumb" id="crumb"></div><h1 id="title"></h1></div><span class="spacer"></span><span class="row" id="acts"></span></div><div class="app-content" id="view"></div></main>
 </div>
 <script>
-  const STAFF = ["中島", "小川", "藤田", "長谷川", "村上"];
+  const $ = (id) => document.getElementById(id), e = fmt.esc;
+  const STAFF = ["中島 大輔", "小川 美穂", "藤田 健", "長谷川 翔", "村上 恵"];
   const SITES = ["森野駅前ビル", "ひかり病院", "みなと商業施設", "市立図書館", "グリーンマンション"];
-  const TASKS = ["床の清掃", "窓ふき", "トイレ清掃", "ゴミ回収", "ワックスがけ", "エアコン清掃"];
-  const COLORS = ["--c1", "--c2", "--c3", "--c4", "--c5"];
-  const NOTES = ["3階トイレの水が流れにくい。管理会社に連絡済み", "洗剤の残りが少ない。発注お願いします", "エレベーターホールの電球が切れていた", "ワックスの乾きが遅く30分延長", "入館カードの受け取りに時間がかかった"];
-  const pad = (n) => String(n).padStart(2, "0");
-  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const today = iso(new Date());
-  const KEY = "pf-daily-v1";
-  function seed() {
-    let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; const out = [];
-    for (let i = 45; i >= 0; i--) {
-      const d = new Date(); d.setDate(d.getDate() - i); if (d.getDay() === 0) continue;
-      STAFF.forEach((s, si) => {
-        if (i === 0 && si >= 2) return; // 今日はまだ出していない人がいる
-        if (rnd() < 0.12) return;
-        const site = SITES[(si + Math.floor(rnd() * 3)) % SITES.length], start = 8 + Math.floor(rnd() * 3), len = 5 + Math.floor(rnd() * 4);
-        const tasks = TASKS.filter(() => rnd() < 0.35); if (!tasks.length) tasks.push(TASKS[0]);
-        const tr = rnd() < 0.1;
-        out.push({ id: Math.random().toString(36).slice(2), date: iso(d), staff: s, site, start: `${pad(start)}:00`, end: `${pad(start + len)}:${rnd() < .5 ? "00" : "30"}`, tasks, trouble: tr, note: tr ? NOTES[Math.floor(rnd() * NOTES.length)] : "" });
-      });
-    }
-    return out;
+  const COL = ["--c1", "--c2", "--c3", "--c4", "--c5"];
+  const TASKS = ["床清掃", "窓ガラス清掃", "トイレ清掃", "ゴミ回収", "ワックスがけ", "空調フィルター清掃"];
+  const NOTES = ["3階男子トイレの水の流れが悪い。管理会社に連絡済み", "洗剤の在庫が残り2本。発注をお願いします", "エレベーターホールの照明が1本切れていた", "ワックスの乾燥に時間がかかり30分延長", "入館手続きで15分待機"];
+  const today = fmt.iso(new Date()), KEY = "pf2-daily";
+  function seed() { const rnd = seeded(77), out = [];
+    for (let i = 50; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); if (d.getDay() === 0) continue;
+      STAFF.forEach((s, si) => { if (i === 0 && si >= 2) return; if (rnd() < .1) return; const st = 7 + Math.floor(rnd() * 3), len = 5 + Math.floor(rnd() * 4), tr = rnd() < .09;
+        out.push({ id: out.length + 1, date: fmt.iso(d), staff: s, site: SITES[(si + Math.floor(rnd() * 3)) % 5], start: `${fmt.pad(st)}:00`, end: `${fmt.pad(st + len)}:${rnd() < .5 ? "00" : "30"}`, tasks: TASKS.filter(() => rnd() < .35).concat(rnd() < .5 ? [] : ["床清掃"]).filter((x, j, a) => a.indexOf(x) === j), issue: tr ? NOTES[Math.floor(rnd() * NOTES.length)] : "", resolved: tr && i > 5, photos: Math.floor(rnd() * 3) }); }); }
+    return out; }
+  let S = store.get(KEY, null); if (!S || S.day !== today) S = { day: today, list: seed() }; const save = () => store.set(KEY, S);
+  const hrs = (x) => { const [a, b] = [x.start, x.end].map((t) => +t.slice(0, 2) + +t.slice(3) / 60); return Math.max(0, b - a); };
+  let view = "dash", month = today.slice(0, 7), lastNew = null;
+  function go(v) { view = v; document.querySelectorAll(".nav-item").forEach((n) => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")); render(); }
+  document.querySelectorAll(".nav-item").forEach((n) => (n.onclick = () => go(n.dataset.v)));
+  function render() { $("cIss").textContent = S.list.filter((x) => x.issue && !x.resolved).length || ""; ({ dash, list, issues, phone: phoneView })[view](); fillIcons(); }
+  const months = () => [...new Set(S.list.map((x) => x.date.slice(0, 7)))].sort().reverse();
+  const monthSel = () => `<select class="select" id="month" style="width:auto">${months().map((m) => `<option value="${m}" ${m === month ? "selected" : ""}>${+m.slice(0, 4)}年${+m.slice(5)}月</option>`).join("")}</select>`;
+  function bindMonth() { $("month").onchange = (ev) => { month = ev.target.value; render(); }; }
+  function dash() {
+    $("crumb").textContent = "事務所"; $("title").textContent = "日報の集計";
+    $("acts").innerHTML = monthSel() + `<button class="btn btn-secondary" id="csv"><span data-icon="download"></span>CSVを保存</button>`; bindMonth();
+    const rows = S.list.filter((x) => x.date.startsWith(month)), total = rows.reduce((a, x) => a + hrs(x), 0);
+    const sent = new Set(S.list.filter((x) => x.date === today).map((x) => x.staff)), isSun = new Date().getDay() === 0;
+    const by = {}; rows.forEach((x) => { by[x.staff] ??= {}; by[x.staff][x.site] = (by[x.staff][x.site] || 0) + hrs(x); });
+    const mx = Math.max(1, ...STAFF.map((s) => Object.values(by[s] || {}).reduce((a, b) => a + b, 0)));
+    const bs = {}; rows.forEach((x) => (bs[x.site] = (bs[x.site] || 0) + hrs(x))); const ms = Math.max(1, ...Object.values(bs));
+    $("view").innerHTML = `<div class="stack"><div class="kpis">
+      <div class="card kpi"><div class="k-label" data-icon="file">日報の件数</div><div class="k-value">${rows.length}<small>件</small></div><div class="k-foot">${+month.slice(5)}月</div></div>
+      <div class="card kpi"><div class="k-label" data-icon="clock">作業時間の合計</div><div class="k-value">${fmt.num(total)}<small>時間</small></div><div class="k-foot">1件あたり ${(total / (rows.length || 1)).toFixed(1)}時間</div></div>
+      <div class="card kpi"><div class="k-label" data-icon="alert">未対応の報告</div><div class="k-value ${S.list.some((x) => x.issue && !x.resolved) ? "delta-down" : ""}">${S.list.filter((x) => x.issue && !x.resolved).length}<small>件</small></div><div class="k-foot">要確認の報告</div></div>
+      <div class="card kpi"><div class="k-label" data-icon="users">本日の提出</div><div class="k-value">${isSun ? "—" : sent.size}<small>${isSun ? "" : "/ " + STAFF.length + "人"}</small></div><div class="k-foot">${isSun ? "本日は休業日" : STAFF.length - sent.size + "人が未提出"}</div></div></div>
+      <div class="card card-pad"><div class="row" style="margin-bottom:10px"><b style="font-size:14px">本日の提出状況</b><span class="muted">${fmt.jdate(today)}</span></div><div class="sub-list">${STAFF.map((s) => sent.has(s) ? `<span class="badge badge-success">${icon("check", "i-sm")}${s}</span>` : `<span class="badge badge-warning">${icon("clock", "i-sm")}${s} ・ 未提出</span>`).join("")}</div></div>
+      <div class="two-col"><div class="card"><div class="card-head"><h2>スタッフ別の作業時間</h2><span class="sub">色は現場</span></div><div class="card-body">
+        ${STAFF.map((s) => { const v = by[s] || {}, t = Object.values(v).reduce((a, b) => a + b, 0); return `<div class="hb"><span>${s}</span><div class="tr" style="width:${(t / mx) * 100}%">${SITES.map((x, i) => v[x] ? `<i style="width:${(v[x] / t) * 100}%;background:var(${COL[i]})" title="${x} ${v[x].toFixed(1)}時間"></i>` : "").join("")}</div><b>${t.toFixed(0)}h</b></div>`; }).join("")}
+        <div class="legend">${SITES.map((x, i) => `<span><i style="background:var(${COL[i]})"></i>${x}</span>`).join("")}</div></div></div>
+      <div class="card"><div class="card-head"><h2>現場別の作業時間</h2><span class="sub">請求・人員配置の確認に</span></div><div class="card-body">${SITES.map((x, i) => `<div class="hb"><span style="font-size:12.5px">${x}</span><div class="tr"><i style="width:${((bs[x] || 0) / ms) * 100}%;background:var(${COL[i]})"></i></div><b>${(bs[x] || 0).toFixed(0)}h</b></div>`).join("")}</div></div></div></div>`;
+    $("csv").onclick = csv;
   }
-  let saved = store.get(KEY, null);
-  if (!saved || saved.seed !== today) saved = { seed: today, list: seed() };
-  let R = saved.list; const save = () => store.set(KEY, { seed: today, list: R });
-  const hours = (x) => { const [a, b] = [x.start, x.end].map((t) => { const [h, m] = t.split(":").map(Number); return h + m / 60; }); return Math.max(0, b - a); };
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-  // ===== スマホ画面 =====
-  const form = { staff: STAFF[2], site: SITES[0], tasks: new Set(["床の清掃"]), trouble: false, photos: [] };
-  function drawPhone() {
-    document.getElementById("screen").innerHTML = `
-      <div class="app-head"><b>作業日報</b><small>${new Date().getMonth() + 1}月${new Date().getDate()}日（${"日月火水木金土"[new Date().getDay()]}）</small></div>
-      <div class="app-body">
-        <label class="fld"><span>名前</span><select id="fStaff">${STAFF.map((s) => `<option ${s === form.staff ? "selected" : ""}>${s}</option>`).join("")}</select></label>
-        <label class="fld"><span>現場</span><select id="fSite">${SITES.map((s) => `<option ${s === form.site ? "selected" : ""}>${s}</option>`).join("")}</select></label>
-        <div class="fld"><span>作業時間</span><div class="two"><input type="time" id="fStart" value="09:00" aria-label="開始"><input type="time" id="fEnd" value="16:30" aria-label="終了"></div></div>
-        <div class="fld"><span>やった作業（押して選ぶ）</span><div class="chips">${TASKS.map((t) => `<button type="button" data-t="${t}" aria-pressed="${form.tasks.has(t)}">${t}</button>`).join("")}</div></div>
-        <div class="fld"><span>トラブルや気づき</span><div class="toggle"><button type="button" data-tr="0" aria-pressed="${!form.trouble}">特になし</button><button type="button" data-tr="1" aria-pressed="${form.trouble}">あり</button></div>
-          ${form.trouble ? `<textarea id="fNote" rows="3" placeholder="例）3階トイレの水が流れにくい"></textarea>` : ""}</div>
-        <div class="fld"><span>写真（作業前・作業後）</span><label class="photo">📷 写真を撮る・選ぶ<input type="file" accept="image/*" multiple hidden id="fPhoto"></label><div class="thumbs" id="thumbs">${form.photos.map((u) => `<img src="${u}" alt="">`).join("")}</div></div>
-      </div>
-      <button class="send" id="send">日報を送る</button>`;
-    const $ = (id) => document.getElementById(id);
-    $("fStaff").onchange = (e) => (form.staff = e.target.value); $("fSite").onchange = (e) => (form.site = e.target.value);
-    document.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { form.tasks.has(b.dataset.t) ? form.tasks.delete(b.dataset.t) : form.tasks.add(b.dataset.t); b.setAttribute("aria-pressed", form.tasks.has(b.dataset.t)); }));
-    document.querySelectorAll("[data-tr]").forEach((b) => (b.onclick = () => { form.trouble = b.dataset.tr === "1"; drawPhone(); }));
-    $("fPhoto").onchange = (e) => { [...e.target.files].slice(0, 4).forEach((f) => form.photos.push(URL.createObjectURL(f))); drawPhone(); };
+  function csv() { const rows = S.list.filter((x) => x.date.startsWith(month)); saveFile(`日報_${month}.csv`, toCSV([["日付", "スタッフ", "現場", "開始", "終了", "時間", "作業", "報告"], ...rows.map((x) => [x.date, x.staff, x.site, x.start, x.end, hrs(x).toFixed(2), x.tasks.join("・"), x.issue])])); toast("CSVを保存しました"); }
+  let fStaff = "";
+  function list() {
+    $("crumb").textContent = "事務所"; $("title").textContent = "日報一覧";
+    $("acts").innerHTML = `<select class="select" id="fs" style="width:auto"><option value="">全員</option>${STAFF.map((s) => `<option ${s === fStaff ? "selected" : ""}>${s}</option>`).join("")}</select>` + monthSel(); bindMonth();
+    $("fs").onchange = (ev) => { fStaff = ev.target.value; list(); fillIcons(); };
+    const rows = S.list.filter((x) => x.date.startsWith(month) && (!fStaff || x.staff === fStaff)).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    $("view").innerHTML = `<div class="card"><div class="table-wrap" style="max-height:680px"><table class="table"><thead><tr><th>日付</th><th>スタッフ</th><th>現場</th><th>時間</th><th>作業内容</th><th>報告</th></tr></thead><tbody>
+      ${rows.map((x) => `<tr class="${x.id === lastNew ? "new" : ""}"><td class="num">${fmt.md(x.date)}（${fmt.wd(x.date)}）</td><td>${x.staff}</td><td>${x.site}</td><td class="num">${x.start}–${x.end}<div class="muted">${hrs(x).toFixed(1)}h</div></td><td>${x.tasks.map((t) => `<span class="badge" style="margin:1px">${t}</span>`).join("")}${x.photos ? ` <span class="muted">${icon("camera", "i-sm")}${x.photos}</span>` : ""}</td><td>${x.issue ? `<span class="badge ${x.resolved ? "done-tag" : "badge-warning"}">${x.resolved ? "対応済み" : "要確認"}</span>` : ""}</td></tr>`).join("")}</tbody></table></div></div>`;
+  }
+  function issues() {
+    $("crumb").textContent = "事務所"; $("title").textContent = "要確認の報告"; $("acts").innerHTML = "";
+    const rows = S.list.filter((x) => x.issue).sort((a, b) => a.resolved - b.resolved || b.date.localeCompare(a.date));
+    $("view").innerHTML = `<div class="card"><div class="card-body">${rows.length ? rows.map((x) => `<div class="issue"><span class="ic">${icon("alert", "i-sm")}</span><div><b>${e(x.issue)}</b><small>${fmt.jdate(x.date)} ・ ${x.site} ・ ${x.staff}</small></div>${x.resolved ? `<span class="badge done-tag">${icon("check", "i-sm")}対応済み</span>` : `<button class="btn btn-secondary btn-sm" data-r="${x.id}">対応済みにする</button>`}</div>`).join("") : `<div class="empty">${icon("check")}<b>要確認の報告はありません</b></div>`}</div></div>`;
+    $("view").querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => { S.list.find((x) => x.id === +b.dataset.r).resolved = true; save(); render(); toast("対応済みにしました"); }));
+  }
+  // ===== スマホ入力 =====
+  const F = { staff: STAFF[2], site: SITES[0], start: "09:00", end: "16:30", tasks: new Set(["床清掃"]), issue: false, note: "", photos: [], sent: false };
+  function phoneView() {
+    $("crumb").textContent = "現場スタッフ"; $("title").textContent = "日報の入力（スマホ）"; $("acts").innerHTML = "";
+    $("view").innerHTML = `<div class="phone-wrap"><div class="stack explain"><div class="card"><h3>${icon("phone")}現場のスタッフが使う画面です</h3><p>右の画面から日報を送ると、事務所の「集計」「日報一覧」にすぐ反映されます。紙の日報を入力し直す作業がなくなります。</p></div>
+      <div class="card"><h3>${icon("zap")}選ぶだけで入力できます</h3><p>名前・現場・作業内容はボタンで選択。文字を打つのは、気づいたことを報告するときだけです。</p></div>
+      <div class="card"><h3>${icon("bell")}トラブルはすぐ事務所へ</h3><p>「報告あり」で送った内容は「要確認の報告」に集まり、対応状況を管理できます。</p></div></div>
+      <div class="phone"><div class="screen" id="ph"></div></div></div>`;
+    phone();
+  }
+  function phone() {
+    const ph = $("ph"); const d = new Date();
+    if (F.sent) { ph.innerHTML = `<div class="ph-head"><b>作業日報</b></div><div class="sent"><div class="ok">${icon("check", "i-lg")}</div><b style="font-size:16px">送信しました</b><p class="muted" style="margin-top:8px;line-height:1.8">おつかれさまでした。<br>事務所の集計に反映されています。</p><div class="stack-sm" style="margin-top:24px"><button class="btn btn-primary btn-block" id="toList">日報一覧で確認する</button><button class="btn btn-secondary btn-block" id="again">別の日報を書く</button></div></div>`;
+      $("toList").onclick = () => { F.sent = false; month = today.slice(0, 7); go("list"); }; $("again").onclick = () => { F.sent = false; F.photos = []; F.issue = false; F.note = ""; phone(); }; return; }
+    ph.innerHTML = `<div class="ph-head"><b>作業日報</b><small>${d.getMonth() + 1}月${d.getDate()}日（${fmt.wd(d)}）</small></div><div class="ph-body">
+      <div class="blk"><span class="label">名前</span><select class="select" id="pS">${STAFF.map((s) => `<option ${s === F.staff ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+      <div class="blk"><span class="label">現場</span><select class="select" id="pSite">${SITES.map((s) => `<option ${s === F.site ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+      <div class="blk"><span class="label">作業時間</span><div class="row" style="flex-wrap:nowrap"><input class="input" type="time" id="pA" value="${F.start}"><span class="muted">〜</span><input class="input" type="time" id="pB" value="${F.end}"></div></div>
+      <div class="blk"><span class="label">作業内容</span><div class="chips">${TASKS.map((t) => `<button data-t="${t}" aria-pressed="${F.tasks.has(t)}">${t}</button>`).join("")}</div></div>
+      <div class="blk"><span class="label">気づいたこと・トラブル</span><div class="seg" style="width:100%"><button style="flex:1" data-is="0" aria-pressed="${!F.issue}">特になし</button><button style="flex:1" data-is="1" aria-pressed="${F.issue}">報告あり</button></div>${F.issue ? `<textarea class="textarea" id="pN" rows="3" placeholder="例：3階トイレの水の流れが悪い">${e(F.note)}</textarea>` : ""}</div>
+      <div class="blk"><span class="label">写真（作業前・作業後）</span><label class="drop">${icon("camera")}撮影する・選ぶ<input type="file" accept="image/*" multiple hidden id="pP"></label>${F.photos.length ? `<div class="thumbs">${F.photos.map((u) => `<img src="${u}" alt="">`).join("")}</div>` : ""}</div>
+    </div><div class="ph-foot"><button class="btn btn-primary btn-block btn-lg" id="send">日報を送信する</button></div>`;
+    $("pS").onchange = (ev) => (F.staff = ev.target.value); $("pSite").onchange = (ev) => (F.site = ev.target.value); $("pA").onchange = (ev) => (F.start = ev.target.value); $("pB").onchange = (ev) => (F.end = ev.target.value);
+    ph.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { F.tasks.has(b.dataset.t) ? F.tasks.delete(b.dataset.t) : F.tasks.add(b.dataset.t); b.setAttribute("aria-pressed", F.tasks.has(b.dataset.t)); }));
+    ph.querySelectorAll("[data-is]").forEach((b) => (b.onclick = () => { F.issue = b.dataset.is === "1"; phone(); }));
+    if ($("pN")) $("pN").oninput = (ev) => (F.note = ev.target.value);
+    $("pP").onchange = (ev) => { [...ev.target.files].slice(0, 4).forEach((f) => F.photos.push(URL.createObjectURL(f))); phone(); };
     $("send").onclick = () => {
-      if (!form.tasks.size) { alert("やった作業を1つ以上選んでください"); return; }
-      if ($("fEnd").value <= $("fStart").value) { alert("終了時刻が開始時刻より前になっています"); return; }
-      R.push({ id: Math.random().toString(36).slice(2), date: today, staff: form.staff, site: form.site, start: $("fStart").value, end: $("fEnd").value, tasks: [...form.tasks], trouble: form.trouble, note: form.trouble ? ($("fNote").value || "（内容未記入）") : "", photos: form.photos.length, isNew: true });
-      save(); drawAdmin();
-      document.getElementById("screen").innerHTML = `<div class="app-head"><b>作業日報</b></div><div class="sent"><div class="ck">✓</div><b>送信しました</b><p style="color:var(--muted);font-size:14px">おつかれさまでした！<br>事務所の集計画面に、もう反映されています</p><button class="send" style="width:100%;margin:12px 0 0" id="again">別の日報を書く</button></div>`;
-      document.getElementById("again").onclick = () => { form.photos = []; form.trouble = false; drawPhone(); };
+      if (!F.tasks.size) return toast("作業内容を1つ以上選んでください", "error");
+      if (F.end <= F.start) return toast("終了時刻が開始時刻より前になっています", "error");
+      if (F.issue && !F.note.trim()) return toast("報告の内容を入力してください", "error");
+      const x = { id: Math.max(...S.list.map((y) => y.id)) + 1, date: today, staff: F.staff, site: F.site, start: F.start, end: F.end, tasks: [...F.tasks], issue: F.issue ? F.note.trim() : "", resolved: false, photos: F.photos.length };
+      S.list.push(x); save(); lastNew = x.id; F.sent = true; render();
     };
   }
-
-  // ===== 集計画面 =====
-  const monthSel = document.getElementById("month");
-  const months = [...new Set(R.map((x) => x.date.slice(0, 7)))].sort().reverse();
-  monthSel.innerHTML = months.map((m) => `<option value="${m}">${+m.slice(0, 4)}年${+m.slice(5)}月</option>`).join("");
-  monthSel.onchange = drawAdmin;
-  function drawAdmin() {
-    const m = monthSel.value, rows = R.filter((x) => x.date.startsWith(m));
-    const total = rows.reduce((a, x) => a + hours(x), 0);
-    document.getElementById("kN").textContent = rows.length + "件";
-    document.getElementById("kH").textContent = Math.round(total).toLocaleString() + "時間";
-    document.getElementById("kT").textContent = rows.filter((x) => x.trouble).length + "件";
-    const sentToday = new Set(R.filter((x) => x.date === today).map((x) => x.staff));
-    const missing = new Date().getDay() === 0 ? [] : STAFF.filter((s) => !sentToday.has(s));
-    document.getElementById("kM").textContent = missing.length + "人";
-    document.getElementById("missing").innerHTML = new Date().getDay() === 0 ? "<span style='background:var(--bg);color:var(--muted)'>今日は定休日です</span>" : STAFF.map((s) => sentToday.has(s) ? `<span style="background:#dcfce7;color:var(--ok)">✓ ${s}</span>` : `<span>未提出：${s}</span>`).join("");
-
-    // 人ごと（現場の色で積み上げ）
-    const by = {}; rows.forEach((x) => { by[x.staff] ??= {}; by[x.staff][x.site] = (by[x.staff][x.site] || 0) + hours(x); });
-    const max = Math.max(1, ...STAFF.map((s) => Object.values(by[s] || {}).reduce((a, b) => a + b, 0)));
-    document.getElementById("byStaff").innerHTML = STAFF.map((s) => { const v = by[s] || {}, t = Object.values(v).reduce((a, b) => a + b, 0);
-      return `<div class="hb"><span>${s}</span><div class="tr" style="width:${(t / max) * 100}%">${SITES.map((site, i) => v[site] ? `<i style="width:${(v[site] / t) * 100}%;background:var(${COLORS[i]})" title="${site} ${v[site].toFixed(1)}時間"></i>` : "").join("")}</div><b>${t.toFixed(0)}h</b></div>`; }).join("");
-    const bs = {}; rows.forEach((x) => (bs[x.site] = (bs[x.site] || 0) + hours(x)));
-    const ms = Math.max(1, ...Object.values(bs));
-    document.getElementById("bySite").innerHTML = SITES.map((s, i) => `<div class="hb"><span style="font-size:12px">${s}</span><div class="tr"><i style="width:${((bs[s] || 0) / ms) * 100}%;background:var(${COLORS[i]})"></i></div><b>${(bs[s] || 0).toFixed(0)}h</b></div>`).join("");
-    document.getElementById("legend").innerHTML = SITES.map((s, i) => `<span><i style="background:var(${COLORS[i]})"></i>${s}</span>`).join("");
-
-    const sorted = rows.slice().sort((a, b) => (b.date + (b.isNew ? 1 : 0)).localeCompare(a.date + (a.isNew ? 1 : 0)));
-    document.getElementById("list").innerHTML = `<thead><tr><th>日付</th><th>名前</th><th>現場</th><th>時間</th><th>作業</th><th>トラブル・気づき</th></tr></thead><tbody>${sorted.slice(0, 120).map((x) => `<tr class="${x.isNew ? "new" : ""}"><td>${+x.date.slice(5, 7)}/${+x.date.slice(8)}</td><td>${esc(x.staff)}</td><td>${esc(x.site)}</td><td style="white-space:nowrap">${x.start}〜${x.end}</td><td>${x.tasks.map(esc).join("、")}${x.photos ? ` 📷${x.photos}` : ""}</td><td>${x.trouble ? `<span class="trouble">要確認</span> ${esc(x.note)}` : ""}</td></tr>`).join("")}</tbody>`;
-  }
-  document.getElementById("csv").onclick = () => {
-    const m = monthSel.value, rows = R.filter((x) => x.date.startsWith(m));
-    const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
-    const csv = "﻿日付,名前,現場,開始,終了,時間,作業,トラブル,内容\n" + rows.map((x) => [x.date, x.staff, x.site, x.start, x.end, hours(x).toFixed(2), x.tasks.join("・"), x.trouble ? "あり" : "", x.note].map(q).join(",")).join("\n");
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `日報_${m}.csv`; a.click();
-  };
-  drawPhone(); drawAdmin();
+  go("dash");
 </script>
 </body>
 </html>

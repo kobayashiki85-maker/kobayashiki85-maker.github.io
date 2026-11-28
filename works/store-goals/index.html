@@ -3,118 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>店舗別 売上目標ボード | からあげ専門店 カリッと</title>
+<title>売上目標ボード｜からあげ専門店 カリッと</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/base.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ui.css">
 <style>
-  :root { --bg: #f5f5f7; --panel: #fff; --ink: #18181b; --muted: #6b6b76; --line: #e4e4e9; --grid: #efeff3; --good: #0f8a5f; --good-soft: #e3f6ee; --mid: #c27c0e; --mid-soft: #fff4e0; --bad: #c92a2a; --bad-soft: #fdecec; --b: #e8590c; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111114; --panel: #1b1b20; --ink: #ededf2; --muted: #9a9aa6; --line: #2c2c34; --grid: #24242b; --good: #3fc590; --good-soft: #15302a; --mid: #f0a73a; --mid-soft: #33270f; --bad: #f06b6b; --bad-soft: #3a1c1c; --b: #ff8a3d; } }
-  body { background: var(--bg); color: var(--ink); }
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 60px; }
-  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  h1 { font-size: 22px; margin: 0; } .lead { color: var(--muted); margin: 2px 0 0; font-size: 14px; }
-  .day { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
-  .day input { width: 160px; accent-color: var(--b); }
-  .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-bottom: 16px; }
-  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; min-width: 0; }
-  .card h2 { font-size: 14px; margin: 0 0 10px; color: var(--muted); font-weight: 700; }
-  .big { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-  .ring { position: relative; width: 150px; height: 150px; flex: none; }
-  .ring svg { transform: rotate(-90deg); }
-  .ring .c { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
-  .ring .c b { font-size: 30px; font-weight: 900; line-height: 1; } .ring .c small { font-size: 11px; color: var(--muted); }
-  .nums { display: grid; gap: 6px; font-size: 14px; } .nums div { display: flex; justify-content: space-between; gap: 18px; } .nums b { font-variant-numeric: tabular-nums; }
-  .verdict { margin-top: 10px; padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 14px; }
-  .stores { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin-bottom: 16px; }
-  .st .name { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .st .name b { font-size: 16px; }
-  .pill { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 2px 8px; }
-  .pill.good { background: var(--good-soft); color: var(--good); } .pill.mid { background: var(--mid-soft); color: var(--mid); } .pill.bad { background: var(--bad-soft); color: var(--bad); }
-  .prog { position: relative; height: 14px; background: var(--grid); border-radius: 99px; overflow: visible; margin: 18px 0 6px; }
-  .prog i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; }
-  .prog .pace { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--ink); }
-  .prog .pace::after { content: "今日の目安"; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
-  .st .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); } .st .row b { color: var(--ink); font-variant-numeric: tabular-nums; }
-  .st .need { font-size: 13px; margin-top: 8px; background: var(--bg); border-radius: 10px; padding: 8px 10px; }
-  .chart svg text { fill: var(--muted); font-size: 11px; font-family: inherit; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 4px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; } th:first-child, td:first-child { text-align: left; } th { color: var(--muted); font-size: 12px; }
-  .scroll { overflow-x: auto; }
-  input.goal { width: 90px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; text-align: right; background: var(--panel); color: var(--ink); }
+  :root { --accent: #e8590c; }
+  .hero { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; } @media (max-width: 1150px) { .hero { grid-template-columns: 1fr; } }
+  .big { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+  .ring { position: relative; width: 156px; height: 156px; flex: none; } .ring svg { transform: rotate(-90deg); } .ring .c { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .ring b { font-family: var(--font-num); font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1; } .ring small { font-size: 11.5px; color: var(--text-3); display: block; margin-top: 4px; }
+  .nums { display: grid; gap: 10px; flex: 1; min-width: 220px; } .nums div { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; } .nums span { color: var(--text-2); } .nums b { font-family: var(--font-num); }
+  .verdict { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--r); font-size: 14px; font-weight: 600; margin-top: 18px; }
+  .chart svg text { fill: var(--text-3); font-size: 11px; font-family: var(--font-num); }
+  .stores { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .st { padding: 18px; display: grid; gap: 12px; } .st .h { display: flex; justify-content: space-between; align-items: center; } .st .h b { font-size: 15.5px; }
+  .prog { position: relative; height: 10px; background: var(--sunken); border-radius: 99px; margin-top: 14px; } .prog i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; }
+  .prog .pace { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--gray-900); border-radius: 2px; } .prog .pace::after { content: "今日の目安"; position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--text-3); white-space: nowrap; }
+  .st .r2 { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); } .st .r2 b { color: var(--text); font-family: var(--font-num); }
+  .st .need { font-size: 13px; padding: 10px 12px; border-radius: var(--r); background: var(--gray-50); line-height: 1.7; display: flex; gap: 8px; } .st .need .i { flex: none; margin-top: 2px; }
+  .goal-in { width: 100px; height: 32px; text-align: right; font-family: var(--font-num); }
+  .day { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); } .day input { width: 180px; accent-color: var(--accent); }
 </style>
 </head>
-<body>
-<script src="../../assets/site.js" data-work="store-goals"></script>
-<div class="wrap">
-  <div class="top"><div><h1>店舗別 売上目標ボード</h1><p class="lead">からあげ専門店 カリッと（架空・4店舗）。毎日のレジの数字から、「このままだと月末にいくらになるか」と「目標まで1日あといくら必要か」を店舗ごとに出します。</p></div>
-    <label class="day">表示する日：<b id="dayLabel"></b><input type="range" id="day" min="3" max="29" aria-label="表示する日"></label></div>
-  <div class="hero">
-    <div class="card"><h2>全店の合計</h2><div class="big"><div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--grid)" stroke-width="14"/><circle id="ringFg" cx="75" cy="75" r="62" fill="none" stroke-width="14" stroke-linecap="round"/></svg><div class="c"><div><b id="ringPct"></b><br><small>目標に対して</small></div></div></div>
-      <div class="nums"><div><span>今月の売上</span><b id="tSales"></b></div><div><span>月の目標</span><b id="tGoal"></b></div><div><span>月末の見込み</span><b id="tProj"></b></div><div><span>目標まで 1日あたり</span><b id="tNeed"></b></div></div></div>
-      <div class="verdict" id="verdict"></div></div>
-    <div class="card chart"><h2>売上の積み上がり（全店）</h2><div id="chart"></div><div class="legend"><span><i style="background:var(--b)"></i>実際の売上</span><span><i style="background:var(--muted)"></i>目標のペース</span><span><i style="background:var(--b);opacity:.4"></i>このままの見込み</span></div></div>
-  </div>
-  <div class="stores" id="stores"></div>
-  <div class="card"><h2>目標の設定と一覧（数字を直すと全体が変わります）</h2><div class="scroll"><table id="tbl"></table></div></div>
+<body data-work="store-goals">
+<script src="../../assets/site.js"></script>
+<script src="../../assets/ui.js"></script>
+<div class="app">
+  <aside class="app-side">
+    <div class="app-brand"><span class="mark">カ</span><div>カリッと<small>4店舗</small></div></div>
+    <button class="nav-item" aria-current="page" data-icon="target">売上目標</button>
+    <div class="app-user"><span class="avatar" style="background:var(--accent)">唐</span><div><b>唐沢 誠</b>エリアマネージャー</div></div>
+  </aside>
+  <main class="app-main"><div class="app-top"><div><div class="crumb" id="crumb"></div><h1>今月の売上目標</h1></div><span class="spacer"></span><label class="day">表示する日 <b class="num" id="dayL"></b><input type="range" id="day" min="3" max="29"></label></div>
+    <div class="app-content stack"><div class="hero">
+      <div class="card card-pad"><div class="big"><div class="ring"><svg width="156" height="156" viewBox="0 0 156 156"><circle cx="78" cy="78" r="66" fill="none" stroke="var(--sunken)" stroke-width="12"/><circle id="ring" cx="78" cy="78" r="66" fill="none" stroke-width="12" stroke-linecap="round" style="transition:stroke-dasharray .5s var(--ease)"/></svg><div class="c"><div><b id="pct"></b><small>目標に対する実績</small></div></div></div>
+        <div class="nums"><div><span>今月の売上</span><b id="tS"></b></div><div><span>今月の目標</span><b id="tG"></b></div><div><span>月末の着地見込み</span><b id="tP"></b></div><div><span>目標まで 1日あたり</span><b id="tN"></b></div></div></div><div class="verdict" id="verdict"></div></div>
+      <div class="card"><div class="card-head"><h2>売上の積み上がり（全店）</h2><span class="sub">実績・目標ペース・見込み</span></div><div class="card-body chart" id="chart"></div></div></div>
+    <div class="stores" id="stores"></div>
+    <div class="card"><div class="card-head"><h2>店舗別の目標と実績</h2><span class="sub">目標を変更すると全体に反映されます</span></div><div class="table-wrap"><table class="table" id="tbl"></table></div></div></div></main>
 </div>
 <script>
-  const STORES = [
-    { name: "森野駅前店", goal: 6200000, base: 205000, trend: 1.02 },
-    { name: "みなと町店", goal: 4800000, base: 148000, trend: 0.97 },
-    { name: "ひかりモール店", goal: 7500000, base: 262000, trend: 1.05 },
-    { name: "北口キッチンカー", goal: 1800000, base: 52000, trend: 0.9 },
-  ];
-  const DAYS = 30, now = new Date(), month = now.getMonth() + 1;
-  // 30日分の日次売上（曜日で変動）
-  let r = 5; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
-  const start = new Date(now.getFullYear(), now.getMonth(), 1);
-  STORES.forEach((s) => (s.daily = Array.from({ length: DAYS }, (_, i) => { const dow = (start.getDay() + i) % 7; return Math.round(s.base * [1.35, .8, .85, .9, .95, 1.15, 1.45][dow] * (1 + (s.trend - 1) * (i / DAYS) * 3) * (.85 + rnd() * .3) / 100) * 100; })));
-  let day = Math.min(DAYS - 1, Math.max(5, now.getDate()));
-  const yen = (n) => "¥" + Math.round(n).toLocaleString("ja-JP");
-  const man = (n) => (n / 10000).toFixed(n >= 1e6 ? 0 : 1) + "万円";
-  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const $ = (id) => document.getElementById(id);
-  const level = (ratio) => ratio >= 1 ? ["good", "達成ペース"] : ratio >= .95 ? ["mid", "もう少し"] : ["bad", "要てこ入れ"];
-  function calc(s) { const sales = s.daily.slice(0, day).reduce((a, b) => a + b, 0), recent = s.daily.slice(Math.max(0, day - 7), day), avg = recent.reduce((a, b) => a + b, 0) / recent.length;
-    const proj = sales + avg * (DAYS - day), need = Math.max(0, (s.goal - sales) / (DAYS - day)); return { sales, proj, need, avg, ratio: proj / s.goal, pace: s.goal * (day / DAYS) }; }
+  const ST = [{ n: "森野駅前店", g: 6200000, b: 205000, t: 1.02 }, { n: "みなと町店", g: 4800000, b: 148000, t: .97 }, { n: "ひかりモール店", g: 7500000, b: 262000, t: 1.05 }, { n: "北口キッチンカー", g: 1800000, b: 52000, t: .9 }];
+  const D = 30, now = new Date(), M = now.getMonth() + 1, start = new Date(now.getFullYear(), now.getMonth(), 1), r = seeded(5);
+  ST.forEach((s) => (s.daily = Array.from({ length: D }, (_, i) => { const dow = (start.getDay() + i) % 7; return Math.round(s.b * [1.35, .8, .85, .9, .95, 1.15, 1.45][dow] * (1 + (s.t - 1) * (i / D) * 3) * (.85 + r() * .3) / 100) * 100; })));
+  let day = Math.min(29, Math.max(5, now.getDate()));
+  const man = (n) => (n / 10000).toLocaleString("ja-JP", { maximumFractionDigits: n >= 1e6 ? 0 : 1 }) + "万円";
+  const lv = (x) => x >= 1 ? ["success", "達成ペース"] : x >= .95 ? ["warning", "あと一歩"] : ["danger", "要対策"];
+  const calc = (s) => { const sales = s.daily.slice(0, day).reduce((a, b) => a + b, 0), rec = s.daily.slice(Math.max(0, day - 7), day), avg = rec.reduce((a, b) => a + b, 0) / rec.length, proj = sales + avg * (D - day); return { sales, avg, proj, need: Math.max(0, (s.g - sales) / (D - day)), ratio: proj / s.g }; };
   function draw() {
-    $("day").value = day; $("dayLabel").textContent = `${month}月${day}日まで`;
-    const C = STORES.map(calc), sales = C.reduce((a, c) => a + c.sales, 0), goal = STORES.reduce((a, s) => a + s.goal, 0), proj = C.reduce((a, c) => a + c.proj, 0), need = Math.max(0, (goal - sales) / (DAYS - day));
-    const ratio = proj / goal, [lv] = level(ratio), pct = sales / goal;
-    const circ = 2 * Math.PI * 62; $("ringFg").setAttribute("stroke", `var(--${lv === "good" ? "good" : lv === "mid" ? "mid" : "bad"})`); $("ringFg").setAttribute("stroke-dasharray", `${circ * Math.min(1, pct)} ${circ}`);
-    $("ringPct").textContent = Math.round(pct * 100) + "%";
-    $("tSales").textContent = yen(sales); $("tGoal").textContent = yen(goal); $("tProj").textContent = `${yen(proj)}（${Math.round(ratio * 100)}%）`; $("tNeed").textContent = yen(need);
-    const worst = STORES.map((s, i) => ({ s, c: C[i] })).sort((a, b) => a.c.ratio - b.c.ratio)[0];
-    $("verdict").className = `verdict pill ${lv}`; $("verdict").style.display = "block";
-    $("verdict").textContent = ratio >= 1 ? `このペースなら全店で目標達成の見込みです（+${man(proj - goal)}）。` : `このままだと全店で ${man(goal - proj)} 足りません。いちばん遅れているのは「${worst.s.name}」です。`;
-    $("stores").innerHTML = STORES.map((s, i) => { const c = C[i], [cls, lab] = level(c.ratio), w = Math.min(100, (c.sales / s.goal) * 100);
-      return `<div class="card st"><div class="name"><b>${s.name}</b><span class="pill ${cls}">${lab}</span></div>
-        <div class="prog"><i style="width:${w}%;background:var(--${cls === "good" ? "good" : cls === "mid" ? "mid" : "bad"})"></i><span class="pace" style="left:${(day / DAYS) * 100}%"></span></div>
-        <div class="row"><span>売上 <b>${man(c.sales)}</b> / 目標 ${man(s.goal)}</span><span><b>${Math.round((c.sales / s.goal) * 100)}%</b></span></div>
-        <div class="row"><span>月末の見込み</span><b>${man(c.proj)}（${Math.round(c.ratio * 100)}%）</b></div>
-        <div class="need">${c.ratio >= 1 ? `✅ 最近の平均（1日 ${man(c.avg)}）を続ければ達成できます。` : `📣 目標まで、残り${DAYS - day}日で <b>1日 ${man(c.need)}</b> 必要です（最近の平均より <b>+${man(Math.max(0, c.need - c.avg))}</b>）。`}</div></div>`; }).join("");
-    $("tbl").innerHTML = `<thead><tr><th>店舗</th><th>月の目標</th><th>今月の売上</th><th>達成率</th><th>最近7日の平均</th><th>月末の見込み</th></tr></thead><tbody>${STORES.map((s, i) => `<tr><td>${s.name}</td><td><input class="goal" data-i="${i}" value="${s.goal / 10000}" inputmode="numeric" aria-label="${s.name}の目標（万円）"> 万円</td><td>${yen(C[i].sales)}</td><td>${Math.round((C[i].sales / s.goal) * 100)}%</td><td>${yen(C[i].avg)}</td><td>${yen(C[i].proj)}</td></tr>`).join("")}</tbody>`;
-    $("tbl").querySelectorAll("input").forEach((f) => (f.onchange = () => { STORES[+f.dataset.i].goal = Math.max(1, +f.value || 1) * 10000; draw(); }));
-    drawChart(goal);
+    $("day").value = day; $("dayL").textContent = `${M}/${day}`; $("crumb").textContent = `${now.getFullYear()}年${M}月 ・ ${day}日時点（残り${D - day}日）`;
+    const C = ST.map(calc), sales = C.reduce((a, c) => a + c.sales, 0), goal = ST.reduce((a, s) => a + s.g, 0), proj = C.reduce((a, c) => a + c.proj, 0), ratio = proj / goal, [l] = lv(ratio), circ = 2 * Math.PI * 66;
+    $("ring").setAttribute("stroke", `var(--${l})`); $("ring").setAttribute("stroke-dasharray", `${circ * Math.min(1, sales / goal)} ${circ}`); $("pct").textContent = Math.round((sales / goal) * 100) + "%";
+    $("tS").textContent = fmt.yen(sales); $("tG").textContent = fmt.yen(goal); $("tP").innerHTML = `${fmt.yen(proj)} <span class="badge badge-${l}">${Math.round(ratio * 100)}%</span>`; $("tN").textContent = fmt.yen(Math.max(0, (goal - sales) / (D - day)));
+    const worst = ST.map((s, i) => ({ s, c: C[i] })).sort((a, b) => a.c.ratio - b.c.ratio)[0];
+    $("verdict").style.cssText = `background:var(--${l}-soft);color:var(--${l})`; $("verdict").innerHTML = icon(ratio >= 1 ? "check" : "alert") + (ratio >= 1 ? `このペースなら全店で目標を達成できる見込みです（+${man(proj - goal)}）` : `このままでは全店で ${man(goal - proj)} 不足します。特に「${worst.s.n}」の対策が必要です`);
+    $("stores").innerHTML = ST.map((s, i) => { const c = C[i], [l2, b2] = lv(c.ratio); return `<div class="card st"><div class="h"><b>${s.n}</b><span class="badge badge-${l2}"><span class="dot"></span>${b2}</span></div>
+      <div class="prog"><i style="width:${Math.min(100, (c.sales / s.g) * 100)}%;background:var(--${l2})"></i><span class="pace" style="left:${(day / D) * 100}%"></span></div>
+      <div class="r2"><span>実績 <b>${man(c.sales)}</b> / ${man(s.g)}</span><b>${Math.round((c.sales / s.g) * 100)}%</b></div><div class="r2"><span>月末の見込み</span><b>${man(c.proj)}（${Math.round(c.ratio * 100)}%）</b></div>
+      <div class="need">${c.ratio >= 1 ? `${icon("check", "i-sm")}<span>最近の平均（1日 ${man(c.avg)}）を続ければ達成できます。</span>` : `${icon("flag", "i-sm")}<span>残り${D - day}日で <b>1日 ${man(c.need)}</b> が必要です（最近の平均より <b>+${man(Math.max(0, c.need - c.avg))}</b>）。</span>`}</div></div>`; }).join("");
+    $("tbl").innerHTML = `<thead><tr><th>店舗</th><th>月の目標</th><th class="r">実績</th><th class="r">達成率</th><th class="r">直近7日の平均</th><th class="r">着地見込み</th><th>状態</th></tr></thead><tbody>${ST.map((s, i) => { const c = C[i], [l2, b2] = lv(c.ratio); return `<tr><td><b>${s.n}</b></td><td><input class="input goal-in" data-i="${i}" value="${s.g / 10000}" inputmode="numeric" aria-label="${s.n}の目標（万円）"> <span class="muted">万円</span></td><td class="r">${fmt.yen(c.sales)}</td><td class="r">${Math.round((c.sales / s.g) * 100)}%</td><td class="r">${fmt.yen(c.avg)}</td><td class="r">${fmt.yen(c.proj)}</td><td><span class="badge badge-${l2}">${b2}</span></td></tr>`; }).join("")}</tbody>`;
+    $("tbl").querySelectorAll("input").forEach((f) => (f.onchange = () => { const v = parseFloat(f.value); if (!(v > 0)) { toast("目標は1以上の数字で入力してください", "error"); draw(); return; } ST[+f.dataset.i].g = v * 10000; draw(); toast(`${ST[+f.dataset.i].n}の目標を${v}万円に変更しました`); }));
+    chart(goal, proj);
   }
-  function drawChart(goal) {
-    const el = $("chart"), W = el.clientWidth || 460, H = 220, L = 46, B = 22, T = 8;
-    const cum = []; let s = 0; for (let i = 0; i < day; i++) { s += STORES.reduce((a, st) => a + st.daily[i], 0); cum.push(s); }
-    const avg = (cum[day - 1] - (cum[day - 8] || 0)) / Math.min(7, day), proj = cum[day - 1] + avg * (DAYS - day), max = Math.max(goal, proj) * 1.05;
-    const x = (i) => L + (i / (DAYS - 1)) * (W - L - 8), y = (v) => T + (H - T - B) * (1 - v / max);
-    let g = ""; for (let k = 0; k <= 4; k++) { const v = (max / 4) * k; g += `<line x1="${L}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--grid")}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v / 10000)}万</text>`; }
-    [0, 9, 19, 29].forEach((i) => (g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 29 ? "end" : i === 0 ? "start" : "middle"}">${month}/${i + 1}</text>`));
-    g += `<line x1="${x(0)}" y1="${y(goal / DAYS)}" x2="${x(DAYS - 1)}" y2="${y(goal)}" stroke="${css("--muted")}" stroke-dasharray="5 4"/>`;
-    g += `<line x1="${x(day - 1)}" y1="${y(cum[day - 1])}" x2="${x(DAYS - 1)}" y2="${y(proj)}" stroke="${css("--b")}" stroke-width="2" stroke-dasharray="3 4" opacity=".55"/>`;
-    g += `<polyline points="${cum.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" fill="none" stroke="${css("--b")}" stroke-width="3" stroke-linejoin="round"/>`;
-    g += `<circle cx="${x(day - 1)}" cy="${y(cum[day - 1])}" r="5" fill="${css("--b")}"/><circle cx="${x(DAYS - 1)}" cy="${y(goal)}" r="4" fill="${css("--muted")}"/><text x="${x(DAYS - 1) - 4}" y="${y(goal) - 8}" text-anchor="end">目標</text>`;
-    el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="売上の積み上がりグラフ">${g}</svg>`;
-  }
-  $("day").oninput = (e) => { day = +e.target.value; draw(); };
-  addEventListener("resize", () => draw());
+  function chart(goal, proj) { const el = $("chart"), W = el.clientWidth || 520, H = 240, L = 46, B = 24, T = 14; const cum = []; let s = 0; for (let i = 0; i < day; i++) { s += ST.reduce((a, x) => a + x.daily[i], 0); cum.push(s); }
+    const mx = Math.max(goal, proj) * 1.06, x = (i) => L + (i / (D - 1)) * (W - L - 10), y = (v) => T + (H - T - B) * (1 - v / mx); let g = "";
+    for (let k = 0; k <= 4; k++) { const v = (mx / 4) * k; g += `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--gray-100)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v / 1e4)}万</text>`; }
+    [0, 9, 19, 29].forEach((i) => (g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 29 ? "end" : i ? "middle" : "start"}">${M}/${i + 1}</text>`));
+    g += `<path d="M${cum.map((v, i) => `${x(i)} ${y(v)}`).join(" L")} L${x(day - 1)} ${H - B} L${x(0)} ${H - B}Z" fill="color-mix(in srgb, var(--accent) 10%, transparent)"/>`;
+    g += `<line x1="${x(0)}" y1="${y(goal / D)}" x2="${x(D - 1)}" y2="${y(goal)}" stroke="var(--gray-400)" stroke-dasharray="5 4"/><line x1="${x(day - 1)}" y1="${y(cum[day - 1])}" x2="${x(D - 1)}" y2="${y(proj)}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 4" opacity=".6"/>`;
+    g += `<polyline points="${cum.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(day - 1)}" cy="${y(cum[day - 1])}" r="5" fill="var(--accent)" stroke="#fff" stroke-width="2"/>`;
+    g += `<circle cx="${x(D - 1)}" cy="${y(goal)}" r="4" fill="var(--gray-500)"/><text x="${x(D - 1) - 8}" y="${y(goal) - 8}" text-anchor="end">目標 ${Math.round(goal / 1e4)}万</text><circle cx="${x(D - 1)}" cy="${y(proj)}" r="4" fill="var(--accent)" opacity=".6"/><text x="${x(D - 1) - 8}" y="${y(proj) + 16}" text-anchor="end">見込み ${Math.round(proj / 1e4)}万</text>`;
+    el.innerHTML = `<svg width="${W}" height="${H}">${g}</svg>`; }
+  $("day").oninput = (ev) => { day = +ev.target.value; draw(); }; addEventListener("resize", () => draw());
   draw();
 </script>
 </body>

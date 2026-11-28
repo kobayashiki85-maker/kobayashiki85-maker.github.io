@@ -3,150 +3,168 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>あおば税理士事務所 | 個人事業主・小さな会社の税理士</title>
+<title>あおば税理士事務所｜個人事業主・小規模法人の税務</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/base.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ui.css">
 <style>
-  :root { --navy: #14304f; --navy-soft: #e9eef5; --ink: #1d2733; --muted: #5f6b7a; --line: #dfe4ea; --bg: #f6f8fa; --gold: #b08a3e; --serif: "Noto Serif JP", "Yu Mincho", serif; }
-  body { background: #fff; color: var(--ink); }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
-  nav { border-bottom: 1px solid var(--line); }
-  nav .wrap { display: flex; align-items: center; height: 66px; gap: 22px; }
-  .logo { font-family: var(--serif); font-weight: 700; font-size: 20px; color: var(--navy); margin-right: auto; }
-  nav a { text-decoration: none; font-size: 14px; color: var(--muted); }
-  nav a.cta { background: var(--navy); color: #fff; padding: 9px 16px; border-radius: 6px; font-weight: 700; }
-  @media (max-width: 760px) { nav a:not(.cta) { display: none; } }
-  .hero { background: var(--navy); color: #fff; }
-  .hero .wrap { padding: 72px 16px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
-  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
-  .hero h1 { font-family: var(--serif); font-size: clamp(28px, 4.6vw, 44px); line-height: 1.5; margin: 0 0 18px; }
-  .hero p { opacity: .85; margin: 0 0 26px; }
-  .btn { display: inline-block; background: var(--gold); color: #fff; padding: 13px 24px; border-radius: 6px; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; font-size: 15px; }
-  .hero .card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); border-radius: 14px; padding: 22px; }
-  .hero .card li { margin: 6px 0; } .hero .card ul { padding-left: 18px; margin: 8px 0 0; }
-  section { padding: 76px 0; }
-  .h { margin-bottom: 30px; } .h small { color: var(--gold); font-weight: 700; letter-spacing: .15em; font-size: 12px; } .h h2 { font-family: var(--serif); font-size: clamp(24px, 3.6vw, 30px); margin: 4px 0 0; color: var(--navy); }
-  .svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  @media (max-width: 860px) { .svc { grid-template-columns: 1fr; } }
-  .svc div { border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
-  .svc b { display: block; font-size: 17px; margin-bottom: 6px; color: var(--navy); } .svc p { margin: 0; color: var(--muted); font-size: 14px; }
-  .calc { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
-  @media (max-width: 860px) { .calc { grid-template-columns: 1fr; } }
-  .q { margin-bottom: 18px; } .q > b { display: block; margin-bottom: 8px; }
-  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .opts button { border: 1.5px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 14px; cursor: pointer; font-size: 14px; }
-  .opts button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy-soft); font-weight: 700; color: var(--navy); }
-  .result { background: var(--navy-soft); border-radius: 14px; padding: 22px; position: sticky; top: 16px; }
-  .result .big { font-family: var(--serif); font-size: 34px; color: var(--navy); font-weight: 700; }
-  .result table { width: 100%; font-size: 14px; border-collapse: collapse; margin-top: 12px; }
-  .result td { padding: 6px 0; border-bottom: 1px solid #d3dbe6; } .result td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-  .book { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  @media (max-width: 860px) { .book { grid-template-columns: 1fr; } }
-  .cal { border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-  .cal .mh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 700; }
-  .cal .mh button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 2px 10px; cursor: pointer; }
-  .grid7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 13px; }
-  .grid7 .w { color: var(--muted); font-size: 11px; padding: 4px 0; }
-  .grid7 button { border: 0; border-radius: 8px; padding: 8px 0; cursor: pointer; background: var(--navy-soft); color: var(--navy); font-weight: 700; }
-  .grid7 button:disabled { background: transparent; color: #c4ccd6; cursor: default; font-weight: 400; }
-  .grid7 button[aria-pressed="true"] { background: var(--navy); color: #fff; }
-  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; margin: 12px 0; }
-  .slots button { border: 1.5px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 0; cursor: pointer; font-weight: 700; }
-  .slots button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; }
-  .slots button:disabled { color: #c4ccd6; text-decoration: line-through; cursor: default; }
-  .form label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
-  .form input, .form select, .form textarea { border: 1.5px solid var(--line); border-radius: 8px; padding: 10px; font-size: 16px; font-weight: 400; }
-  .seg { display: flex; gap: 8px; } .seg label { flex: 1; border: 1.5px solid var(--line); border-radius: 8px; padding: 10px; display: flex; gap: 6px; align-items: center; margin: 0; cursor: pointer; }
-  .seg label:has(input:checked) { border-color: var(--navy); background: var(--navy-soft); }
-  details { border-bottom: 1px solid var(--line); padding: 14px 0; } summary { font-weight: 700; cursor: pointer; } details p { color: var(--muted); margin: 8px 0 0; }
-  .prof { display: grid; grid-template-columns: 160px 1fr; gap: 24px; align-items: center; }
-  @media (max-width: 600px) { .prof { grid-template-columns: 1fr; } }
-  .prof .ph { width: 160px; height: 160px; border-radius: 50%; background: var(--navy-soft); display: grid; place-items: center; font-family: var(--serif); font-size: 48px; color: var(--navy); }
-  footer { background: var(--navy); color: #c9d4e2; text-align: center; padding: 28px 0; font-size: 13px; }
+  :root { --accent: #1f4e46; --deep: #13312c; --cream: #f6f4ee; --gold: #a88a4d; --serif: "Noto Serif JP", serif; }
+  body { background: #fff; font-size: 15px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; } @media (max-width: 600px) { .wrap { padding: 0 18px; } }
+  nav.site { position: sticky; top: var(--bar-h); z-index: 40; background: rgba(255,255,255,.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  nav.site .wrap { height: 68px; display: flex; align-items: center; gap: 30px; }
+  .logo { font-family: var(--serif); font-weight: 700; font-size: 19px; text-decoration: none; margin-right: auto; display: flex; align-items: center; gap: 10px; color: var(--deep); }
+  .logo i { width: 30px; height: 30px; border: 1.5px solid var(--deep); border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 14px; }
+  nav.site .links { display: flex; gap: 26px; font-size: 14px; } nav.site .links a { text-decoration: none; color: var(--text-2); }
+  @media (max-width: 860px) { nav.site .links { display: none; } }
+  .hero { background: var(--cream); }
+  .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; padding-top: 88px; padding-bottom: 88px; align-items: center; }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; padding-top: 56px; padding-bottom: 56px; } }
+  .hero .k { font-size: 13px; color: var(--gold); font-weight: 600; letter-spacing: .12em; }
+  .hero h1 { font-family: var(--serif); font-size: clamp(28px, 4.2vw, 46px); line-height: 1.55; font-weight: 600; margin: 18px 0 22px; color: var(--deep); }
+  .hero p { color: var(--text-2); line-height: 2; }
+  .hero .cta { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+  .worry { background: #fff; border-radius: 16px; padding: 28px; box-shadow: var(--shadow-md); border: 1px solid var(--border); }
+  .worry h2 { font-size: 14px; color: var(--text-3); font-weight: 600; margin-bottom: 14px; }
+  .worry ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .worry li { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.7; } .worry li .i { color: var(--accent); margin-top: 3px; }
+  section { padding: 96px 0; }
+  .sh { margin-bottom: 40px; } .sh .k { font-size: 12.5px; color: var(--gold); letter-spacing: .16em; font-weight: 600; } .sh h2 { font-family: var(--serif); font-size: clamp(24px, 3.2vw, 32px); margin-top: 8px; color: var(--deep); font-weight: 600; }
+  .svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; } @media (max-width: 860px) { .svc { grid-template-columns: 1fr; } }
+  .svc .card { padding: 28px; } .svc .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+  .svc h3 { font-size: 17px; margin: 18px 0 10px; } .svc p { font-size: 14px; color: var(--text-2); line-height: 1.9; }
+  .calc { display: grid; grid-template-columns: 1fr 380px; gap: 28px; align-items: start; } @media (max-width: 900px) { .calc { grid-template-columns: 1fr; } }
+  .q { margin-bottom: 26px; } .q .label { display: block; margin-bottom: 10px; font-size: 14px; color: var(--text); }
+  .q .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; } .q .choice { justify-content: center; font-weight: 600; }
+  .result { position: sticky; top: 130px; padding: 28px; background: var(--deep); color: #fff; border-radius: 16px; }
+  .result .lbl { font-size: 13px; color: #a9c0bb; } .result .big { font-family: var(--font-num); font-size: 44px; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 2px; } .result .big small { font-size: 16px; font-weight: 500; color: #a9c0bb; }
+  .result table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13.5px; } .result td { padding: 9px 0; border-bottom: 1px solid #2b4a44; } .result td:last-child { text-align: right; font-family: var(--font-num); }
+  .result .year { display: flex; justify-content: space-between; font-size: 14px; } .result .btn { background: var(--gold); width: 100%; margin-top: 18px; }
+  .prof { display: grid; grid-template-columns: 220px 1fr; gap: 48px; align-items: start; } @media (max-width: 760px) { .prof { grid-template-columns: 1fr; gap: 24px; } }
+  .portrait { aspect-ratio: 4/5; border-radius: 14px; background: linear-gradient(160deg, #dfe7e3, #b9cbc5); display: grid; place-items: end center; overflow: hidden; }
+  .portrait svg { width: 78%; }
+  .prof h3 { font-family: var(--serif); font-size: 22px; color: var(--deep); } .prof .r { color: var(--text-3); font-size: 13px; margin-top: 4px; }
+  .prof p { color: var(--text-2); line-height: 2; margin-top: 18px; }
+  .career { display: grid; grid-template-columns: 90px 1fr; gap: 10px 16px; margin-top: 22px; font-size: 14px; } .career dt { color: var(--text-3); font-family: var(--font-num); }
+  .faq details { border-bottom: 1px solid var(--border); } .faq summary { list-style: none; cursor: pointer; padding: 20px 0; display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
+  .faq summary::-webkit-details-marker { display: none; } .faq summary .i { transition: transform .2s; color: var(--text-3); } .faq details[open] summary .i { transform: rotate(180deg); }
+  .faq details p { padding: 0 0 20px; color: var(--text-2); line-height: 1.9; }
+  .book { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; } @media (max-width: 900px) { .book { grid-template-columns: 1fr; } }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; } .cal-head b { font-family: var(--font-num); font-size: 16px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal .w { font-size: 11.5px; color: var(--text-3); padding: 6px 0; }
+  .cal button { aspect-ratio: 1; border: 0; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); font-family: var(--font-num); font-weight: 600; cursor: pointer; font-size: 14px; position: relative; }
+  .cal button:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 18%, #fff); }
+  .cal button:disabled { background: transparent; color: var(--gray-300); cursor: default; font-weight: 400; }
+  .cal button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .cal button.few::after { content: ""; position: absolute; bottom: 6px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--warning); }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+  .slots button { height: 42px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-family: var(--font-num); font-weight: 600; cursor: pointer; }
+  .slots button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .slots button:disabled { color: var(--gray-300); background: var(--gray-50); text-decoration: line-through; cursor: not-allowed; }
+  .picked { background: var(--accent-soft); color: var(--accent-text); border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  footer { background: var(--deep); color: #a9c0bb; padding: 40px 0; font-size: 13px; } footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 </style>
 </head>
-<body>
-<script src="../../assets/site.js" data-work="tax-office"></script>
-<nav><div class="wrap"><div class="logo">あおば税理士事務所</div><a href="#svc">できること</a><a href="#price">料金</a><a href="#about">税理士紹介</a><a class="cta" href="#book">無料相談を予約</a></div></nav>
-<header class="hero"><div class="wrap">
-  <div><h1>「何を聞けばいいか分からない」<br>から、ご相談ください。</h1><p>個人事業主・設立したばかりの会社を中心に、記帳から確定申告・決算まで。専門用語を使わずにご説明します。</p><a class="btn" href="#price">料金を30秒で確認</a></div>
-  <div class="card"><b>こんな方が多くいらっしゃいます</b><ul><li>開業したばかりで、何から始めればいいか分からない</li><li>確定申告を毎年ギリギリで乗り切っている</li><li>インボイス制度への対応が不安</li><li>会社にするべきか迷っている</li></ul></div>
+<body data-work="tax-office">
+<script src="../../assets/site.js"></script>
+<script src="../../assets/ui.js"></script>
+<nav class="site"><div class="wrap"><a class="logo" href="#top"><i>青</i>あおば税理士事務所</a><div class="links"><a href="#service">業務内容</a><a href="#price">料金</a><a href="#profile">税理士紹介</a><a href="#faq">よくある質問</a></div><a class="btn btn-primary" href="#book">無料相談を予約</a></div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div><span class="k">個人事業主・設立間もない会社の税理士</span><h1>「何から聞けばいいか<br>分からない」から、<br>ご相談ください。</h1>
+    <p>記帳から確定申告、決算、インボイス制度への対応まで。専門用語をできるだけ使わずに、今やるべきことを順番にご説明します。初回のご相談（60分）は無料です。</p>
+    <div class="cta"><a class="btn btn-primary btn-lg" href="#price">料金を30秒で確認する</a><a class="btn btn-secondary btn-lg" href="#book">無料相談を予約</a></div></div>
+  <div class="worry"><h2>こんなご相談が多く寄せられます</h2><ul>
+    <li data-icon="check">開業したばかりで、何から始めればよいか分からない</li><li data-icon="check">確定申告を毎年ぎりぎりで乗り切っている</li><li data-icon="check">インボイス制度に、自分が対応すべきか判断できない</li><li data-icon="check">売上が増えてきて、法人化すべきか迷っている</li></ul></div>
 </div></header>
 
-<section id="svc"><div class="wrap"><div class="h"><small>SERVICE</small><h2>できること</h2></div>
-  <div class="svc"><div><b>確定申告・決算</b><p>個人の確定申告、会社の決算と申告をまとめてお受けします。</p></div><div><b>記帳の代行・クラウド会計の導入</b><p>レシートを送るだけ。会計ソフトの使い方もお教えします。</p></div><div><b>開業・会社設立の相談</b><p>個人のままがいいか、会社にするべきかを数字で比べます。</p></div></div>
-</div></section>
+<section id="service"><div class="wrap"><div class="sh"><div class="k">SERVICE</div><h2>業務内容</h2></div>
+  <div class="svc">
+    <div class="card"><span class="ic" data-icon="file"></span><h3>確定申告・決算</h3><p>個人の確定申告から、法人の決算・申告まで。毎月の数字を一緒に確認しながら、申告の時期に慌てない体制を整えます。</p></div>
+    <div class="card"><span class="ic" data-icon="layers"></span><h3>記帳代行・会計ソフト導入</h3><p>レシートや通帳の写しを送っていただくだけで記帳を代行。ご自身で入力したい方には会計ソフトの使い方をお伝えします。</p></div>
+    <div class="card"><span class="ic" data-icon="building"></span><h3>開業・法人化の相談</h3><p>個人事業のままがよいか、会社にするべきか。税金と社会保険料の両面から、数字で比較してご提案します。</p></div>
+  </div></div></section>
 
-<section id="price" style="background:var(--bg)"><div class="wrap"><div class="h"><small>PRICE</small><h2>料金のめやす（質問に答えるだけ）</h2></div>
+<section id="price" style="background:var(--cream)"><div class="wrap"><div class="sh"><div class="k">PRICE</div><h2>料金シミュレーション</h2></div>
   <div class="calc"><div id="qs"></div>
-    <div class="result"><div style="font-size:13px;color:var(--muted)">月々のお支払い（税込）</div><div class="big" id="monthly"></div><div style="font-size:13px;color:var(--muted)">年間の合計 <b id="yearly"></b></div><table id="detail"></table><p style="font-size:12px;color:var(--muted);margin:10px 0 0">※ 架空の事務所の料金です。初回のご相談（60分）は無料です。</p><a class="btn" href="#book" style="width:100%;text-align:center;margin-top:12px">この内容で相談する</a></div>
-  </div>
+    <aside class="result"><div class="lbl">月額の目安（税込）</div><div class="big" id="monthly"></div><table id="detail"></table><div class="year"><span>年間の合計</span><b class="num" id="yearly"></b></div><a class="btn btn-primary" href="#book">この内容で相談する</a></aside>
+  </div></div></section>
+
+<section id="profile"><div class="wrap"><div class="sh"><div class="k">PROFILE</div><h2>税理士紹介</h2></div>
+  <div class="prof"><div class="portrait" aria-hidden="true"><svg viewBox="0 0 200 220"><circle cx="100" cy="78" r="38" fill="#f1ece4"/><path d="M30 220c0-48 31-78 70-78s70 30 70 78Z" fill="#1f4e46"/><path d="M86 142l14 30 14-30" fill="#f1ece4"/></svg></div>
+    <div><h3>青葉 誠</h3><div class="r">税理士 ・ 東海税理士会所属（架空）</div>
+      <p>会計事務所で12年間、個人事業主と中小企業の税務を担当したのち独立しました。数字が苦手な方にこそ、税金の仕組みを分かりやすくお伝えしたいと考えています。ご相談は、レシートが箱に入ったままの状態からでも大丈夫です。</p>
+      <dl class="career"><dt>2012</dt><dd>会計事務所に入所。個人・法人の税務を担当</dd><dt>2018</dt><dd>税理士登録</dd><dt>2024</dt><dd>あおば税理士事務所を開業</dd></dl></div></div>
 </div></section>
 
-<section id="about"><div class="wrap"><div class="h"><small>PROFILE</small><h2>税理士紹介</h2></div>
-  <div class="prof"><div class="ph">青</div><div><b style="font-size:20px">青葉 誠（あおば まこと）</b><p style="color:var(--muted)">税理士（架空の人物です）。会計事務所で12年勤めたのち独立。個人事業主・小さな会社のお手伝いを中心に、これまで300件以上の申告に関わってきました。「税金の話を、いちばん分かりやすくする税理士」が目標です。</p></div></div>
-  <div style="margin-top:30px"><details><summary>相談だけでも大丈夫ですか？</summary><p>はい。初回60分は無料です。その場で契約をお願いすることはありません。</p></details><details><summary>レシートの整理が全然できていません…</summary><p>大丈夫です。箱に入れたままお持ちいただければ、整理の仕方から一緒に考えます。</p></details><details><summary>オンラインでも相談できますか？</summary><p>はい。ビデオ通話で全国どこからでもご相談いただけます。</p></details></div>
-</div></section>
+<section id="faq" style="padding-top:0"><div class="wrap"><div class="sh"><div class="k">FAQ</div><h2>よくある質問</h2></div><div class="faq" id="faqList"></div></div></section>
 
-<section id="book" style="background:var(--bg)"><div class="wrap"><div class="h"><small>RESERVATION</small><h2>無料相談の予約</h2></div>
+<section id="book" style="background:var(--cream)"><div class="wrap"><div class="sh"><div class="k">RESERVATION</div><h2>無料相談のご予約</h2></div>
   <div class="book">
-    <div class="cal"><div class="mh"><button type="button" id="prev" aria-label="前の月">‹</button><span id="mtitle"></span><button type="button" id="next" aria-label="次の月">›</button></div><div class="grid7" id="days"></div>
-      <div class="slots" id="slots"></div><p style="font-size:12px;color:var(--muted);margin:0">土日・祝日はお休みです。色のついた日が予約できます。</p></div>
-    <form class="form" id="form">
-      <label>相談のしかた</label><div class="seg" style="margin-bottom:12px"><label><input type="radio" name="how" value="事務所で" checked>事務所で</label><label><input type="radio" name="how" value="オンラインで">オンライン</label></div>
-      <label>お名前<input required name="name" autocomplete="name"></label>
-      <label>メールアドレス<input required name="mail" type="email" autocomplete="email"></label>
-      <label>ご相談の内容<select name="topic"><option>確定申告</option><option>開業・会社設立</option><option>記帳・会計ソフト</option><option>その他</option></select></label>
-      <p id="pick" style="background:#fff;border-radius:8px;padding:10px;font-size:14px;margin:0 0 10px">左のカレンダーから日にちと時間を選んでください。</p>
-      <button class="btn" style="width:100%" id="submit" disabled>予約する（見本）</button>
+    <div class="card card-pad"><div class="cal-head"><button class="btn btn-ghost btn-icon btn-sm" id="prev" aria-label="前の月" data-icon="left"></button><b id="mtitle"></b><button class="btn btn-ghost btn-icon btn-sm" id="next" aria-label="次の月" data-icon="right"></button></div>
+      <div class="cal" id="days"></div><div class="slots" id="slots"></div>
+      <p class="muted" style="margin-top:14px">土日・祝日は休業です。オレンジの点は残りわずかの日です。</p></div>
+    <form class="card card-pad stack" id="form" novalidate>
+      <div class="field"><span class="label">ご相談の方法</span><div class="row"><label class="choice" style="flex:1"><input type="radio" name="how" value="事務所で" checked>事務所で（森野駅 徒歩3分）</label><label class="choice" style="flex:1"><input type="radio" name="how" value="オンライン">オンライン（ビデオ通話）</label></div></div>
+      <label class="field"><span class="label">お名前</span><input class="input" name="name" autocomplete="name" required><span class="error"></span></label>
+      <label class="field"><span class="label">メールアドレス</span><input class="input" name="mail" type="email" autocomplete="email" required><span class="error"></span></label>
+      <label class="field"><span class="label">ご相談の内容</span><select class="select" name="topic"><option>確定申告について</option><option>開業・法人化について</option><option>記帳・会計ソフトについて</option><option>インボイス制度について</option><option>その他</option></select></label>
+      <div class="picked" id="picked"></div>
+      <button class="btn btn-primary btn-lg" id="submit" disabled>予約を確定する</button>
     </form>
-  </div>
-</div></section>
-<footer>あおば税理士事務所（架空）　森野市中央2-3-4</footer>
+  </div></div></section>
+<footer><div class="wrap"><span>あおば税理士事務所　森野市中央2-3-4 森野ビル3F</span><span>© AOBA TAX OFFICE</span></div></footer>
 <script>
-  // 料金の計算
-  const Q = [
-    { k: "type", t: "どちらですか？", o: [["個人事業主", 0], ["会社（法人）", 1]] },
-    { k: "sales", t: "1年の売上は？", o: [["〜500万円", 0], ["500〜1,000万円", 1], ["1,000〜3,000万円", 2], ["3,000万円〜", 3]] },
-    { k: "book", t: "帳簿づけ（記帳）は？", o: [["自分でやる", 0], ["お願いしたい", 1]] },
-    { k: "meet", t: "打ち合わせの回数は？", o: [["年に数回でいい", 0], ["毎月したい", 1]] },
-  ];
-  const A = { type: 0, sales: 0, book: 0, meet: 0 };
+  const $ = (id) => document.getElementById(id);
+  // ===== 料金 =====
+  const Q = [{ k: "type", t: "事業の形態", o: ["個人事業主", "法人（会社）"] }, { k: "sales", t: "年間の売上", o: ["500万円まで", "500〜1,000万円", "1,000〜3,000万円", "3,000万円以上"] }, { k: "book", t: "帳簿づけ（記帳）", o: ["自分で入力する", "任せたい"] }, { k: "meet", t: "打ち合わせの頻度", o: ["決算・申告の時期だけ", "毎月"] }];
+  const A = { type: 0, sales: 1, book: 1, meet: 0 };
   function drawQ() {
-    document.getElementById("qs").innerHTML = Q.map((q) => `<div class="q"><b>${q.t}</b><div class="opts">${q.o.map(([l, v]) => `<button type="button" data-k="${q.k}" data-v="${v}" aria-pressed="${A[q.k] === v}">${l}</button>`).join("")}</div></div>`).join("");
-    document.querySelectorAll("#qs button").forEach((b) => (b.onclick = () => { A[b.dataset.k] = +b.dataset.v; drawQ(); }));
-    const base = [[5500, 7700, 11000, 16500], [16500, 22000, 27500, 38500]][A.type][A.sales];
-    const book = A.book ? [5500, 8800, 13200, 19800][A.sales] : 0, meet = A.meet ? 5500 : 0;
-    const settle = A.type ? [110000, 132000, 165000, 220000][A.sales] : [55000, 66000, 88000, 110000][A.sales];
-    const m = base + book + meet, y = m * 12 + settle;
-    document.getElementById("monthly").textContent = "¥" + m.toLocaleString();
-    document.getElementById("yearly").textContent = "¥" + y.toLocaleString();
-    document.getElementById("detail").innerHTML = `<tr><td>顧問料（月）</td><td>¥${base.toLocaleString()}</td></tr>${book ? `<tr><td>記帳の代行（月）</td><td>¥${book.toLocaleString()}</td></tr>` : ""}${meet ? `<tr><td>毎月の打ち合わせ（月）</td><td>¥${meet.toLocaleString()}</td></tr>` : ""}<tr><td>${A.type ? "決算・申告" : "確定申告"}（年1回）</td><td>¥${settle.toLocaleString()}</td></tr>`;
+    $("qs").innerHTML = Q.map((q) => `<div class="q"><span class="label">${q.t}</span><div class="opts">${q.o.map((o, i) => `<button type="button" class="choice" data-k="${q.k}" data-v="${i}" aria-pressed="${A[q.k] === i}">${o}</button>`).join("")}</div></div>`).join("");
+    $("qs").querySelectorAll("button").forEach((b) => (b.onclick = () => { A[b.dataset.k] = +b.dataset.v; drawQ(); }));
+    const base = [[5500, 8800, 13200, 19800], [22000, 27500, 33000, 44000]][A.type][A.sales];
+    const book = A.book ? [5500, 8800, 13200, 22000][A.sales] : 0, meet = A.meet ? 5500 : 0;
+    const settle = (A.type ? [110000, 132000, 165000, 220000] : [55000, 66000, 88000, 121000])[A.sales];
+    const m = base + book + meet;
+    $("monthly").innerHTML = `${fmt.yen(m)}<small> / 月</small>`;
+    $("detail").innerHTML = `<tr><td>顧問料</td><td>${fmt.yen(base)}</td></tr>${book ? `<tr><td>記帳代行</td><td>${fmt.yen(book)}</td></tr>` : ""}${meet ? `<tr><td>毎月の打ち合わせ</td><td>${fmt.yen(meet)}</td></tr>` : ""}<tr><td>${A.type ? "決算・法人税申告" : "確定申告"}（年1回）</td><td>${fmt.yen(settle)}</td></tr>`;
+    $("yearly").textContent = fmt.yen(m * 12 + settle);
   }
-  // 予約カレンダー（平日のみ、埋まっている枠は日付から決める）
-  const pad = (n) => String(n).padStart(2, "0");
+  // ===== よくある質問 =====
+  const FAQ = [["相談だけでも大丈夫ですか？", "はい。初回の60分は無料で、その場で契約をお願いすることはありません。お話をうかがったうえで、必要な支援と料金をご提案します。"], ["レシートの整理がまったくできていません。", "よくあるご相談です。箱や袋に入ったままの状態でお持ちいただければ、整理のしかたから一緒に考えます。"], ["オンラインでも相談できますか？", "はい。ビデオ通話で全国どこからでもご相談いただけます。書類のやりとりもクラウドで完結します。"], ["途中で契約を解約できますか？", "いつでも解約いただけます。解約時の手数料もかかりません。"]];
+  $("faqList").innerHTML = FAQ.map(([q, a], i) => `<details ${i === 0 ? "open" : ""}><summary>${q}${icon("down")}</summary><p>${a}</p></details>`).join("");
+  // ===== 予約カレンダー =====
   let view = new Date(); view.setDate(1); let sel = null, time = null;
   const TIMES = ["10:00", "11:00", "13:30", "14:30", "15:30", "16:30"];
-  const taken = (d, t) => (d.getDate() * 7 + TIMES.indexOf(t) * 3) % 5 === 0;
+  const taken = (d, t) => (d.getDate() * 7 + TIMES.indexOf(t) * 5 + d.getMonth()) % 4 === 0;
+  const HOL = (d) => d.getDay() === 0 || d.getDay() === 6;
   function drawCal() {
     const y = view.getFullYear(), m = view.getMonth(), first = new Date(y, m, 1).getDay(), last = new Date(y, m + 1, 0).getDate(), today = new Date(); today.setHours(0, 0, 0, 0);
-    document.getElementById("mtitle").textContent = `${y}年${m + 1}月`;
+    $("mtitle").textContent = `${y}年 ${m + 1}月`;
     let h = "日月火水木金土".split("").map((w) => `<div class="w">${w}</div>`).join("") + "<div></div>".repeat(first);
-    for (let d = 1; d <= last; d++) { const dt = new Date(y, m, d), ok = dt > today && dt.getDay() % 6 !== 0 && TIMES.some((t) => !taken(dt, t));
-      h += `<button type="button" data-d="${d}" ${ok ? "" : "disabled"} aria-pressed="${sel && sel.getTime() === dt.getTime()}">${d}</button>`; }
-    document.getElementById("days").innerHTML = h;
-    document.querySelectorAll("#days button:not(:disabled)").forEach((b) => (b.onclick = () => { sel = new Date(y, m, +b.dataset.d); time = null; drawCal(); }));
-    document.getElementById("slots").innerHTML = sel ? TIMES.map((t) => `<button type="button" ${taken(sel, t) ? "disabled" : ""} aria-pressed="${t === time}">${t}</button>`).join("") : "";
-    document.querySelectorAll("#slots button:not(:disabled)").forEach((b) => (b.onclick = () => { time = b.textContent; drawCal(); }));
-    document.getElementById("pick").textContent = sel && time ? `選んだ日時：${sel.getMonth() + 1}月${sel.getDate()}日（${"日月火水木金土"[sel.getDay()]}）${time}〜（60分）` : "左のカレンダーから日にちと時間を選んでください。";
-    document.getElementById("submit").disabled = !(sel && time);
+    for (let d = 1; d <= last; d++) { const dt = new Date(y, m, d), free = TIMES.filter((t) => !taken(dt, t)).length, ok = dt > today && !HOL(dt) && free > 0;
+      h += `<button type="button" data-d="${d}" class="${ok && free <= 2 ? "few" : ""}" ${ok ? "" : "disabled"} aria-pressed="${!!sel && +sel === +dt}">${d}</button>`; }
+    $("days").innerHTML = h;
+    $("days").querySelectorAll("button:not(:disabled)").forEach((b) => (b.onclick = () => { sel = new Date(y, m, +b.dataset.d); time = null; drawCal(); }));
+    $("slots").innerHTML = sel ? TIMES.map((t) => `<button type="button" ${taken(sel, t) ? "disabled" : ""} aria-pressed="${t === time}">${t}</button>`).join("") : "";
+    $("slots").querySelectorAll("button:not(:disabled)").forEach((b) => (b.onclick = () => { time = b.textContent; drawCal(); }));
+    $("picked").innerHTML = sel && time ? `${icon("calendar")} ${fmt.jdate(sel)} ${time}〜（60分）` : `${icon("info")} カレンダーから日時を選んでください`;
+    $("submit").disabled = !(sel && time);
+    const now = new Date(); $("prev").disabled = y * 12 + m <= now.getFullYear() * 12 + now.getMonth();
   }
-  document.getElementById("prev").onclick = () => { const now = new Date(); if (view.getFullYear() * 12 + view.getMonth() <= now.getFullYear() * 12 + now.getMonth()) return; view.setMonth(view.getMonth() - 1); drawCal(); };
-  document.getElementById("next").onclick = () => { view.setMonth(view.getMonth() + 1); drawCal(); };
-  document.getElementById("form").onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target);
-    e.target.innerHTML = `<div style="background:#fff;border-radius:14px;padding:24px;text-align:center"><div style="font-size:40px">✓</div><b>ご予約を受け付けました</b><p style="color:var(--muted)">${sel.getMonth() + 1}月${sel.getDate()}日 ${time}〜 ／ ${f.get("how")}<br>確認のメールをお送りします。（見本のため送信はされません。本番ではカレンダーと確認メールが自動で連動します）</p></div>`; };
+  $("prev").onclick = () => { view.setMonth(view.getMonth() - 1); drawCal(); };
+  $("next").onclick = () => { view.setMonth(view.getMonth() + 1); drawCal(); };
+  $("form").onsubmit = (e) => {
+    e.preventDefault(); const f = e.target; let ok = true;
+    const set = (n, msg) => { f.elements[n].setAttribute("aria-invalid", msg ? "true" : "false"); f.elements[n].parentElement.querySelector(".error").textContent = msg; if (msg) ok = false; };
+    set("name", f.elements.name.value.trim() ? "" : "お名前を入力してください");
+    set("mail", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.elements.mail.value) ? "" : "メールアドレスの形式をご確認ください");
+    if (!ok) return;
+    const how = f.elements.how.value;
+    f.innerHTML = `<div style="text-align:center;padding:24px 0"><div style="width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin:0 auto 14px">${icon("check", "i-lg")}</div><h3>ご予約を承りました</h3><p class="muted" style="margin-top:10px;font-size:14px;line-height:1.9">${fmt.jdate(sel)} ${time}〜 ／ ${how}<br>確認のメールをお送りしました。${how === "オンライン" ? "前日にビデオ通話のURLをお送りします。" : ""}</p></div>`;
+  };
   drawQ(); drawCal();
 </script>
 </body>

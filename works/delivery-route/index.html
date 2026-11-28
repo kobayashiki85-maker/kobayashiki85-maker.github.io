@@ -3,115 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>配達ルートの順番づけ | 森野酒店</title>
+<title>配達ルート｜森野酒店</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/base.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ui.css">
 <style>
-  :root { --bg: #f2f5f3; --panel: #fff; --ink: #18241d; --muted: #64746a; --line: #dce5df; --b: #1971c2; --am: #e8590c; --ok: #2b8a3e; --road: #ffffff; --land: #e7efe9; --water: #cfe3f2; --park: #d3ead6; }
-  body { background: var(--bg); color: var(--ink); }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 16px 60px; }
-  h1 { font-size: 22px; margin: 0; } .lead { color: var(--muted); margin: 4px 0 14px; font-size: 14px; }
-  .cols { display: grid; grid-template-columns: 1fr 380px; gap: 16px; align-items: start; }
-  @media (max-width: 980px) { .cols { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; min-width: 0; }
-  .map { position: relative; border-radius: 12px; overflow: hidden; }
-  .map svg { width: 100%; height: auto; display: block; cursor: crosshair; }
-  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
-  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 14px; background: var(--b); color: #fff; }
-  .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
-  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  .cmp div { background: var(--bg); border-radius: 12px; padding: 10px 12px; } .cmp span { font-size: 12px; color: var(--muted); } .cmp b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
-  .cmp .after { background: #e6f4ea; } .cmp .after b { color: var(--ok); }
-  .save { text-align: center; font-weight: 700; color: var(--ok); margin-bottom: 10px; }
-  ol.stops { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; max-height: 470px; overflow-y: auto; }
-  ol.stops li { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: 14px; }
-  .num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12px; }
-  ol.stops small { display: block; color: var(--muted); font-size: 12px; } .eta { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .am { font-size: 10px; background: #fff0e6; color: var(--am); border-radius: 4px; padding: 0 5px; font-weight: 700; margin-left: 4px; }
-  .del { border: 0; background: none; color: #c92a2a; cursor: pointer; font-size: 14px; }
-  label.small { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
-  label.small input[type=time] { border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; }
-  .route { fill: none; stroke: var(--b); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
-  .route.anim { stroke-dasharray: 3000; stroke-dashoffset: 3000; animation: draw 1.4s ease-out forwards; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  @media (prefers-reduced-motion: reduce) { .route.anim { animation: none; stroke-dashoffset: 0; } }
-  .before { fill: none; stroke: #adb5bd; stroke-width: 2; stroke-dasharray: 5 5; }
+  :root { --accent: #1864ab; --am: #e8590c; }
+  .grid2 { display: grid; grid-template-columns: 1fr 380px; gap: 16px; align-items: start; } @media (max-width: 1150px) { .grid2 { grid-template-columns: 1fr; } }
+  .map { border-radius: var(--r-lg); overflow: hidden; background: #eef1ec; position: relative; }
+  .map > svg { width: 100%; height: auto; display: block; cursor: crosshair; }
+  .map .hint { position: absolute; left: 12px; bottom: 12px; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 8px; font-size: 12px; color: var(--text-2); display: flex; gap: 6px; align-items: center; box-shadow: var(--shadow-sm); }
+  .route { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+  .route.anim { stroke-dasharray: 4000; stroke-dashoffset: 4000; animation: dr 1.6s ease-out forwards; } @keyframes dr { to { stroke-dashoffset: 0; } }
+  .before { fill: none; stroke: #868e96; stroke-width: 1.5; stroke-dasharray: 4 5; opacity: .7; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border-bottom: 1px solid var(--border); }
+  .cmp div { background: var(--surface); padding: 14px 18px; } .cmp span { font-size: 12px; color: var(--text-3); } .cmp b { display: block; font-family: var(--font-num); font-size: 22px; font-weight: 700; } .cmp small { font-size: 12px; color: var(--text-3); font-family: var(--font-num); }
+  .cmp .after b { color: var(--success); }
+  .save { padding: 12px 18px; font-size: 13.5px; font-weight: 600; color: var(--success); display: flex; gap: 8px; align-items: center; background: var(--success-soft); }
+  .stops { list-style: none; margin: 0; padding: 8px; max-height: 520px; overflow-y: auto; }
+  .stops li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border-radius: var(--r); }
+  .stops li:hover { background: var(--gray-50); }
+  .stops .n { width: 26px; height: 26px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-family: var(--font-num); font-weight: 700; font-size: 12px; }
+  .stops b { font-size: 13.5px; } .stops small { display: block; color: var(--text-3); font-size: 12px; } .eta { font-family: var(--font-num); font-weight: 700; font-size: 14px; text-align: right; } .eta small { font-weight: 500; }
+  .late { color: var(--danger); }
 </style>
 </head>
-<body>
-<script src="../../assets/site.js" data-work="delivery-route"></script>
-<div class="wrap">
-  <h1>配達ルートの順番づけ</h1>
-  <p class="lead">森野酒店（架空）の配達。今日の配達先を入れてボタンを押すと、「午前指定」を守りながら、いちばん短く回れる順番を計算します。地図を押すと配達先を追加できます。</p>
-  <div class="cols">
-    <div class="card">
-      <div class="bar"><button class="btn" id="opt">いちばん近い順に並べる</button><button class="btn ghost" id="orig">受付順に戻す</button><button class="btn ghost" id="rand">配達先を入れ替える</button>
-        <label class="small">出発 <input type="time" id="startT" value="09:00"></label></div>
-      <div class="map"><svg id="map" viewBox="0 0 800 560" role="img" aria-label="配達先の地図"></svg></div>
-      <p style="font-size:12px;color:var(--muted);margin:8px 0 0">地図はイメージです。本番では Google マップなどの実際の道のりと時間で計算します。</p>
-    </div>
-    <div class="card">
-      <div class="cmp"><div><span>受付順のまま回ると</span><b id="dBefore"></b></div><div class="after"><span>並べ替えると</span><b id="dAfter"></b></div></div>
-      <div class="save" id="save"></div>
-      <ol class="stops" id="stops"></ol>
-    </div>
-  </div>
+<body data-work="delivery-route">
+<script src="../../assets/site.js"></script>
+<script src="../../assets/ui.js"></script>
+<div class="app">
+  <aside class="app-side">
+    <div class="app-brand"><span class="mark">森</span><div>森野酒店<small>配達管理</small></div></div>
+    <button class="nav-item" aria-current="page" data-icon="route">今日の配達ルート</button>
+    <div class="app-user"><span class="avatar" style="background:var(--accent)">酒</span><div><b>酒井 大地</b>配達担当</div></div>
+  </aside>
+  <main class="app-main"><div class="app-top"><div><div class="crumb" id="crumb"></div><h1>今日の配達ルート</h1></div><span class="spacer"></span>
+    <label class="row muted" style="font-size:13px">出発<input class="input" type="time" id="startT" value="09:00" style="width:110px;height:34px"></label>
+    <button class="btn btn-secondary" id="shuffle"><span data-icon="refresh"></span>配達先を入れ替える</button><button class="btn btn-secondary" id="orig">受付順に戻す</button><button class="btn btn-primary" id="opt"><span data-icon="route"></span>最短ルートを計算</button></div>
+    <div class="app-content"><div class="grid2"><div class="card" style="padding:12px"><div class="map"><svg id="map" viewBox="0 0 800 560" role="img" aria-label="配達先の地図"></svg><span class="hint">${""}</span></div></div>
+      <div class="card" style="overflow:hidden"><div class="cmp"><div><span>受付順のまま回ると</span><b id="dB"></b><small id="tB"></small></div><div class="after"><span>最短ルートでは</span><b id="dA"></b><small id="tA"></small></div></div><div id="save"></div><ol class="stops" id="stops"></ol></div></div></div></main>
 </div>
 <script>
-  const DEPOT = { x: 400, y: 290, name: "森野酒店（出発・帰着）" };
-  const NAMES = ["居酒屋 はなび", "レストラン 青空", "田中様 宅", "スナック ゆめ", "焼肉 炎", "佐藤様 宅", "ホテル みずうみ", "カフェ 木漏れ日", "鈴木様 宅", "寿司 まるい", "公民館（自治会）", "ビストロ 森", "山本様 宅", "バー ルナ", "旅館 さくら", "中華 龍門"];
-  let r = 21; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
-  const gen = () => { const n = 11, off = Math.floor(rnd() * NAMES.length); return Array.from({ length: n }, (_, i) => ({ id: i, name: NAMES[(i * 3 + off) % NAMES.length], x: 60 + rnd() * 680, y: 50 + rnd() * 460, am: rnd() < 0.27, items: 1 + Math.floor(rnd() * 4) })); };
-  let P = gen(), order = P.map((_, i) => i), optimized = false;
   const $ = (id) => document.getElementById(id);
-  // 地図上の距離（1px = 7m として、道の曲がりを考えて1.3倍）
+  document.querySelector(".hint").innerHTML = icon("plus", "i-sm") + "地図をクリックすると配達先を追加できます";
+  $("crumb").textContent = fmt.jdate(new Date());
+  const DEPOT = { x: 400, y: 285 };
+  const NAMES = ["居酒屋 はなび", "レストラン 青空", "田中様 宅", "スナック 夢", "焼肉 炎", "佐藤様 宅", "ホテル みずうみ", "カフェ 木漏れ日", "鈴木様 宅", "寿司 まるい", "森野公民館", "ビストロ 森", "山本様 宅", "バー ルナ", "旅館 さくら", "中華 龍門"];
+  let seedN = 21;
+  const gen = () => { const r = seeded(seedN), off = Math.floor(r() * 16); return Array.from({ length: 11 }, (_, i) => ({ name: NAMES[(i * 3 + off) % 16], x: 70 + r() * 660, y: 55 + r() * 420, am: r() < .27, items: 1 + Math.floor(r() * 4) })); };
+  let P = gen(), order = P.map((_, i) => i), opt = false;
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * 7 * 1.3;
-  const total = (ord) => { let d = 0, cur = DEPOT; ord.forEach((i) => { d += dist(cur, P[i]); cur = P[i]; }); return d + dist(cur, DEPOT); };
-  // 近いところから順にたどり、そのあと2つの区間の入れ替え（2-opt）で短くする。午前指定は先にまとめる
-  function solve() {
-    const groups = [P.map((p, i) => i).filter((i) => P[i].am), P.map((p, i) => i).filter((i) => !P[i].am)];
-    let cur = DEPOT; const res = [];
-    groups.forEach((g) => { const left = new Set(g); while (left.size) { let best = null, bd = Infinity; left.forEach((i) => { const d = dist(cur, P[i]); if (d < bd) { bd = d; best = i; } }); res.push(best); left.delete(best); cur = P[best]; } });
-    const amN = groups[0].length; let improved = true;
-    const seg = (a, b) => [a, b];
-    while (improved) { improved = false;
-      for (const [s, e] of [seg(0, amN), seg(amN, res.length)]) for (let i = s; i < e - 1; i++) for (let k = i + 1; k < e; k++) {
-        const cand = res.slice(0, i).concat(res.slice(i, k + 1).reverse(), res.slice(k + 1));
-        if (total(cand) + 1e-6 < total(res)) { res.splice(0, res.length, ...cand); improved = true; } } }
-    return res;
-  }
-  const km = (m) => (m / 1000).toFixed(1) + " km";
-  const minutes = (m) => m / 1000 / 22 * 60; // 平均時速22km
-  function draw(animate = false) {
-    const before = P.map((_, i) => i), dB = total(before), dA = total(order);
-    $("dBefore").textContent = `${km(dB)}・${Math.round(minutes(dB) + P.length * 6)}分`;
-    $("dAfter").textContent = optimized ? `${km(dA)}・${Math.round(minutes(dA) + P.length * 6)}分` : "—";
-    $("save").textContent = optimized ? `🚚 ${km(dB - dA)} 短縮、約${Math.round(minutes(dB) - minutes(dA))}分早く終わります（ガソリン代も節約）` : "「いちばん近い順に並べる」を押してください";
-    // 地図
-    const blocks = []; for (let gx = 0; gx < 800; gx += 100) for (let gy = 0; gy < 560; gy += 80) blocks.push(`<rect x="${gx + 8}" y="${gy + 8}" width="84" height="64" rx="6" fill="${(gx * 7 + gy * 3) % 11 === 0 ? "var(--park)" : "var(--land)"}"/>`);
+  const total = (o) => { let d = 0, c = DEPOT; o.forEach((i) => { d += dist(c, P[i]); c = P[i]; }); return d + dist(c, DEPOT); };
+  const mins = (m) => (m / 1000 / 22) * 60;
+  function solve() { const groups = [P.map((_, i) => i).filter((i) => P[i].am), P.map((_, i) => i).filter((i) => !P[i].am)]; let c = DEPOT; const res = [];
+    groups.forEach((g) => { const left = new Set(g); while (left.size) { let b = null, bd = 1e9; left.forEach((i) => { const d = dist(c, P[i]); if (d < bd) { bd = d; b = i; } }); res.push(b); left.delete(b); c = P[b]; } });
+    const am = groups[0].length; let imp = true; while (imp) { imp = false; for (const [s, e] of [[0, am], [am, res.length]]) for (let i = s; i < e - 1; i++) for (let k = i + 1; k < e; k++) { const cand = res.slice(0, i).concat(res.slice(i, k + 1).reverse(), res.slice(k + 1)); if (total(cand) + 1e-6 < total(res)) { res.splice(0, res.length, ...cand); imp = true; } } }
+    return res; }
+  function base() { let s = `<rect width="800" height="560" fill="#eef1ec"/>`; const r = seeded(5);
+    for (let x = 0; x < 800; x += 80) for (let y = 0; y < 560; y += 70) { const park = r() < .08; s += `<rect x="${x + 6}" y="${y + 6}" width="68" height="58" rx="4" fill="${park ? "#d6e8d0" : "#e4e8e1"}"/>`; }
+    s += `<path d="M0 470 C180 430 320 520 520 470 S760 430 800 450 V560 H0Z" fill="#cfe1ee"/><path d="M0 470 C180 430 320 520 520 470 S760 430 800 450" fill="none" stroke="#b6d0e2" stroke-width="2"/>`;
+    s += `<path d="M0 210 H800" stroke="#fff" stroke-width="10"/><path d="M400 0 V560" stroke="#fff" stroke-width="10"/><path d="M0 210 H800" stroke="#f6d7a7" stroke-width="3"/><path d="M400 0 V470" stroke="#f6d7a7" stroke-width="3"/>`;
+    s += `<text x="16" y="202" font-size="11" fill="#8a948d" font-family="Noto Sans JP">県道12号</text><text x="408" y="20" font-size="11" fill="#8a948d" font-family="Noto Sans JP">駅前通り</text><text x="60" y="520" font-size="12" fill="#7a9ab0" font-family="Noto Sans JP">森野川</text>`; return s; }
+  const BASE = base();
+  function draw(anim = false) {
+    const before = P.map((_, i) => i), dB = total(before), dA = total(order), tB = mins(dB) + P.length * 6, tA = mins(dA) + P.length * 6;
+    $("dB").textContent = (dB / 1000).toFixed(1) + " km"; $("tB").textContent = `所要 約${Math.round(tB)}分`;
+    $("dA").textContent = opt ? (dA / 1000).toFixed(1) + " km" : "—"; $("tA").textContent = opt ? `所要 約${Math.round(tA)}分` : "計算前";
+    $("save").innerHTML = opt ? `<div class="save">${icon("trend")}${((dB - dA) / 1000).toFixed(1)}km短縮 ・ 約${Math.round(tB - tA)}分早く終わります（${Math.round((1 - dA / dB) * 100)}%削減）</div>` : "";
+    const pos = {}; order.forEach((i, k) => (pos[i] = k + 1));
     const pts = [DEPOT, ...order.map((i) => P[i]), DEPOT].map((p) => `${p.x},${p.y}`).join(" ");
-    const beforePts = [DEPOT, ...P, DEPOT].map((p) => `${p.x},${p.y}`).join(" ");
-    let amIdx = 0; const pos = {}; order.forEach((i, k) => (pos[i] = k + 1));
-    $("map").innerHTML = `<rect width="800" height="560" fill="var(--road)"/>${blocks.join("")}<path d="M0 470 Q200 430 380 500 T800 450 V560 H0Z" fill="var(--water)"/>
-      ${optimized ? `<polyline class="before" points="${beforePts}"/>` : ""}<polyline class="route ${animate ? "anim" : ""}" points="${pts}" style="${optimized ? "" : "stroke:#adb5bd;stroke-width:2.5"}"/>
-      <g><rect x="${DEPOT.x - 16}" y="${DEPOT.y - 16}" width="32" height="32" rx="8" fill="#18241d"/><text x="${DEPOT.x}" y="${DEPOT.y + 6}" text-anchor="middle" font-size="17" fill="#fff">🏪</text></g>
-      ${P.map((p, i) => `<g><circle cx="${p.x}" cy="${p.y}" r="14" fill="${p.am ? "var(--am)" : "var(--b)"}" stroke="#fff" stroke-width="3"/><text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${pos[i]}</text></g>`).join("")}`;
-    // 一覧と到着予定
-    const [hh, mm] = $("startT").value.split(":").map(Number); let t = hh * 60 + mm, cur = DEPOT;
-    $("stops").innerHTML = order.map((i, k) => { const p = P[i]; t += minutes(dist(cur, p)); cur = p; const eta = t; t += 6; const late = p.am && eta > 12 * 60;
-      return `<li><span class="num" style="background:${p.am ? "var(--am)" : "var(--b)"}">${k + 1}</span><span>${p.name}${p.am ? '<span class="am">午前指定</span>' : ""}<small>${p.items}ケース</small></span><span><span class="eta" style="${late ? "color:#c92a2a" : ""}">${Math.floor(eta / 60)}:${String(Math.round(eta % 60)).padStart(2, "0")}</span> <button class="del" data-i="${i}" aria-label="削除">×</button></span></li>`; }).join("")
-      + `<li><span class="num" style="background:#18241d">🏪</span><span>お店に戻る</span><span class="eta">${Math.floor((t + minutes(dist(cur, DEPOT))) / 60)}:${String(Math.round((t + minutes(dist(cur, DEPOT))) % 60)).padStart(2, "0")}</span></li>`;
-    $("stops").querySelectorAll(".del").forEach((b) => (b.onclick = () => { const id = +b.dataset.i; P.splice(id, 1); order = optimized ? solve() : P.map((_, i) => i); draw(); }));
+    $("map").innerHTML = BASE + (opt ? `<polyline class="before" points="${[DEPOT, ...P, DEPOT].map((p) => `${p.x},${p.y}`).join(" ")}"/>` : "") + `<polyline class="route ${anim ? "anim" : ""}" points="${pts}" style="${opt ? "" : "stroke:#868e96;stroke-width:2;stroke-dasharray:4 5"}"/>`
+      + `<g><rect x="${DEPOT.x - 17}" y="${DEPOT.y - 17}" width="34" height="34" rx="9" fill="#1f2937"/><path transform="translate(${DEPOT.x - 9} ${DEPOT.y - 9}) scale(.75)" d="M4 9.5V21h16V9.5M3 4h18l-1.5 5.5a2.5 2.5 0 0 1-4.8 0 2.5 2.5 0 0 1-4.7 0 2.5 2.5 0 0 1-4.8 0Z" fill="none" stroke="#fff" stroke-width="2"/></g>`
+      + P.map((p, i) => `<g><circle cx="${p.x}" cy="${p.y}" r="14" fill="${p.am ? "var(--am)" : "var(--accent)"}" stroke="#fff" stroke-width="3"/><text x="${p.x}" y="${p.y + 4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff" font-family="Inter">${pos[i]}</text></g>`).join("");
+    const [hh, mm] = $("startT").value.split(":").map(Number); let t = hh * 60 + mm, c = DEPOT;
+    $("stops").innerHTML = order.map((i, k) => { const p = P[i]; t += mins(dist(c, p)); c = p; const eta = t; t += 6; const late = p.am && eta > 720;
+      return `<li><span class="n" style="background:${p.am ? "var(--am)" : "var(--accent)"}">${k + 1}</span><span><b>${p.name}</b>${p.am ? ' <span class="badge badge-warning">午前指定</span>' : ""}<small>${p.items}ケース</small></span><span class="eta ${late ? "late" : ""}">${fmt.hm(eta)}${late ? "<br><small>指定に遅れ</small>" : ""}</span></li>`; }).join("")
+      + `<li><span class="n" style="background:#1f2937">${icon("store", "i-sm")}</span><span><b>店に戻る</b></span><span class="eta">${fmt.hm(t + mins(dist(c, DEPOT)))}</span></li>`;
   }
-  $("opt").onclick = () => { order = solve(); optimized = true; draw(true); };
-  $("orig").onclick = () => { order = P.map((_, i) => i); optimized = false; draw(); };
-  $("rand").onclick = () => { P = gen(); order = P.map((_, i) => i); optimized = false; draw(); };
+  $("opt").onclick = () => { order = solve(); opt = true; draw(true); toast("午前指定を守った最短ルートを計算しました"); };
+  $("orig").onclick = () => { order = P.map((_, i) => i); opt = false; draw(); };
+  $("shuffle").onclick = () => { seedN += 7; P = gen(); order = P.map((_, i) => i); opt = false; draw(); };
   $("startT").onchange = () => draw();
-  $("map").addEventListener("click", (e) => { const svg = $("map"), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
-    if (Math.hypot(p.x - DEPOT.x, p.y - DEPOT.y) < 20) return;
-    P.push({ id: Date.now(), name: `追加の配達先 ${P.length + 1}`, x: p.x, y: p.y, am: false, items: 1 }); order = optimized ? solve() : P.map((_, i) => i); draw(); });
+  $("map").addEventListener("click", (ev) => { const svg = $("map"), pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse()); if (Math.hypot(p.x - DEPOT.x, p.y - DEPOT.y) < 22) return;
+    P.push({ name: `追加の配達先 ${P.length + 1}`, x: p.x, y: p.y, am: false, items: 1 }); order = opt ? solve() : P.map((_, i) => i); draw(); toast("配達先を追加しました"); });
   draw();
 </script>
 </body>

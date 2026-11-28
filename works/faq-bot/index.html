@@ -3,177 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>もりの歯科クリニック | よくある質問の自動回答</title>
+<title>自動応答｜もりの歯科クリニック</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/base.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ui.css">
 <style>
-  :root { --bg: #eef5f7; --panel: #fff; --ink: #19303a; --muted: #5f7680; --line: #d6e4e9; --brand: #1b8aa6; --brand-dark: #136a80; --soft: #e3f3f7; --me: #1b8aa6; }
-  body { background: var(--bg); color: var(--ink); }
-  .layout { max-width: 1120px; margin: 0 auto; padding: 24px 16px 60px; display: grid; grid-template-columns: 1fr 400px; gap: 28px; align-items: start; }
-  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
-  .site h1 { font-size: 26px; margin: 0 0 4px; }
-  .site .sub { color: var(--muted); margin: 0 0 20px; }
-  .hero { background: linear-gradient(135deg, #d4eef4, #f3fafb); border-radius: 22px; padding: 26px; margin-bottom: 18px; position: relative; overflow: hidden; }
-  .hero p { margin: 0; max-width: 420px; }
-  .hero svg { position: absolute; right: 18px; bottom: -8px; width: 140px; opacity: .9; }
-  .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-  .info div { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; font-size: 14px; }
-  .info b { display: block; color: var(--brand-dark); font-size: 12px; margin-bottom: 2px; }
-  .explain { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; font-size: 14px; }
-  .explain h2 { font-size: 15px; margin: 0 0 8px; }
-  .explain ol { margin: 0; padding-left: 20px; }
-  .stats { display: flex; gap: 18px; margin-top: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-  .stats b { color: var(--ink); font-size: 18px; margin-right: 2px; }
-
-  .chat { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; display: flex; flex-direction: column; height: min(680px, calc(100vh - 120px)); min-height: 520px; position: sticky; top: 16px; overflow: hidden; box-shadow: 0 18px 50px -26px rgba(19,106,128,.5); }
-  .chat-head { background: var(--brand); color: #fff; padding: 14px 18px; display: flex; align-items: center; gap: 10px; }
-  .chat-head .av { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 20px; }
-  .chat-head b { display: block; font-size: 15px; }
-  .chat-head small { opacity: .85; font-size: 12px; }
-  .log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #f7fbfc; }
-  .msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.65; white-space: pre-wrap; animation: pop .2s ease-out; }
-  @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
-  @media (prefers-reduced-motion: reduce) { .msg { animation: none; } }
-  .bot { background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; align-self: flex-start; }
-  .me { background: var(--me); color: #fff; border-bottom-right-radius: 4px; align-self: flex-end; }
-  .msg .meta { display: block; font-size: 11px; color: var(--muted); margin-top: 6px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-self: flex-start; max-width: 100%; }
-  .chips button { border: 1px solid var(--brand); color: var(--brand-dark); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
-  .chips button:hover { background: var(--soft); }
-  .typing { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; display: flex; gap: 4px; }
-  .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: b 1s infinite; }
-  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
-  @keyframes b { 50% { opacity: .3; transform: translateY(-3px); } }
-  form.input { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); background: #fff; }
-  form.input input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; font-size: 15px; }
-  form.input input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--soft); }
-  form.input button { border: 0; background: var(--brand); color: #fff; border-radius: 999px; padding: 0 18px; font-weight: 700; cursor: pointer; }
-  .fb { display: flex; gap: 6px; margin-top: 6px; }
-  .fb button { border: 1px solid var(--line); background: #fff; border-radius: 999px; font-size: 12px; padding: 2px 10px; cursor: pointer; color: var(--muted); }
-  .handoff { background: var(--soft); border-radius: 12px; padding: 10px; margin-top: 8px; display: grid; gap: 6px; }
-  .handoff input, .handoff textarea { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 13px; width: 100%; }
-  .handoff button { border: 0; background: var(--brand); color: #fff; border-radius: 8px; padding: 7px; font-weight: 700; cursor: pointer; }
+  :root { --accent: #1a8fb0; }
+  .chatwrap { display: grid; grid-template-columns: 1fr 420px; gap: 20px; align-items: start; } @media (max-width: 1100px) { .chatwrap { grid-template-columns: 1fr; } }
+  .site { padding: 28px; } .site h2 { font-size: 22px; } .site .sub { color: var(--text-2); margin-top: 6px; }
+  .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; } @media (max-width: 700px) { .info { grid-template-columns: 1fr; } }
+  .info div { background: var(--gray-50); border-radius: var(--r); padding: 12px 14px; font-size: 13.5px; } .info b { display: block; font-size: 12px; color: var(--text-3); margin-bottom: 4px; }
+  .how { margin-top: 22px; display: grid; gap: 10px; } .how div { display: grid; grid-template-columns: 32px 1fr; gap: 12px; font-size: 13.5px; line-height: 1.75; color: var(--text-2); } .how .ic { width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; } .how b { color: var(--text); }
+  .chat { display: flex; flex-direction: column; height: min(700px, calc(100vh - 150px)); min-height: 520px; overflow: hidden; position: sticky; top: 112px; }
+  .chat-h { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--accent); color: #fff; } .chat-h .av { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; } .chat-h b { display: block; font-size: 14.5px; } .chat-h small { font-size: 12px; opacity: .85; display: flex; align-items: center; gap: 5px; } .chat-h small i { width: 7px; height: 7px; border-radius: 50%; background: #7ef0a8; }
+  .log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--gray-50); }
+  .msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; animation: fade-in .25s var(--ease); }
+  .bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; } .me { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .src { display: block; margin-top: 8px; font-size: 11.5px; color: var(--text-3); } .fb { display: flex; gap: 6px; margin-top: 8px; } .fb button { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 12px; cursor: pointer; color: var(--text-2); display: inline-flex; gap: 4px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-self: flex-start; } .chips button { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 40%, #fff); background: #fff; color: var(--accent-text); font-size: 13px; cursor: pointer; }
+  .chips button:hover { background: var(--accent-soft); }
+  .typing { align-self: flex-start; display: flex; gap: 4px; padding: 12px 14px; background: #fff; border: 1px solid var(--border); border-radius: 16px; } .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--gray-400); animation: bl 1s infinite; } .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; } @keyframes bl { 50% { opacity: .3; transform: translateY(-3px); } }
+  .inp { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); background: #fff; } .inp .input { border-radius: 999px; }
+  .handoff { display: grid; gap: 6px; margin-top: 10px; padding: 10px; background: var(--accent-soft); border-radius: 12px; } .handoff .input { height: 34px; font-size: 13px; }
+  .q-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--gray-100); font-size: 13.5px; } .q-row:last-child { border: 0; }
+  .bar { height: 6px; background: var(--sunken); border-radius: 99px; overflow: hidden; margin-top: 5px; } .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
 </style>
 </head>
-<body>
-<script src="../../assets/site.js" data-work="faq-bot"></script>
-<div class="layout">
-  <div class="site">
-    <h1>もりの歯科クリニック</h1>
-    <p class="sub">森野駅から徒歩3分 ／ 一般歯科・小児歯科・予防歯科（架空の医院です）</p>
-    <div class="hero">
-      <p><b>お電話の前に、右のチャットでお気軽にご質問ください。</b><br>診療時間・駐車場・保険・お子さまの診療など、よくあるご質問に24時間お答えします。</p>
-      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 30 C30 10 55 10 60 22 C65 10 90 10 90 30 C90 55 82 70 78 100 C76 112 66 110 64 96 L60 76 L56 96 C54 110 44 112 42 100 C38 70 30 55 30 30Z" fill="#fff" stroke="#1b8aa6" stroke-width="4"/><circle cx="48" cy="40" r="3" fill="#1b8aa6"/><circle cx="72" cy="40" r="3" fill="#1b8aa6"/><path d="M50 52 Q60 60 70 52" stroke="#1b8aa6" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-    </div>
-    <div class="info">
-      <div><b>診療時間</b>平日 9:00–13:00 / 14:30–19:00<br>土曜 9:00–14:00</div>
-      <div><b>休診日</b>木曜・日曜・祝日</div>
-      <div><b>電話</b>000-000-0000（架空）</div>
-    </div>
-    <div class="explain">
-      <h2>この自動回答の仕組み</h2>
-      <ol>
-        <li>質問の文章を細かく分けて、登録してある「よくある質問」と似ている度合いを計算します。</li>
-        <li>「車で行ける？」「パーキングある？」のように<b>言い方が違っても</b>、同じ意味の言葉の一覧で近い質問を探します。</li>
-        <li>自信がないときは、無理に答えずに候補を出すか、受付スタッフへの連絡に切り替えます。</li>
-      </ol>
-      <p style="margin:10px 0 0;color:var(--muted);font-size:13px">この見本は利用料のかからない仕組みで動いています。本番では、AI（ChatGPTやClaudeなど）につなげて、さらに自然な受け答えにすることもできます。</p>
-      <div class="stats"><span><b id="stAsk">0</b>件の質問</span><span><b id="stHit">0</b>件 自動で回答</span><span><b id="stRate">-</b>自動回答率</span></div>
-    </div>
-  </div>
-
-  <section class="chat" aria-label="自動回答チャット">
-    <div class="chat-head"><div class="av" aria-hidden="true">🦷</div><div><b>もりの歯科 自動案内</b><small>24時間・すぐにお答えします</small></div></div>
-    <div class="log" id="log" aria-live="polite"></div>
-    <form class="input" id="form"><input id="q" placeholder="例）駐車場はありますか？" autocomplete="off" aria-label="質問を入力"><button>送信</button></form>
-  </section>
+<body data-work="faq-bot">
+<script src="../../assets/site.js"></script>
+<script src="../../assets/ui.js"></script>
+<div class="app">
+  <aside class="app-side">
+    <div class="app-brand"><span class="mark">も</span><div>もりの歯科<small>自動応答</small></div></div>
+    <button class="nav-item" data-v="chat" aria-current="page" data-icon="message">患者さん向け画面</button>
+    <button class="nav-item" data-v="admin" data-icon="chart">応答の分析<span class="count" id="cUn"></span></button>
+    <button class="nav-item" data-v="faq" data-icon="book">登録している質問</button>
+    <div class="app-user"><span class="avatar" style="background:var(--accent)">森</span><div><b>森 早苗</b>受付</div></div>
+  </aside>
+  <main class="app-main"><div class="app-top"><div><div class="crumb" id="crumb"></div><h1 id="title"></h1></div></div><div class="app-content" id="view"></div></main>
 </div>
-
 <script>
-  // よくある質問の登録（実際のお店では、ここを差し替えるだけで使えます）
+  const $ = (id) => document.getElementById(id), e = fmt.esc;
   const FAQ = [
-    { q: "診療時間を教えてください", k: ["時間", "何時", "診療時間", "営業", "受付", "開いてる", "やってる", "閉まる", "終わり", "何時まで", "何時から"], a: "診療時間は次のとおりです。\n・平日 9:00〜13:00 / 14:30〜19:00\n・土曜 9:00〜14:00\n最終受付は終了の30分前です。" },
-    { q: "休みの日はいつですか", k: ["休み", "休診", "定休", "日曜", "祝日", "木曜", "休日", "年末", "お盆"], a: "休診日は木曜・日曜・祝日です。年末年始（12/29〜1/3）もお休みをいただきます。" },
-    { q: "土曜日は診療していますか", k: ["土曜", "週末", "土日"], a: "土曜日は 9:00〜14:00 まで診療しています。土曜は混み合いますので、ご予約をおすすめします。" },
-    { q: "駐車場はありますか", k: ["駐車場", "車", "パーキング", "駐車", "停め", "とめ"], a: "医院の裏に専用駐車場が4台分あります（無料）。満車の場合は、向かいの「森野パーキング」をご利用ください。駐車券をお持ちいただければ1時間分をお返しします。" },
-    { q: "場所・アクセスを教えてください", k: ["場所", "アクセス", "行き方", "どこ", "住所", "駅", "徒歩", "道"], a: "森野駅 北口から徒歩3分です。駅前の大通りをまっすぐ進み、郵便局の隣の白い建物の2階です。\n住所：森野市木陰町7-8-9（架空）" },
-    { q: "予約は必要ですか", k: ["予約", "予約制", "飛び込み", "当日", "いきなり", "急患", "すぐ"], a: "当院は予約制です。ただし、強い痛みや腫れがあるときは当日でも診察します。まずはお電話（000-000-0000）でご相談ください。" },
-    { q: "予約の変更・キャンセルはできますか", k: ["変更", "キャンセル", "取り消し", "日にち", "ずらし", "行けなく"], a: "予約の変更・キャンセルは、前日までにお電話かWeb予約のページからお願いします。当日のキャンセルもご連絡いただければ大丈夫です。" },
-    { q: "保険は使えますか", k: ["保険", "保険証", "マイナ", "マイナンバー", "保険診療", "自費"], a: "健康保険が使えます。マイナ保険証にも対応しています。ホワイトニングやセラミックなど一部の治療は保険の対象外（自費）になりますので、事前にご説明します。" },
-    { q: "支払いにカードは使えますか", k: ["カード", "クレジット", "支払", "現金", "電子マネー", "paypay", "ペイペイ", "キャッシュレス", "QR"], a: "現金のほか、クレジットカード・交通系電子マネー・PayPay がご利用いただけます。" },
-    { q: "子どもも診てもらえますか", k: ["子ども", "子供", "こども", "小児", "キッズ", "赤ちゃん", "乳歯", "息子", "娘", "何歳"], a: "はい、1歳ごろから診療しています。キッズスペースもありますので、ごきょうだいと一緒でも安心です。初めての方は、まず歯医者に慣れるところから始めます。" },
-    { q: "初診のときに持っていくものは", k: ["初診", "初めて", "はじめて", "持ち物", "持って", "必要なもの", "問診"], a: "保険証（マイナ保険証）と、お薬手帳があればお持ちください。Web問診票に事前にご記入いただくと、待ち時間が短くなります。" },
-    { q: "治療の痛みが心配です", k: ["痛い", "痛み", "怖い", "こわい", "苦手", "麻酔", "不安"], a: "表面麻酔や細い針を使い、できるだけ痛みの少ない治療を心がけています。苦手な方は遠慮なくお伝えください。途中で休憩もできます。" },
-    { q: "歯が痛いときはどうすれば", k: ["歯が痛", "ズキズキ", "しみる", "腫れ", "はれ", "取れ", "欠け", "割れ", "折れ", "急に"], a: "痛みや腫れがあるときは、当日でも診察できるよう調整します。お電話（000-000-0000）でご連絡ください。夜間・休日は「森野市 休日歯科診療所」をご案内しています。" },
-    { q: "ホワイトニングはできますか", k: ["ホワイトニング", "白く", "黄ばみ", "着色", "美白"], a: "医院で行うホワイトニングと、ご自宅で行うホームホワイトニングの両方があります。料金や回数は、カウンセリング（無料）でご説明します。" },
-    { q: "歯のクリーニングだけでも大丈夫ですか", k: ["クリーニング", "歯石", "掃除", "検診", "定期", "予防", "メンテナンス"], a: "はい、クリーニングや定期検診だけでもお気軽にどうぞ。3〜4か月に1回の定期検診をおすすめしています。" },
-    { q: "車いす・ベビーカーで行けますか", k: ["車いす", "車椅子", "ベビーカー", "エレベーター", "バリアフリー", "段差"], a: "建物にエレベーターがあり、院内は段差がありません。車いす・ベビーカーのままお入りいただけます。" },
-  ];
-  // 同じ意味の言い方をまとめる（言い回しの揺れ対策）
-  const SYN = [["駐車場", "パーキング", "車", "停め"], ["子ども", "子供", "こども", "小児", "キッズ"], ["カード", "クレジット", "キャッシュレス"], ["予約", "アポ"], ["痛い", "痛み", "いたい"], ["休み", "休診", "定休"]];
-  const norm = (s) => s.toLowerCase().normalize("NFKC").replace(/[？?！!。、,.\s「」]/g, "");
-  const grams = (s) => { const t = norm(s), set = new Set(); for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2)); return set; };
-  function expand(text) { let t = norm(text); SYN.forEach((g) => { if (g.some((w) => t.includes(norm(w)))) t += g.join(""); }); return t; }
-  FAQ.forEach((f) => (f.g = grams(f.q)));
-  function search(text) {
-    const t = expand(text), g = grams(text);
-    return FAQ.map((f) => {
-      const kw = f.k.reduce((a, k) => a + (t.includes(norm(k)) ? (k.length >= 3 ? 1.4 : 1) : 0), 0);
-      let inter = 0; g.forEach((x) => f.g.has(x) && inter++);
-      const sim = g.size ? inter / Math.sqrt(g.size * f.g.size) : 0;
-      return { f, score: kw * 0.55 + sim * 1.6 };
-    }).sort((a, b) => b.score - a.score);
+    { q: "診療時間を教えてください", k: ["時間", "何時", "診療時間", "受付", "開いて", "やって", "閉ま", "何時まで", "何時から"], a: "診療時間は次のとおりです。\n・平日 9:00〜13:00 / 14:30〜19:00\n・土曜 9:00〜14:00\n最終受付は終了の30分前です。" },
+    { q: "休診日はいつですか", k: ["休み", "休診", "定休", "日曜", "祝日", "木曜", "年末", "お盆"], a: "休診日は木曜・日曜・祝日です。年末年始（12/29〜1/3）もお休みをいただきます。" },
+    { q: "土曜日も診療していますか", k: ["土曜", "週末", "土日"], a: "土曜日は 9:00〜14:00 まで診療しています。混み合いますので、ご予約をおすすめします。" },
+    { q: "駐車場はありますか", k: ["駐車", "車", "パーキング", "停め", "とめ"], a: "医院の裏に専用駐車場が4台分あります（無料）。満車の場合は向かいの「森野パーキング」をご利用ください。駐車券をお持ちいただければ1時間分をお返しします。" },
+    { q: "場所・アクセスを教えてください", k: ["場所", "アクセス", "行き方", "どこ", "住所", "駅", "徒歩"], a: "森野駅 北口から徒歩3分です。駅前の大通りをまっすぐ進み、郵便局の隣の白い建物の2階です。" },
+    { q: "予約は必要ですか", k: ["予約", "予約制", "飛び込み", "当日", "急患"], a: "当院は予約制です。強い痛みや腫れがあるときは当日でも診察しますので、まずはお電話ください。" },
+    { q: "予約の変更・キャンセルはできますか", k: ["変更", "キャンセル", "取り消", "ずらし", "行けなく"], a: "前日までに、お電話またはWeb予約のページから変更・キャンセルをお願いします。当日のキャンセルもご連絡いただければ大丈夫です。" },
+    { q: "保険は使えますか", k: ["保険", "保険証", "マイナ", "自費"], a: "健康保険が使えます。マイナ保険証にも対応しています。ホワイトニングなど一部の治療は保険適用外（自費）となるため、事前にご説明します。" },
+    { q: "支払いにカードは使えますか", k: ["カード", "クレジット", "支払", "現金", "電子マネー", "paypay", "キャッシュレス", "QR"], a: "現金のほか、クレジットカード・交通系電子マネー・PayPayがご利用いただけます。" },
+    { q: "子どもも診てもらえますか", k: ["子ども", "子供", "こども", "小児", "キッズ", "乳歯", "息子", "娘", "歳"], a: "はい、1歳ごろから診療しています。キッズスペースもあり、初めての方は歯医者に慣れるところから始めます。" },
+    { q: "初診の持ち物を教えてください", k: ["初診", "初めて", "はじめて", "持ち物", "持って", "問診"], a: "保険証（マイナ保険証）と、お薬手帳をお持ちください。Web問診票に事前にご記入いただくと待ち時間が短くなります。" },
+    { q: "治療の痛みが心配です", k: ["痛い", "痛み", "怖い", "こわい", "苦手", "麻酔", "不安"], a: "表面麻酔や極細の針を使い、できるだけ痛みの少ない治療を心がけています。苦手な方は遠慮なくお伝えください。" },
+    { q: "急に歯が痛くなったら？", k: ["歯が痛", "ズキズキ", "しみる", "腫れ", "取れ", "欠け", "割れ", "急に"], a: "痛みや腫れがあるときは、当日でも診察できるよう調整します。お電話ください。夜間・休日は「森野市休日歯科診療所」をご案内しています。" },
+    { q: "ホワイトニングはできますか", k: ["ホワイトニング", "白く", "黄ばみ", "着色"], a: "医院で行うホワイトニングと、ご自宅で行うホームホワイトニングがあります。料金や回数は無料カウンセリングでご説明します。" },
+    { q: "クリーニングだけでも大丈夫ですか", k: ["クリーニング", "歯石", "掃除", "検診", "定期", "予防"], a: "はい、クリーニングや定期検診だけでもお気軽にどうぞ。3〜4か月に1回の定期検診をおすすめしています。" },
+    { q: "車いすやベビーカーで行けますか", k: ["車いす", "車椅子", "ベビーカー", "エレベーター", "バリアフリー", "段差"], a: "建物にはエレベーターがあり、院内に段差はありません。車いす・ベビーカーのままお入りいただけます。" }];
+  const SYN = [["駐車", "パーキング", "車"], ["子ども", "子供", "こども", "小児"], ["カード", "クレジット", "キャッシュレス"], ["痛い", "痛み"], ["休み", "休診"]];
+  const norm = (s) => s.toLowerCase().normalize("NFKC").replace(/[？?！!。、,.\s「」]/g, ""), grams = (s) => { const t = norm(s), o = new Set(); for (let i = 0; i < t.length - 1; i++) o.add(t.slice(i, i + 2)); return o; };
+  FAQ.forEach((f, i) => { f.i = i; f.g = grams(f.q); f.hits = [42, 18, 21, 37, 15, 25, 12, 11, 16, 14, 9, 8, 10, 6, 7, 3][i]; });
+  function search(text) { let t = norm(text); SYN.forEach((g) => { if (g.some((w) => t.includes(norm(w)))) t += g.join(""); }); const g = grams(text);
+    return FAQ.map((f) => { const kw = f.k.reduce((a, k) => a + (t.includes(norm(k)) ? (k.length >= 3 ? 1.4 : 1) : 0), 0); let n = 0; g.forEach((x) => f.g.has(x) && n++); return { f, s: kw * .55 + (g.size ? n / Math.sqrt(g.size * f.g.size) : 0) * 1.6 }; }).sort((a, b) => b.s - a.s); }
+  const LOG = { ask: 254, auto: 219, un: ["インプラントの費用はいくらですか", "訪問診療はしていますか", "矯正の相談はできますか"] };
+  let view = "chat", started = false;
+  function go(v) { view = v; document.querySelectorAll(".nav-item").forEach((n) => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")); render(); }
+  document.querySelectorAll(".nav-item").forEach((n) => (n.onclick = () => go(n.dataset.v)));
+  function render() { $("cUn").textContent = LOG.un.length || ""; ({ chat, admin, faq })[view](); fillIcons(); }
+  let logHTML = "";
+  function chat() {
+    $("crumb").textContent = "ホームページに設置する窓口"; $("title").textContent = "患者さん向け画面";
+    $("view").innerHTML = `<div class="chatwrap"><div class="card site"><h2>もりの歯科クリニック</h2><p class="sub">森野駅から徒歩3分 ・ 一般歯科・小児歯科・予防歯科</p>
+      <div class="info"><div><b>診療時間</b>平日 9:00–13:00 / 14:30–19:00<br>土曜 9:00–14:00</div><div><b>休診日</b>木曜・日曜・祝日</div><div><b>電話</b><span class="num">000-000-0000</span></div></div>
+      <div class="how"><div><span class="ic">${icon("search", "i-sm")}</span><span><b>言い方が違っても答えます。</b>「車で行ける？」「パーキングある？」のような表現の揺れを吸収し、意味の近い質問を探します。</span></div>
+        <div><span class="ic">${icon("target", "i-sm")}</span><span><b>自信がないときは無理に答えません。</b>候補を示すか、受付スタッフへの連絡に切り替えます。</span></div>
+        <div><span class="ic">${icon("chart", "i-sm")}</span><span><b>答えられなかった質問は記録されます。</b>「応答の分析」から確認して、登録する質問を増やせます。</span></div>
+        <div><span class="ic">${icon("sparkles", "i-sm")}</span><span>このデモは利用料のかからない仕組みで動いています。本番では生成AIと組み合わせ、より自然な受け答えにすることもできます。</span></div></div></div>
+      <div class="card chat"><div class="chat-h"><span class="av">${icon("message")}</span><div><b>もりの歯科 自動案内</b><small><i></i>24時間 自動でお答えします</small></div></div><div class="log" id="log"></div>
+        <form class="inp" id="f"><input class="input" id="q" placeholder="ご質問を入力してください" autocomplete="off" aria-label="質問"><button class="btn btn-primary btn-icon" aria-label="送信">${icon("send", "i-sm")}</button></form></div></div>`;
+    $("log").innerHTML = logHTML; bindLog();
+    if (!started) { started = true; bot("こんにちは、もりの歯科クリニックです。\nご質問を入力するか、下から選んでください。"); chips(["診療時間は？", "車で行っても大丈夫？", "子どもも診てもらえる？", "カードは使える？", "急に歯が痛くなった"]); }
+    $("f").onsubmit = (ev) => { ev.preventDefault(); ask($("q").value); $("q").value = ""; }; scroll();
   }
-
-  const log = document.getElementById("log"), stat = { ask: 0, hit: 0 };
-  const scroll = () => (log.scrollTop = log.scrollHeight);
-  function add(cls, text, extra = "") {
-    const el = document.createElement("div"); el.className = "msg " + cls; el.textContent = text;
-    if (extra) el.insertAdjacentHTML("beforeend", extra);
-    log.appendChild(el); scroll(); return el;
+  const scroll = () => { const l = $("log"); if (l) l.scrollTop = l.scrollHeight; }, keep = () => { logHTML = $("log").innerHTML; };
+  function add(cls, html) { const d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html; $("log").appendChild(d); scroll(); keep(); return d; }
+  const bot = (t, extra = "") => add("bot", e(t) + extra);
+  function chips(list) { const d = document.createElement("div"); d.className = "chips"; d.innerHTML = list.map((t) => `<button type="button" data-ask="${e(t)}">${e(t)}</button>`).join(""); $("log").appendChild(d); scroll(); keep(); bindLog(); }
+  function bindLog() { $("log").querySelectorAll("[data-ask]").forEach((b) => (b.onclick = () => ask(b.dataset.ask))); $("log").querySelectorAll("[data-fb]").forEach((b) => (b.onclick = () => { b.parentElement.outerHTML = `<span class="src">${b.dataset.fb === "1" ? "ありがとうございます" : "受付に報告しました"}</span>`; keep(); }));
+    $("log").querySelectorAll("form.handoff").forEach((f) => (f.onsubmit = (ev) => { ev.preventDefault(); f.outerHTML = `<span class="src">${icon("check", "i-sm")} 受付に送信しました。営業時間内に折り返しご連絡します。</span>`; keep(); })); }
+  function ask(text) { text = text.trim(); if (!text) return; add("me", e(text)); LOG.ask++;
+    const ty = document.createElement("div"); ty.className = "typing"; ty.innerHTML = "<i></i><i></i><i></i>"; $("log").appendChild(ty); scroll();
+    setTimeout(() => { ty.remove(); const res = search(text), top = res[0];
+      if (top.s >= .5 && top.s - res[1].s > .12) { LOG.auto++; top.f.hits++; bot(top.f.a, `<span class="src">${icon("book", "i-sm")} 登録回答「${e(top.f.q)}」</span><div class="fb"><button data-fb="1">${icon("check", "i-sm")}解決した</button><button data-fb="0">違う質問だった</button></div>`); bindLog(); }
+      else if (top.s >= .3) { LOG.auto++; bot("こちらのご質問でしょうか？"); chips(res.slice(0, 3).filter((x) => x.s >= .25).map((x) => x.f.q)); }
+      else { LOG.un.unshift(text); bot("申し訳ありません。そのご質問には自動でお答えできませんでした。受付スタッフから折り返しご連絡します。", `<form class="handoff"><input class="input" required placeholder="お名前" aria-label="お名前"><input class="input" required placeholder="電話番号" aria-label="電話番号"><button class="btn btn-primary btn-sm">受付に送る</button></form>`); bindLog(); $("cUn").textContent = LOG.un.length; }
+    }, 520 + Math.random() * 380); }
+  function admin() {
+    $("crumb").textContent = "受付"; $("title").textContent = "応答の分析";
+    const top = [...FAQ].sort((a, b) => b.hits - a.hits).slice(0, 6), mx = top[0].hits;
+    $("view").innerHTML = `<div class="stack"><div class="kpis"><div class="card kpi"><div class="k-label" data-icon="message">今月の質問</div><div class="k-value">${LOG.ask}<small>件</small></div><div class="k-foot">電話換算 約${Math.round(LOG.ask * 3 / 60)}時間分</div></div>
+      <div class="card kpi"><div class="k-label" data-icon="zap">自動応答率</div><div class="k-value">${Math.round((LOG.auto / LOG.ask) * 100)}<small>%</small></div><div class="k-foot">${LOG.auto}件を自動で回答</div></div>
+      <div class="card kpi"><div class="k-label" data-icon="clock">時間外の質問</div><div class="k-value">38<small>%</small></div><div class="k-foot">診療時間外に届いた割合</div></div>
+      <div class="card kpi"><div class="k-label" data-icon="alert">答えられなかった質問</div><div class="k-value" style="color:var(--warning)">${LOG.un.length}<small>件</small></div><div class="k-foot">登録すると次回から自動回答</div></div></div>
+      <div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div class="card"><div class="card-head"><h2>よく聞かれる質問</h2></div><div class="card-body">${top.map((f) => `<div class="q-row"><div>${e(f.q)}<div class="bar"><i style="width:${(f.hits / mx) * 100}%"></i></div></div><b class="num">${f.hits}件</b></div>`).join("")}</div></div>
+      <div class="card"><div class="card-head"><h2>答えられなかった質問</h2><span class="sub">回答を登録できます</span></div><div class="card-body">${LOG.un.map((u, i) => `<div class="q-row"><span>${e(u)}</span><button class="btn btn-secondary btn-sm" data-reg="${i}">${icon("plus", "i-sm")}回答を登録</button></div>`).join("") || `<div class="empty">${icon("check")}<b>すべて回答済みです</b></div>`}</div></div></div></div>`;
+    $("view").querySelectorAll("[data-reg]").forEach((b) => (b.onclick = () => { const q = LOG.un[+b.dataset.reg], d = document.createElement("dialog"); d.className = "modal";
+      d.innerHTML = `<div class="modal-head"><h3>回答を登録</h3></div><div class="modal-body stack"><label class="field"><span class="label">質問</span><input class="input" id="nq" value="${e(q)}"></label><label class="field"><span class="label">回答</span><textarea class="textarea" id="na" rows="4" placeholder="例：インプラントは1本あたり○○円からです。詳しくはカウンセリングでご説明します。"></textarea></label></div><div class="modal-foot"><button class="btn btn-secondary" data-x>キャンセル</button><button class="btn btn-primary" data-ok>登録する</button></div>`;
+      document.body.appendChild(d); d.showModal(); d.querySelector("[data-x]").onclick = () => d.close(); d.addEventListener("close", () => d.remove());
+      d.querySelector("[data-ok]").onclick = () => { const a = d.querySelector("#na").value.trim(), qq = d.querySelector("#nq").value.trim(); if (!a) return toast("回答を入力してください", "error"); const f = { q: qq, k: [...new Set(qq.replace(/[？?。、]/g, " ").match(/[一-龥ァ-ヶー]{2,}/g) || [])], a, hits: 0, i: FAQ.length }; f.g = grams(qq); FAQ.push(f); LOG.un.splice(+b.dataset.reg, 1); d.close(); render(); toast("登録しました。次回から自動で回答します"); }; }));
+    if (innerWidth < 1100) $("view").querySelector(".g2").style.gridTemplateColumns = "1fr";
   }
-  function chips(list) {
-    const box = document.createElement("div"); box.className = "chips";
-    list.forEach((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => ask(t); box.appendChild(b); });
-    log.appendChild(box); scroll();
-  }
-  function typing(ms) {
-    const el = document.createElement("div"); el.className = "typing"; el.innerHTML = "<i></i><i></i><i></i>"; log.appendChild(el); scroll();
-    return new Promise((r) => setTimeout(() => { el.remove(); r(); }, ms));
-  }
-  function updateStats() {
-    document.getElementById("stAsk").textContent = stat.ask; document.getElementById("stHit").textContent = stat.hit;
-    document.getElementById("stRate").textContent = stat.ask ? Math.round((stat.hit / stat.ask) * 100) + "%" : "-";
-  }
-  async function ask(text) {
-    text = text.trim(); if (!text) return;
-    add("me", text); stat.ask++;
-    await typing(500 + Math.random() * 400);
-    const res = search(text), top = res[0];
-    if (top.score >= 0.5 && top.score - res[1].score > 0.12) {
-      stat.hit++;
-      const el = add("bot", top.f.a, `<span class="meta">「${top.f.q}」へのお答え</span><div class="fb"><button type="button">役に立った</button><button type="button">違う質問だった</button></div>`);
-      const [ok, ng] = el.querySelectorAll(".fb button");
-      ok.onclick = () => (el.querySelector(".fb").outerHTML = `<span class="meta">ありがとうございます！</span>`);
-      ng.onclick = () => { el.querySelector(".fb").remove(); add("bot", "失礼しました。こちらの中に近いものはありますか？"); chips(res.slice(1, 4).map((x) => x.f.q)); };
-      const related = res.slice(1, 3).filter((x) => x.score > 0.4).map((x) => x.f.q);
-      if (related.length) chips(related);
-    } else if (top.score >= 0.3) {
-      stat.hit++;
-      add("bot", "もしかして、こちらのご質問でしょうか？");
-      chips(res.slice(0, 3).filter((x) => x.score >= 0.3).map((x) => x.f.q));
-    } else {
-      const el = add("bot", "申し訳ありません。そのご質問には自動でお答えできませんでした。受付スタッフから折り返しご連絡します。",
-        `<form class="handoff"><input required placeholder="お名前" aria-label="お名前"><input required placeholder="電話番号またはメール" aria-label="連絡先"><button>受付に送る（見本）</button></form>`);
-      el.querySelector("form").onsubmit = (e) => { e.preventDefault(); e.target.outerHTML = `<span class="meta">受付に送りました（見本のため実際には送信されません。本番では受付のメールやLINEに届きます）</span>`; };
-    }
-    updateStats();
-  }
-  document.getElementById("form").onsubmit = (e) => { e.preventDefault(); const q = document.getElementById("q"); ask(q.value); q.value = ""; };
-  add("bot", "こんにちは、もりの歯科クリニックです。\nご質問を入力するか、下から選んでください。");
-  chips(["診療時間は？", "車で行っても大丈夫？", "子どもも診てもらえる？", "カード使える？", "急に歯が痛くなった"]);
+  function faq() { $("crumb").textContent = "受付"; $("title").textContent = "登録している質問";
+    $("view").innerHTML = `<div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>質問</th><th>回答</th><th class="r">利用回数</th></tr></thead><tbody>${FAQ.map((f) => `<tr><td style="min-width:200px"><b>${e(f.q)}</b></td><td style="color:var(--text-2);white-space:pre-wrap;line-height:1.7">${e(f.a)}</td><td class="r num">${f.hits}</td></tr>`).join("")}</tbody></table></div></div>`; }
+  go("chat");
 </script>
 </body>
 </html>
