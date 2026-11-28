@@ -64,8 +64,8 @@
     { id: 4, k: "cake", c: "#be185d", t: "クリスマスのデコレーションケーキ", d: dayAfter(12, 13), min: 180, p: 6800, cap: 12, by: "木下 葵", ppl: people(9, 7), wait: [] },
     { id: 5, k: "sushi", c: "#1d4ed8", t: "お正月の飾り巻き寿司", d: dayAfter(18, 10), min: 150, p: 5500, cap: 8, by: "森野 香", ppl: people(1, 2), wait: [] }];
   const integer = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;
-  const phoneDigits = (value) => value.normalize("NFKC").replace(/[\s()\-‐‑−ー]/g, "");
-  const validPhone = (value) => /^0\d{9,10}$/.test(phoneDigits(value));
+  const phoneDigits = (value) => value.normalize("NFKC")
+    .replace(/^(\s*\+81)\s*\(0\)/, "$1").replace(/[\s()\-‐‑–−ー]/g, "").replace(/^\+81/, "0");
   const validPerson = (p) => p && typeof p.name === "string" && p.name.trim() && typeof p.tel === "string" &&
     p.tel.trim() && integer(p.n, 1, 2) && typeof p.al === "string" && [null, "in", "out"].includes(p.att);
   const validClass = (c) => c && Number.isSafeInteger(c.id) && c.id > 0 &&
@@ -148,10 +148,11 @@
     $("ef").onsubmit = (ev) => {
       ev.preventDefault();
       const name = $("entryName").value.trim(), tel = $("entryTel").value.trim();
-      const duplicate = validPhone(tel) && [...c.ppl, ...c.wait].some((p) => phoneDigits(p.tel) === phoneDigits(tel));
+      const phone = phoneDigits(tel), hasPhone = /^0\d{9,10}$/.test(phone);
+      const duplicate = hasPhone && [...c.ppl, ...c.wait].some((p) => phoneDigits(p.tel) === phone);
       if (!checkFields([
         ["entryName", name, "お名前を入力してください"],
-        ["entryTel", validPhone(tel) && !duplicate, duplicate ? "この電話番号ですでにこの教室にお申し込み済みです" : "電話番号を入力してください"],
+        ["entryTel", hasPhone && !duplicate, duplicate ? "この電話番号ですでにこの教室にお申し込み済みです" : "電話番号を入力してください"],
       ])) return;
       if (Date.parse(c.d) <= Date.now()) {
         d.close();
