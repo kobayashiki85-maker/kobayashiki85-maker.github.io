@@ -31,7 +31,17 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips button { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 13px; cursor: pointer; }
   .chips button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
   .drop { border: 1.5px dashed var(--border-strong); border-radius: 12px; padding: 14px; text-align: center; color: var(--text-3); font-size: 13px; cursor: pointer; display: flex; gap: 8px; justify-content: center; align-items: center; }
-  .thumbs { display: flex; gap: 6px; } .thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .photo { position: relative; }
+  .photo button { position: absolute; right: 2px; top: 2px; --h: 28px; }
+  .ph-body .blk { min-width: 0; }
+  .time-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; }
+  .time-row input { min-width: 0; padding-inline: 6px; }
+  .field-error { color: var(--danger); font-size: 12px; }
+  @media (max-width: 520px) {
+    .issue { grid-template-columns: auto minmax(0, 1fr); overflow-wrap: anywhere; }
+    .issue > :last-child { grid-column: 2; justify-self: start; }
+  } .thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
   .ph-foot { padding: 12px 14px 18px; background: #fff; border-top: 1px solid var(--border); }
   .sent { text-align: center; padding: 80px 20px; } .sent .ok { width: 64px; height: 64px; border-radius: 50%; background: var(--success-soft); color: var(--success); display: grid; place-items: center; margin: 0 auto 14px; }
   .explain .card { padding: 20px; } .explain h3 { font-size: 15px; display: flex; gap: 8px; align-items: center; } .explain p { color: var(--text-2); font-size: 13.5px; margin-top: 6px; line-height: 1.8; }
@@ -66,18 +76,37 @@
       STAFF.forEach((s, si) => { if (i === 0 && si >= 2) return; if (rnd() < .1) return; const st = 7 + Math.floor(rnd() * 3), len = 5 + Math.floor(rnd() * 4), tr = rnd() < .09;
         out.push({ id: out.length + 1, date: fmt.iso(d), staff: s, site: SITES[(si + Math.floor(rnd() * 3)) % 5], start: `${fmt.pad(st)}:00`, end: `${fmt.pad(st + len)}:${rnd() < .5 ? "00" : "30"}`, tasks: TASKS.filter(() => rnd() < .35).concat(rnd() < .5 ? [] : ["床清掃"]).filter((x, j, a) => a.indexOf(x) === j), issue: tr ? NOTES[Math.floor(rnd() * NOTES.length)] : "", resolved: tr && i > 5, photos: Math.floor(rnd() * 3) }); }); }
     return out; }
-  let S = store.get(KEY, null); if (!S || S.day !== today) S = { day: today, list: seed() }; const save = () => store.set(KEY, S);
+  const validTime = (t) => typeof t === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t);
+  const validDate = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && fmt.iso(new Date(d + "T00:00")) === d;
+  const validReport = (x) => x && Number.isSafeInteger(x.id) && validDate(x.date)
+    && STAFF.includes(x.staff) && SITES.includes(x.site) && validTime(x.start) && validTime(x.end)
+    && Array.isArray(x.tasks) && x.tasks.every((t) => TASKS.includes(t)) && typeof x.issue === "string"
+    && typeof x.resolved === "boolean" && Number.isSafeInteger(x.photos) && x.photos >= 0;
+  let S = store.get(KEY, null);
+  if (!Array.isArray(S?.list) || !S.list.every(validReport)) S = { day: today, list: seed() };
+  const save = () => store.set(KEY, S);
   const hrs = (x) => { const [a, b] = [x.start, x.end].map((t) => +t.slice(0, 2) + +t.slice(3) / 60); return Math.max(0, b - a); };
   let view = "dash", month = today.slice(0, 7), lastNew = null;
   function go(v) { view = v; document.querySelectorAll(".nav-item").forEach((n) => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")); render(); }
   document.querySelectorAll(".nav-item").forEach((n) => (n.onclick = () => go(n.dataset.v)));
   function render() { $("cIss").textContent = S.list.filter((x) => x.issue && !x.resolved).length || ""; ({ dash, list, issues, phone: phoneView })[view](); fillIcons(); }
-  const months = () => [...new Set(S.list.map((x) => x.date.slice(0, 7)))].sort().reverse();
-  const monthSel = () => `<select class="select" id="month" style="width:auto">${months().map((m) => `<option value="${m}" ${m === month ? "selected" : ""}>${+m.slice(0, 4)}年${+m.slice(5)}月</option>`).join("")}</select>`;
-  function bindMonth() { $("month").onchange = (ev) => { month = ev.target.value; render(); }; }
+  const FILTER_KEY = "pf2-daily-filters";
+  const months = () => [...new Set([today.slice(0, 7), ...S.list.map((x) => x.date.slice(0, 7))])].sort().reverse();
+  const filters = store.get(FILTER_KEY, null);
+  let fStaff = STAFF.includes(filters?.staff) ? filters.staff : "";
+  let fMonth = months().includes(filters?.month) ? filters.month : today.slice(0, 7);
+  const saveFilters = () => store.set(FILTER_KEY, { staff: fStaff, month: fMonth });
+  const monthSel = (current) => `<select class="select" id="month" aria-label="対象月" style="width:auto">${months().map((m) => `<option value="${m}" ${m === current ? "selected" : ""}>${+m.slice(0, 4)}年${+m.slice(5)}月</option>`).join("")}</select>`;
+  function bindMonth() {
+    $("month").onchange = (ev) => {
+      if (view === "list") { fMonth = ev.target.value; saveFilters(); }
+      else month = ev.target.value;
+      render(); $("month").focus();
+    };
+  }
   function dash() {
     $("crumb").textContent = "事務所"; $("title").textContent = "日報の集計";
-    $("acts").innerHTML = monthSel() + `<button class="btn btn-secondary" id="csv"><span data-icon="download"></span>CSVを保存</button>`; bindMonth();
+    $("acts").innerHTML = monthSel(month) + `<button class="btn btn-secondary" id="csv"><span data-icon="download"></span>CSVを保存</button>`; bindMonth();
     const rows = S.list.filter((x) => x.date.startsWith(month)), total = rows.reduce((a, x) => a + hrs(x), 0);
     const sent = new Set(S.list.filter((x) => x.date === today).map((x) => x.staff)), isSun = new Date().getDay() === 0;
     const by = {}; rows.forEach((x) => { by[x.staff] ??= {}; by[x.staff][x.site] = (by[x.staff][x.site] || 0) + hrs(x); });
@@ -89,26 +118,30 @@
       <div class="card kpi"><div class="k-label" data-icon="alert">未対応の報告</div><div class="k-value ${S.list.some((x) => x.issue && !x.resolved) ? "delta-down" : ""}">${S.list.filter((x) => x.issue && !x.resolved).length}<small>件</small></div><div class="k-foot">要確認の報告</div></div>
       <div class="card kpi"><div class="k-label" data-icon="users">本日の提出</div><div class="k-value">${isSun ? "—" : sent.size}<small>${isSun ? "" : "/ " + STAFF.length + "人"}</small></div><div class="k-foot">${isSun ? "本日は休業日" : STAFF.length - sent.size + "人が未提出"}</div></div></div>
       <div class="card card-pad"><div class="row" style="margin-bottom:10px"><b style="font-size:14px">本日の提出状況</b><span class="muted">${fmt.jdate(today)}</span></div><div class="sub-list">${STAFF.map((s) => sent.has(s) ? `<span class="badge badge-success">${icon("check", "i-sm")}${s}</span>` : `<span class="badge badge-warning">${icon("clock", "i-sm")}${s} ・ 未提出</span>`).join("")}</div></div>
-      <div class="two-col"><div class="card"><div class="card-head"><h2>スタッフ別の作業時間</h2><span class="sub">色は現場</span></div><div class="card-body">
+      ${rows.length ? "" : `<div class="card empty"><b>この月の日報はありません</b></div>`}<div class="two-col"><div class="card"><div class="card-head"><h2>スタッフ別の作業時間</h2><span class="sub">色は現場</span></div><div class="card-body">
         ${STAFF.map((s) => { const v = by[s] || {}, t = Object.values(v).reduce((a, b) => a + b, 0); return `<div class="hb"><span>${s}</span><div class="tr" style="width:${(t / mx) * 100}%">${SITES.map((x, i) => v[x] ? `<i style="width:${(v[x] / t) * 100}%;background:var(${COL[i]})" title="${x} ${v[x].toFixed(1)}時間"></i>` : "").join("")}</div><b>${t.toFixed(0)}h</b></div>`; }).join("")}
         <div class="legend">${SITES.map((x, i) => `<span><i style="background:var(${COL[i]})"></i>${x}</span>`).join("")}</div></div></div>
       <div class="card"><div class="card-head"><h2>現場別の作業時間</h2><span class="sub">請求・人員配置の確認に</span></div><div class="card-body">${SITES.map((x, i) => `<div class="hb"><span style="font-size:12.5px">${x}</span><div class="tr"><i style="width:${((bs[x] || 0) / ms) * 100}%;background:var(${COL[i]})"></i></div><b>${(bs[x] || 0).toFixed(0)}h</b></div>`).join("")}</div></div></div></div>`;
     $("csv").onclick = csv;
   }
   function csv() { const rows = S.list.filter((x) => x.date.startsWith(month)); saveFile(`日報_${month}.csv`, toCSV([["日付", "スタッフ", "現場", "開始", "終了", "時間", "作業", "報告"], ...rows.map((x) => [x.date, x.staff, x.site, x.start, x.end, hrs(x).toFixed(2), x.tasks.join("・"), x.issue])])); toast("CSVを保存しました"); }
-  let fStaff = "";
   function list() {
     $("crumb").textContent = "事務所"; $("title").textContent = "日報一覧";
-    $("acts").innerHTML = `<select class="select" id="fs" style="width:auto"><option value="">全員</option>${STAFF.map((s) => `<option ${s === fStaff ? "selected" : ""}>${s}</option>`).join("")}</select>` + monthSel(); bindMonth();
-    $("fs").onchange = (ev) => { fStaff = ev.target.value; list(); fillIcons(); };
-    const rows = S.list.filter((x) => x.date.startsWith(month) && (!fStaff || x.staff === fStaff)).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    $("acts").innerHTML = `<select class="select" id="fs" aria-label="スタッフ" style="width:auto"><option value="">全員</option>${STAFF.map((s) => `<option ${s === fStaff ? "selected" : ""}>${s}</option>`).join("")}</select>` + monthSel(fMonth); bindMonth();
+    $("fs").onchange = (ev) => { fStaff = ev.target.value; saveFilters(); render(); $("fs").focus(); };
+    const rows = S.list.filter((x) => x.date.startsWith(fMonth) && (!fStaff || x.staff === fStaff)).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
     $("view").innerHTML = `<div class="card"><div class="table-wrap" style="max-height:680px"><table class="table"><thead><tr><th>日付</th><th>スタッフ</th><th>現場</th><th>時間</th><th>作業内容</th><th>報告</th></tr></thead><tbody>
-      ${rows.map((x) => `<tr class="${x.id === lastNew ? "new" : ""}"><td class="num">${fmt.md(x.date)}（${fmt.wd(x.date)}）</td><td>${x.staff}</td><td>${x.site}</td><td class="num">${x.start}–${x.end}<div class="muted">${hrs(x).toFixed(1)}h</div></td><td>${x.tasks.map((t) => `<span class="badge" style="margin:1px">${t}</span>`).join("")}${x.photos ? ` <span class="muted">${icon("camera", "i-sm")}${x.photos}</span>` : ""}</td><td>${x.issue ? `<span class="badge ${x.resolved ? "done-tag" : "badge-warning"}">${x.resolved ? "対応済み" : "要確認"}</span>` : ""}</td></tr>`).join("")}</tbody></table></div></div>`;
+      ${rows.map((x) => `<tr class="${x.id === lastNew ? "new" : ""}"><td class="num">${fmt.md(x.date)}（${fmt.wd(x.date)}）</td><td>${x.staff}</td><td>${x.site}</td><td class="num">${x.start}–${x.end}<div class="muted">${hrs(x).toFixed(1)}h</div></td><td>${x.tasks.map((t) => `<span class="badge" style="margin:1px">${t}</span>`).join("")}${x.photos ? ` <span class="muted">${icon("camera", "i-sm")}${x.photos}</span>` : ""}</td><td>${x.issue ? `<span class="badge ${x.resolved ? "done-tag" : "badge-warning"}">${x.resolved ? "対応済み" : "要確認"}</span>` : ""}</td></tr>`).join("") || `<tr><td colspan="6"><div class="empty"><b>該当する日報はありません</b></div></td></tr>`}</tbody></table></div></div>`;
   }
+  let allIssues = false;
   function issues() {
-    $("crumb").textContent = "事務所"; $("title").textContent = "要確認の報告"; $("acts").innerHTML = "";
-    const rows = S.list.filter((x) => x.issue).sort((a, b) => a.resolved - b.resolved || b.date.localeCompare(a.date));
-    $("view").innerHTML = `<div class="card"><div class="card-body">${rows.length ? rows.map((x) => `<div class="issue"><span class="ic">${icon("alert", "i-sm")}</span><div><b>${e(x.issue)}</b><small>${fmt.jdate(x.date)} ・ ${x.site} ・ ${x.staff}</small></div>${x.resolved ? `<span class="badge done-tag">${icon("check", "i-sm")}対応済み</span>` : `<button class="btn btn-secondary btn-sm" data-r="${x.id}">対応済みにする</button>`}</div>`).join("") : `<div class="empty">${icon("check")}<b>要確認の報告はありません</b></div>`}</div></div>`;
+    $("crumb").textContent = "事務所"; $("title").textContent = "要確認の報告";
+    $("acts").innerHTML = `<div class="seg" role="group" aria-label="対応状況"><button id="issuesOpen" aria-pressed="${!allIssues}">未対応のみ</button><button id="issuesAll" aria-pressed="${allIssues}">すべて</button></div>`;
+    for (const [id, all] of [["issuesOpen", false], ["issuesAll", true]]) {
+      $(id).onclick = () => { allIssues = all; render(); $(id).focus(); };
+    }
+    const rows = S.list.filter((x) => x.issue && (allIssues || !x.resolved)).sort((a, b) => a.resolved - b.resolved || b.date.localeCompare(a.date));
+    $("view").innerHTML = `<div class="card"><div class="card-body">${rows.length ? rows.map((x) => `<div class="issue"><span class="ic">${icon("alert", "i-sm")}</span><div><b>${e(x.issue)}</b><small>${fmt.jdate(x.date)} ・ ${x.site} ・ ${x.staff}</small></div>${x.resolved ? `<span class="badge done-tag">${icon("check", "i-sm")}対応済み</span>` : `<button class="btn btn-secondary btn-sm" data-r="${x.id}">対応済みにする</button>`}</div>`).join("") : `<div class="empty">${icon("check")}<b>${allIssues ? "要確認の報告はありません" : "未対応の報告はありません"}</b></div>`}</div></div>`;
     $("view").querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => { S.list.find((x) => x.id === +b.dataset.r).resolved = true; save(); render(); toast("対応済みにしました"); }));
   }
   // ===== スマホ入力 =====
@@ -124,25 +157,56 @@
   function phone() {
     const ph = $("ph"); const d = new Date();
     if (F.sent) { ph.innerHTML = `<div class="ph-head"><b>作業日報</b></div><div class="sent"><div class="ok">${icon("check", "i-lg")}</div><b style="font-size:16px">送信しました</b><p class="muted" style="margin-top:8px;line-height:1.8">おつかれさまでした。<br>事務所の集計に反映されています。</p><div class="stack-sm" style="margin-top:24px"><button class="btn btn-primary btn-block" id="toList">日報一覧で確認する</button><button class="btn btn-secondary btn-block" id="again">別の日報を書く</button></div></div>`;
-      $("toList").onclick = () => { F.sent = false; month = today.slice(0, 7); go("list"); }; $("again").onclick = () => { F.sent = false; F.photos = []; F.issue = false; F.note = ""; phone(); }; return; }
+      $("toList").onclick = () => { F.sent = false; fMonth = today.slice(0, 7); if (fStaff && fStaff !== F.staff) fStaff = F.staff; saveFilters(); go("list"); }; $("again").onclick = () => { F.sent = false; F.issue = false; F.note = ""; phone(); }; return; }
+    const scroll = ph.querySelector(".ph-body")?.scrollTop ?? 0;
     ph.innerHTML = `<div class="ph-head"><b>作業日報</b><small>${d.getMonth() + 1}月${d.getDate()}日（${fmt.wd(d)}）</small></div><div class="ph-body">
-      <div class="blk"><span class="label">名前</span><select class="select" id="pS">${STAFF.map((s) => `<option ${s === F.staff ? "selected" : ""}>${s}</option>`).join("")}</select></div>
-      <div class="blk"><span class="label">現場</span><select class="select" id="pSite">${SITES.map((s) => `<option ${s === F.site ? "selected" : ""}>${s}</option>`).join("")}</select></div>
-      <div class="blk"><span class="label">作業時間</span><div class="row" style="flex-wrap:nowrap"><input class="input" type="time" id="pA" value="${F.start}"><span class="muted">〜</span><input class="input" type="time" id="pB" value="${F.end}"></div></div>
-      <div class="blk"><span class="label">作業内容</span><div class="chips">${TASKS.map((t) => `<button data-t="${t}" aria-pressed="${F.tasks.has(t)}">${t}</button>`).join("")}</div></div>
-      <div class="blk"><span class="label">気づいたこと・トラブル</span><div class="seg" style="width:100%"><button style="flex:1" data-is="0" aria-pressed="${!F.issue}">特になし</button><button style="flex:1" data-is="1" aria-pressed="${F.issue}">報告あり</button></div>${F.issue ? `<textarea class="textarea" id="pN" rows="3" placeholder="例：3階トイレの水の流れが悪い">${e(F.note)}</textarea>` : ""}</div>
-      <div class="blk"><span class="label">写真（作業前・作業後）</span><label class="drop">${icon("camera")}撮影する・選ぶ<input type="file" accept="image/*" multiple hidden id="pP"></label>${F.photos.length ? `<div class="thumbs">${F.photos.map((u) => `<img src="${u}" alt="">`).join("")}</div>` : ""}</div>
+      <div class="blk"><span class="label">名前</span><select class="select" id="pS" aria-label="名前">${STAFF.map((s) => `<option ${s === F.staff ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+      <div class="blk"><span class="label">現場</span><select class="select" id="pSite" aria-label="現場">${SITES.map((s) => `<option ${s === F.site ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+      <div class="blk"><span class="label">作業時間</span><div class="time-row"><input class="input" type="time" id="pA" value="${F.start}" aria-label="開始時刻" aria-describedby="pAError"><span class="muted">〜</span><input class="input" type="time" id="pB" value="${F.end}" aria-label="終了時刻" aria-describedby="pBError"></div><span class="field-error" id="pAError" hidden></span><span class="field-error" id="pBError" hidden></span></div>
+      <div class="blk"><span class="label">作業内容</span><div class="chips" id="pTasks" role="group" tabindex="-1" aria-label="作業内容" aria-describedby="pTasksError">${TASKS.map((t) => `<button data-t="${t}" aria-pressed="${F.tasks.has(t)}">${t}</button>`).join("")}</div><span class="field-error" id="pTasksError" hidden></span></div>
+      <div class="blk"><span class="label">気づいたこと・トラブル</span><div class="seg" style="width:100%"><button style="flex:1" data-is="0" aria-pressed="${!F.issue}">特になし</button><button style="flex:1" data-is="1" aria-pressed="${F.issue}">報告あり</button></div>${F.issue ? `<textarea class="textarea" id="pN" aria-label="報告内容" aria-describedby="pNError" rows="3" placeholder="例：3階トイレの水の流れが悪い">${e(F.note)}</textarea><span class="field-error" id="pNError" hidden></span>` : ""}</div>
+      <div class="blk"><span class="label">写真（作業前・作業後）</span><button type="button" class="drop" id="choosePhoto">${icon("camera")}撮影する・選ぶ</button><input type="file" accept="image/*" multiple hidden id="pP" aria-label="作業写真">
+        ${F.photos.length ? `<div class="thumbs">${F.photos.map((url, i) => `<div class="photo"><img src="${url}" alt="写真 ${i + 1}"><button class="btn btn-secondary btn-icon btn-sm" data-photo="${i}" aria-label="写真 ${i + 1}を削除">${icon("x", "i-sm")}</button></div>`).join("")}</div>` : ""}</div>
     </div><div class="ph-foot"><button class="btn btn-primary btn-block btn-lg" id="send">日報を送信する</button></div>`;
+    ph.querySelector(".ph-body").scrollTop = scroll;
     $("pS").onchange = (ev) => (F.staff = ev.target.value); $("pSite").onchange = (ev) => (F.site = ev.target.value); $("pA").onchange = (ev) => (F.start = ev.target.value); $("pB").onchange = (ev) => (F.end = ev.target.value);
     ph.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { F.tasks.has(b.dataset.t) ? F.tasks.delete(b.dataset.t) : F.tasks.add(b.dataset.t); b.setAttribute("aria-pressed", F.tasks.has(b.dataset.t)); }));
     ph.querySelectorAll("[data-is]").forEach((b) => (b.onclick = () => { F.issue = b.dataset.is === "1"; phone(); }));
     if ($("pN")) $("pN").oninput = (ev) => (F.note = ev.target.value);
-    $("pP").onchange = (ev) => { [...ev.target.files].slice(0, 4).forEach((f) => F.photos.push(URL.createObjectURL(f))); phone(); };
+    $("choosePhoto").onclick = () => $("pP").click();
+    $("pP").onchange = (ev) => {
+      const files = [...ev.target.files].filter((f) => f.type.startsWith("image/"));
+      files.forEach((f) => F.photos.push(URL.createObjectURL(f)));
+      if (files.length !== ev.target.files.length) toast("画像ファイルを選んでください", "error");
+      phone(); $("choosePhoto").focus();
+    };
+    ph.querySelectorAll("[data-photo]").forEach((button) => {
+      button.onclick = () => {
+        const i = +button.dataset.photo;
+        URL.revokeObjectURL(F.photos.splice(i, 1)[0]);
+        phone();
+        (ph.querySelectorAll("[data-photo]")[Math.min(i, F.photos.length - 1)] || $("choosePhoto")).focus();
+      };
+    });
     $("send").onclick = () => {
-      if (!F.tasks.size) return toast("作業内容を1つ以上選んでください", "error");
-      if (F.end <= F.start) return toast("終了時刻が開始時刻より前になっています", "error");
-      if (F.issue && !F.note.trim()) return toast("報告の内容を入力してください", "error");
-      const x = { id: Math.max(...S.list.map((y) => y.id)) + 1, date: today, staff: F.staff, site: F.site, start: F.start, end: F.end, tasks: [...F.tasks], issue: F.issue ? F.note.trim() : "", resolved: false, photos: F.photos.length };
+      F.start = $("pA").value; F.end = $("pB").value;
+      const errors = [
+        ["pA", !validTime(F.start) ? "開始時刻を入力してください" : ""],
+        ["pB", !validTime(F.end) ? "終了時刻を入力してください" : F.start && F.end <= F.start ? "開始時刻より後の時刻を入力してください" : ""],
+        ["pTasks", !F.tasks.size ? "作業内容を1つ以上選んでください" : ""],
+      ];
+      if (F.issue) errors.push(["pN", !F.note.trim() ? "報告内容を入力してください" : ""]);
+      let first;
+      for (const [id, message] of errors) {
+        const field = $(id), help = $(id + "Error");
+        help.textContent = message; help.hidden = !message;
+        if (message) { field.setAttribute("aria-invalid", "true"); first ??= field; }
+        else field.removeAttribute("aria-invalid");
+      }
+      if (first) { first.focus(); return; }
+      const id = S.list.reduce((max, report) => Math.max(max, report.id), 0) + 1;
+      const x = { id, date: today, staff: F.staff, site: F.site, start: F.start, end: F.end, tasks: [...F.tasks], issue: F.issue ? F.note.trim() : "", resolved: false, photos: F.photos.length };
+      F.photos.forEach((url) => URL.revokeObjectURL(url)); F.photos = [];
       S.list.push(x); save(); lastNew = x.id; F.sent = true; render();
     };
   }
