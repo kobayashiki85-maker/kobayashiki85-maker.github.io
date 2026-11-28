@@ -27,13 +27,15 @@
   .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-3); } .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
   .alerts { display: grid; gap: 8px; } .alert { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: var(--r); font-size: 13.5px; }
   .alert.bad { background: var(--danger-soft); color: var(--danger); } .alert.good { background: var(--success-soft); color: var(--success); }
-  .staff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .staff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 14px; }
   .sc { padding: 16px; display: grid; gap: 12px; } .sc .top { display: flex; gap: 10px; align-items: center; } .sc .top .input { font-weight: 600; }
   .dows { display: flex; gap: 4px; } .dow { flex: 1; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--text-3); }
   .dow[aria-pressed="true"] { background: var(--gray-900); color: #fff; border-color: var(--gray-900); }
   .need-t td, .need-t th { text-align: center; } .need-t .input { width: 56px; height: 34px; text-align: center; margin: 0 auto; font-family: var(--font-num); }
-  .busy { display: flex; align-items: center; gap: 8px; color: var(--text-3); font-size: 13px; }
-  .spin { width: 14px; height: 14px; border: 2px solid var(--gray-200); border-top-color: var(--accent); border-radius: 50%; animation: sp .7s linear infinite; } @keyframes sp { to { transform: rotate(360deg); } }
+  .sc .top input { min-width: 0; }
+  .sc .field { min-width: 0; }
+  .field-error { display: block; color: var(--danger); font-size: 11px; min-width: 64px; }
+  .field-error:empty { display: none; }
   @media print { .demo-bar, .app-side, .app-top .row, .no-print { display: none !important; } .app { display: block; } }
 </style>
 </head>
@@ -66,7 +68,27 @@
       { name: "石井 蓮", role: "ホール", days: [0,1,0,1,0,1,1], max: 3, pref: "遅番", note: "学生" }, { name: "岡本 由美", role: "ホール", days: [1,1,1,1,1,0,0], max: 5, pref: "早番", note: "15時まで" },
       { name: "森 健太", role: "キッチン", days: [1,0,1,1,0,1,1], max: 5, pref: "両方" } ],
     need: { am: [2,1,1,1,2,2,2], pm: [2,2,2,2,2,3,3] }, plan: null, lock: {} });
-  let S = store.get(KEY, null) || seed(); const save = () => store.set(KEY, S);
+  const week = fmt.iso(monday);
+  const seven = (values, valid) => Array.isArray(values) && values.length === 7 && values.every(valid);
+  const shiftValue = (value) => ["am", "pm", "off"].includes(value);
+  function validState(s) {
+    return Array.isArray(s?.staff) && s.staff.every((p) => p && typeof p.name === "string"
+      && ["キッチン", "ホール"].includes(p.role) && ["両方", "早番", "遅番"].includes(p.pref)
+      && Number.isInteger(p.max) && p.max >= 1 && p.max <= 6
+      && seven(p.days, (v) => [0, 1].includes(v)) && (p.note === undefined || typeof p.note === "string"))
+      && ["am", "pm"].every((k) => seven(s.need?.[k], (v) => Number.isSafeInteger(v) && v >= 0))
+      && (s.plan === null || Array.isArray(s.plan) && s.plan.length === s.staff.length && s.plan.every((r) => seven(r, shiftValue)))
+      && s.lock && typeof s.lock === "object" && !Array.isArray(s.lock)
+      && Object.entries(s.lock).every(([k, v]) => /^\d+-[0-6]$/.test(k) && +k.split("-")[0] < s.staff.length && shiftValue(v));
+  }
+  let S = store.get(KEY, null);
+  if (!validState(S)) S = seed();
+  if (S.week && S.week !== week) { S.plan = null; S.lock = {}; }
+  S.week = week;
+  const save = () => store.set(KEY, S);
+  save();
+  let previous = null;
+  const hours = (row) => row.filter((v) => v !== "off").length * 6;
   // ===== 自動作成：80通り試して最も良いものを選ぶ =====
   function attempt(rand) {
     const n = S.staff.length, plan = S.staff.map(() => Array(7).fill("off")), cnt = Array(n).fill(0), r = rand ? Math.random : () => 0;
@@ -88,52 +110,105 @@
   function analyze() { const plan = S.plan, msgs = []; let lack = 0, wishOk = 0, wishAll = 0;
     for (let d = 0; d < 7; d++) for (const k of ["am", "pm"]) { const h = plan.filter((x) => x[d] === k).length, nd = S.need[k][d]; if (h < nd) { lack += nd - h; msgs.push(`${W[d]}曜の${SH[k][0]}が${nd - h}人足りません`); } if (h && !plan.some((x, i) => x[d] === k && S.staff[i].role === "キッチン")) msgs.push(`${W[d]}曜の${SH[k][0]}にキッチン担当がいません`); }
     plan.forEach((x, i) => x.forEach((v) => { if (v === "off") return; wishAll++; const p = S.staff[i].pref; if (p === "両方" || (p === "早番") === (v === "am")) wishOk++; }));
-    const c = plan.map((x) => x.filter((v) => v !== "off").length); return { lack, msgs, gap: Math.max(...c) - Math.min(...c), wish: wishAll ? wishOk / wishAll : 1, hours: c.reduce((a, b) => a + b, 0) * 6 }; }
+    const c = plan.map((x) => x.filter((v) => v !== "off").length); return { lack, msgs, gap: Math.max(...c) - Math.min(...c), wish: wishAll ? wishOk / wishAll : 1, hours: plan.reduce((sum, row) => sum + hours(row), 0) }; }
 
   let view = "table";
   function go(v) { view = v; document.querySelectorAll(".nav-item").forEach((n) => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")); render(); }
   document.querySelectorAll(".nav-item").forEach((n) => (n.onclick = () => go(n.dataset.v)));
   function render() { $("cStaff").textContent = S.staff.length; ({ table, staff, need })[view](); fillIcons(); }
   function table() {
-    if (!S.plan || S.plan.length !== S.staff.length) generate();
-    const a = analyze(), m = dayOf(0), s = dayOf(6);
+    const m = dayOf(0), s = dayOf(6);
     $("crumb").textContent = `${m.getMonth() + 1}月${m.getDate()}日（月）〜 ${s.getMonth() + 1}月${s.getDate()}日（日）`; $("title").textContent = "来週のシフト表";
-    $("acts").innerHTML = `<button class="btn btn-secondary" id="again"><span data-icon="refresh"></span>別の組み合わせ</button><button class="btn btn-secondary" onclick="print()"><span data-icon="printer"></span>印刷</button><button class="btn btn-primary" id="gen"><span data-icon="sparkles"></span>自動で作り直す</button>`;
+    if (!S.staff.length) {
+      $("acts").innerHTML = `<button class="btn btn-primary" id="staffSettings">スタッフを追加</button>`;
+      $("staffSettings").onclick = () => go("staff");
+      $("view").innerHTML = `<div class="card"><div class="empty"><b>スタッフが登録されていません</b></div></div>`;
+      return;
+    }
+    if (!S.plan) generate();
+    const a = analyze();
+    $("acts").innerHTML = `<button class="btn btn-secondary" id="undo" ${previous ? "" : "disabled"}>${icon("arrowLeft", "i-sm")}元に戻す</button><button class="btn btn-secondary" id="csv">${icon("download", "i-sm")}CSVを保存</button><button class="btn btn-secondary" id="again"><span data-icon="refresh"></span>別の組み合わせ</button><button class="btn btn-secondary" onclick="print()"><span data-icon="printer"></span>印刷</button><button class="btn btn-primary" id="gen"><span data-icon="sparkles"></span>自動で作り直す</button>`;
     $("view").innerHTML = `<div class="stack"><div class="kpis">
       <div class="card kpi"><div class="k-label" data-icon="alert">人手が足りない枠</div><div class="k-value ${a.lack ? "lack" : "ok"}">${a.lack}<small>人分</small></div><div class="k-foot">${a.lack ? "設定の見直しが必要です" : "すべての枠が埋まっています"}</div></div>
       <div class="card kpi"><div class="k-label" data-icon="users">出勤日数の差</div><div class="k-value">${a.gap}<small>日</small></div><div class="k-foot">いちばん多い人と少ない人の差</div></div>
       <div class="card kpi"><div class="k-label" data-icon="heart">希望どおりの割合</div><div class="k-value">${Math.round(a.wish * 100)}<small>%</small></div><div class="k-foot">早番・遅番の希望</div></div>
       <div class="card kpi"><div class="k-label" data-icon="clock">総労働時間</div><div class="k-value">${a.hours}<small>時間</small></div><div class="k-foot">人件費の目安 ${fmt.yen(a.hours * 1150)}</div></div></div>
       <div class="alerts">${a.msgs.length ? a.msgs.map((x) => `<div class="alert bad">${icon("alert")}${x}</div>`).join("") : `<div class="alert good">${icon("check")}すべての枠が埋まり、毎回キッチン担当が入っています。</div>`}</div>
-      <div class="card"><div class="table-wrap"><table class="grid-t"><thead><tr><th>スタッフ</th>${W.map((w, d) => { const dt = dayOf(d); return `<th class="${d === 5 ? "sat" : d === 6 ? "sun" : ""}">${dt.getMonth() + 1}/${dt.getDate()}（${w}）</th>`; }).join("")}<th>出勤</th></tr></thead><tbody>
+      <div class="card"><div class="table-wrap"><table class="grid-t"><thead><tr><th>スタッフ</th>${W.map((w, d) => { const dt = dayOf(d); return `<th class="${d === 5 ? "sat" : d === 6 ? "sun" : ""}">${dt.getMonth() + 1}/${dt.getDate()}（${w}）</th>`; }).join("")}<th>出勤</th><th>週の労働時間</th></tr></thead><tbody>
       ${S.staff.map((p, i) => { const c = S.plan[i].filter((v) => v !== "off").length; return `<tr><td><div class="who"><span class="avatar" style="background:${COLORS[i % 8]}">${e(p.name[0])}</span><div><b>${e(p.name)}</b><small>${p.role} ・ 希望 ${p.pref}${p.note ? " ・ " + e(p.note) : ""}</small></div></div></td>
-        ${S.plan[i].map((v, d) => { const na = !p.days[d] && v === "off", lk = S.lock[`${i}-${d}`] !== undefined; return `<td><button class="cell ${na ? "na" : v} ${lk ? "lock" : ""}" data-i="${i}" data-d="${d}" ${na ? "disabled" : ""} title="${lk ? "手動で固定中（もう一度押すと切り替え）" : "押すと 早番→遅番→休み と切り替わります"}">${v === "off" ? (na ? "×" : "休") : SH[v][0] + `<small>${SH[v][1]}</small>`}</button></td>`; }).join("")}
-        <td class="cnt">${c}<small>/${p.max}日</small></td></tr>`; }).join("")}
-      ${["am", "pm"].map((k) => `<tr class="total"><td>${SH[k][0]}の人数</td>${W.map((_, d) => { const h = S.plan.filter((x) => x[d] === k).length, nd = S.need[k][d]; return `<td class="num ${h < nd ? "lack" : "ok"}">${h} / ${nd}</td>`; }).join("")}<td></td></tr>`).join("")}</tbody></table></div></div>
+        ${S.plan[i].map((v, d) => { const na = !p.days[d] && v === "off", lk = S.lock[`${i}-${d}`] !== undefined; return `<td><button class="cell ${na ? "na" : v} ${lk ? "lock" : ""}" data-i="${i}" data-d="${d}" aria-label="${e(p.name)} ${W[d]}曜 ${na ? "出勤不可" : SH[v]?.[0] || "休み"}${lk ? " 固定中" : ""}" ${na ? "disabled" : ""} title="${lk ? "手動で固定中（もう一度押すと切り替え）" : "押すと 早番→遅番→休み と切り替わります"}">${v === "off" ? (na ? "×" : "休") : SH[v][0] + `<small>${SH[v][1]}</small>`}</button></td>`; }).join("")}
+        <td class="cnt">${c}<small>/${p.max}日</small></td><td class="cnt">${hours(S.plan[i])}<small>時間</small></td></tr>`; }).join("")}
+      ${["am", "pm"].map((k) => `<tr class="total"><td>${SH[k][0]}の人数</td>${W.map((_, d) => { const h = S.plan.filter((x) => x[d] === k).length, nd = S.need[k][d]; return `<td class="num ${h < nd ? "lack" : "ok"}">${h} / ${nd}</td>`; }).join("")}<td colspan="2"></td></tr>`).join("")}</tbody></table></div></div>
       <div class="legend"><span><i style="background:color-mix(in srgb,var(--am) 18%,#fff)"></i>早番 9:00–15:00</span><span><i style="background:color-mix(in srgb,var(--pm) 18%,#fff)"></i>遅番 15:00–21:00</span><span><i style="background:var(--gray-50)"></i>出勤できない日</span><span><i style="border:1.5px solid var(--accent)"></i>手動で固定したマス</span></div></div>`;
-    $("view").querySelectorAll(".cell:not(:disabled)").forEach((b) => (b.onclick = () => { const k = `${b.dataset.i}-${b.dataset.d}`, cur = S.plan[+b.dataset.i][+b.dataset.d]; S.lock[k] = { am: "pm", pm: "off", off: "am" }[cur]; run(false, "手動の変更を固定して、残りを組み直しました"); }));
-    $("gen").onclick = () => { S.lock = {}; run(false, "シフトを自動で作り直しました"); }; $("again").onclick = () => { S.lock = {}; run(true, "別の組み合わせを表示しました"); };
+    $("view").querySelectorAll(".cell:not(:disabled)").forEach((button) => {
+      button.onclick = () => {
+        const { i, d } = button.dataset, key = `${i}-${d}`;
+        previous = { plan: S.plan, lock: { ...S.lock }, i, d };
+        S.lock[key] = { am: "pm", pm: "off", off: "am" }[S.plan[i][d]];
+        generate(); render();
+        focusCell(i, d);
+        toast("手動の変更を固定して、残りを組み直しました");
+      };
+    });
+    $("undo").onclick = () => {
+      const { plan, lock, i, d } = previous;
+      Object.assign(S, { plan, lock }); previous = null;
+      save(); render(); focusCell(i, d); toast("直前の手動変更を元に戻しました");
+    };
+    $("csv").onclick = () => {
+      const rows = [["スタッフ", ...W.map((_, d) => fmt.iso(dayOf(d))), "出勤日数", "週の労働時間"]];
+      S.staff.forEach((p, i) => {
+        const row = S.plan[i];
+        rows.push([p.name, ...row.map((v, d) => SH[v]?.[0] || (p.days[d] ? "休み" : "出勤不可")), hours(row) / 6, hours(row)]);
+      });
+      saveFile(`シフト_${week}.csv`, toCSV(rows)); toast("CSVを保存しました");
+    };
+    const rebuild = (random, id, message) => {
+      previous = null; S.lock = {}; generate(random); render(); $(id).focus(); toast(message);
+    };
+    $("gen").onclick = () => rebuild(false, "gen", "シフトを自動で作り直しました");
+    $("again").onclick = () => rebuild(true, "again", "別の組み合わせを表示しました");
   }
-  function run(rand, msg) { $("acts").insertAdjacentHTML("afterbegin", `<span class="busy"><span class="spin"></span>80通りを比較中…</span>`); setTimeout(() => { generate(rand); render(); toast(msg); }, 350); }
+  function focusCell(i, d) {
+    $("view").querySelector(`.cell[data-i="${i}"][data-d="${d}"]`)?.focus();
+  }
   function staff() {
     $("crumb").textContent = "設定"; $("title").textContent = "スタッフと希望";
     $("acts").innerHTML = `<button class="btn btn-primary" id="add"><span data-icon="plus"></span>スタッフを追加</button>`;
-    $("view").innerHTML = `<div class="staff-grid">${S.staff.map((p, i) => `<div class="card sc"><div class="top"><span class="avatar" style="background:${COLORS[i % 8]}">${e(p.name[0] || "?")}</span><input class="input" data-k="name" data-i="${i}" value="${e(p.name)}"><button class="btn btn-ghost btn-icon btn-sm" data-del="${i}" aria-label="削除">${icon("trash", "i-sm")}</button></div>
-      <div class="field"><span class="label">出勤できる曜日</span><div class="dows">${W.map((w, d) => `<button class="dow" data-i="${i}" data-d="${d}" aria-pressed="${!!p.days[d]}">${w}</button>`).join("")}</div></div>
+    $("view").innerHTML = `<div class="staff-grid">${S.staff.map((p, i) => `<div class="card sc"><div class="top"><span class="avatar" style="background:${COLORS[i % 8]}">${e(p.name[0] || "?")}</span><input class="input" data-k="name" data-i="${i}" value="${e(p.name)}" aria-label="スタッフ名"><button class="btn btn-ghost btn-icon btn-sm" data-del="${i}" aria-label="${e(p.name)}さんを削除">${icon("trash", "i-sm")}</button></div>
+      <div class="field"><span class="label">出勤できる曜日</span><div class="dows">${W.map((w, d) => `<button class="dow" data-i="${i}" data-d="${d}" aria-label="${e(p.name)} ${w}曜日の出勤可否" aria-pressed="${!!p.days[d]}">${w}</button>`).join("")}</div></div>
       <div class="row" style="gap:10px"><label class="field" style="flex:1"><span class="label">担当</span><select class="select" data-k="role" data-i="${i}">${["キッチン", "ホール"].map((x) => `<option ${p.role === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
         <label class="field" style="flex:1"><span class="label">週の上限</span><select class="select" data-k="max" data-i="${i}">${[1, 2, 3, 4, 5, 6].map((x) => `<option value="${x}" ${p.max == x ? "selected" : ""}>${x}日</option>`).join("")}</select></label>
-        <label class="field" style="flex:1"><span class="label">希望</span><select class="select" data-k="pref" data-i="${i}">${["両方", "早番", "遅番"].map((x) => `<option ${p.pref === x ? "selected" : ""}>${x}</option>`).join("")}</select></label></div></div>`).join("")}</div>`;
-    const changed = () => { S.plan = null; S.lock = {}; save(); };
+        <label class="field" style="flex:1"><span class="label">希望</span><select class="select" data-k="pref" data-i="${i}">${["両方", "早番", "遅番"].map((x) => `<option ${p.pref === x ? "selected" : ""}>${x}</option>`).join("")}</select></label></div></div>`).join("") || `<div class="card empty"><b>スタッフが登録されていません</b></div>`}</div>`;
+    const changed = () => { previous = null; S.plan = null; S.lock = {}; save(); };
     $("view").querySelectorAll("[data-k]").forEach((el) => (el.onchange = el.oninput = () => { const p = S.staff[+el.dataset.i]; p[el.dataset.k] = el.dataset.k === "max" ? +el.value : el.value; changed(); }));
     $("view").querySelectorAll(".dow").forEach((b) => (b.onclick = () => { const p = S.staff[+b.dataset.i]; p.days[+b.dataset.d] = p.days[+b.dataset.d] ? 0 : 1; changed(); staff(); }));
-    $("view").querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => { const p = S.staff[+b.dataset.del]; if (await ask(`${p.name} さんを削除しますか？`, "シフト表からも外れます。", "削除する", true)) { S.staff.splice(+b.dataset.del, 1); changed(); render(); } }));
+    $("view").querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => { const p = S.staff[+b.dataset.del]; const confirmation = ask(`${p.name}さんを削除しますか？`, "シフト表からも外れます。", "削除する", true); document.querySelector('dialog[open] [data-r="1"]')?.focus(); if (await confirmation) { S.staff.splice(+b.dataset.del, 1); changed(); render(); } }));
     $("add").onclick = () => { S.staff.push({ name: "新しいスタッフ", role: "ホール", days: [1,1,1,1,1,1,1], max: 3, pref: "両方" }); changed(); render(); };
   }
   function need() {
     $("crumb").textContent = "設定"; $("title").textContent = "必要な人数"; $("acts").innerHTML = "";
     $("view").innerHTML = `<div class="card" style="max-width:760px"><div class="card-head"><h2>曜日・時間帯ごとに必要な人数</h2><span class="sub">変更するとシフト表に反映されます</span></div><div class="table-wrap"><table class="table need-t"><thead><tr><th></th>${W.map((w) => `<th>${w}</th>`).join("")}</tr></thead><tbody>
-      ${["am", "pm"].map((k) => `<tr><td style="text-align:left"><b>${SH[k][0]}</b><div class="muted">${SH[k][1]}</div></td>${W.map((_, d) => `<td><input class="input" type="number" min="0" max="9" data-k="${k}" data-d="${d}" value="${S.need[k][d]}" aria-label="${W[d]}曜 ${SH[k][0]}"></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
-    $("view").querySelectorAll("input").forEach((f) => (f.onchange = () => { S.need[f.dataset.k][+f.dataset.d] = Math.max(0, +f.value || 0); S.plan = null; save(); toast("必要な人数を更新しました"); }));
+      ${["am", "pm"].map((k) => `<tr><td style="text-align:left"><b>${SH[k][0]}</b><div class="muted">${SH[k][1]}</div></td>${W.map((_, d) => `<td><input class="input" inputmode="numeric" data-k="${k}" data-d="${d}" value="${S.need[k][d]}" aria-label="${W[d]}曜 ${SH[k][0]}の必要人数" aria-describedby="need-${k}-${d}"><span class="field-error" id="need-${k}-${d}"></span></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    $("view").querySelectorAll("input").forEach((field) => {
+      const { k, d } = field.dataset;
+      const help = $(`need-${k}-${d}`);
+      const apply = () => {
+        const value = parseNum(field.value);
+        if (!Number.isSafeInteger(value) || value < 0) {
+          field.setAttribute("aria-invalid", "true");
+          help.textContent = "0以上の整数を入力してください";
+          if (S.need[k][d] !== value && document.activeElement === document.body) field.focus();
+          return;
+        }
+        field.removeAttribute("aria-invalid"); help.textContent = "";
+        if (value === S.need[k][d]) return;
+        S.need[k][d] = value; previous = null; S.plan = null;
+        save(); toast("必要な人数を更新しました");
+      };
+      field.onchange = apply;
+      field.onkeydown = (ev) => { if (ev.key === "Enter") apply(); };
+    });
   }
   go("table");
 </script>

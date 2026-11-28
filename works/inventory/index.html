@@ -22,9 +22,17 @@
   .sup li b { font-family: var(--font-num); }
   .sup-f { display: flex; gap: 8px; padding: 12px 16px; background: var(--surface-2); border-top: 1px solid var(--gray-100); align-items: center; }
   .msg { white-space: pre-wrap; font-size: 12.5px; background: var(--gray-50); padding: 12px 16px; border-top: 1px solid var(--gray-100); display: none; font-family: var(--font); line-height: 1.7; } .msg.on { display: block; }
-  .grid2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; } @media (max-width: 1440px) { .grid2 { grid-template-columns: 1fr; } .orders { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); } .orders > .row { grid-column: 1 / -1; } }
+  .grid2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; } @media (max-width: 1440px) { .grid2 { grid-template-columns: 1fr; } .orders { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); } .orders > .row { grid-column: 1 / -1; } }
   .orders { display: grid; gap: 12px; align-items: start; }
   .table td { white-space: nowrap; }
+  .food-search { flex: 1 1 180px; max-width: 280px; min-width: 0; }
+  .use-input { display: inline-block; width: 76px; text-align: right; }
+  .stepper:focus-within { box-shadow: var(--ring); }
+  .stepper:has([aria-invalid="true"]) { border-color: var(--danger); }
+  .field-error { display: block; min-width: 100px; color: var(--danger); font-size: 11px; white-space: normal; }
+  .field-error:empty { display: none; }
+  .orders > .empty-card { grid-column: 1 / -1; }
+  .k-value { overflow-wrap: anywhere; }
   .ordered { opacity: .55; }
 </style>
 </head>
@@ -36,6 +44,7 @@
     <div class="app-brand"><span class="mark">燕</span><div>洋食 つばめ<small>在庫・発注</small></div></div>
     <div class="nav-label">毎日</div>
     <button class="nav-item" data-v="stock" aria-current="page" data-icon="box">棚卸しと発注</button>
+    <button class="nav-item" data-v="history" data-icon="list">発注履歴</button>
     <div class="nav-label">設定</div>
     <button class="nav-item" data-v="supp" data-icon="truck">仕入れ先</button>
     <div class="app-user"><span class="avatar" style="background:var(--accent)">燕</span><div><b>燕 拓海</b>料理長</div></div>
@@ -50,45 +59,154 @@
     ["卵", "乳製品・卵", "個", 40, 2, "業務スーパー", 25, 60, 150], ["牛乳", "乳製品・卵", "L", 3, 2, "業務スーパー", 220, 12, 10], ["バター", "乳製品・卵", "kg", .3, 4, "業務スーパー", 1900, 2, 2],
     ["デミグラスソース", "調味料", "缶", .5, 6, "みなと酒販", 1400, 6, 5], ["赤ワイン（料理用）", "調味料", "本", .3, 7, "みなと酒販", 900, 6, 4], ["生ビール樽", "飲み物", "樽", .4, 5, "みなと酒販", 9800, 2, 3]];
   const KEY = "pf2-inventory";
-  const fresh = () => ({ items: BASE.map(([name, cat, unit, use, days, sup, price, lot, stock]) => ({ name, cat, unit, use, days, sup, price, lot, stock })), ordered: {} });
-  let S = store.get(KEY, null) || fresh(); const save = () => store.set(KEY, S);
+  const fresh = () => ({ items: BASE.map(([name, cat, unit, use, days, sup, price, lot, stock]) => ({ name, cat, unit, use, days, sup, price, lot, stock })), ordered: {}, history: [] });
+  const validDate = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && fmt.iso(new Date(d + "T00:00")) === d;
+  const positive = (v) => Number.isFinite(v) && v > 0;
+  const nonNegative = (v) => Number.isFinite(v) && v >= 0;
+  function validState(s) {
+    return Array.isArray(s?.items) && s.items.every((x) => x
+      && ["name", "cat", "unit"].every((k) => typeof x[k] === "string")
+      && Object.hasOwn(SUP, x.sup) && [x.use, x.lot].every(positive) && [x.stock, x.price, x.days].every(nonNegative))
+      && s.ordered && typeof s.ordered === "object" && !Array.isArray(s.ordered)
+      && Object.entries(s.ordered).every(([k, v]) => Object.hasOwn(SUP, k) && (typeof v === "boolean" || Number.isSafeInteger(v)))
+      && (s.history === undefined || Array.isArray(s.history) && s.history.every((record) => record
+        && Number.isSafeInteger(record.id) && validDate(record.date) && Object.hasOwn(SUP, record.supplier)
+        && nonNegative(record.total) && Array.isArray(record.items) && record.items.every((item) => item
+          && typeof item.name === "string" && typeof item.unit === "string" && positive(item.qty))));
+  }
+  let S = store.get(KEY, null);
+  if (!validState(S)) S = fresh();
+  S.history ??= [];
+  const save = () => store.set(KEY, S);
+  const today = () => fmt.iso(new Date());
+  const isOrdered = (supplier) => S.ordered[supplier] === true || S.history.some((r) =>
+    r.id === S.ordered[supplier] && r.supplier === supplier && r.date === today());
   const state = (x) => { const left = x.stock / x.use, need = SUP[x.sup].lead + 1; return { left, lv: left <= need ? "danger" : left <= need + x.days ? "warning" : "success" }; };
   const qty = (x) => { const target = x.use * (SUP[x.sup].lead + x.days + 3), lack = target - x.stock; return lack <= 0 ? 0 : Math.ceil(lack / x.lot) * x.lot; };
   const LBL = { danger: "至急", warning: "そろそろ", success: "十分" };
-  let view = "stock", cat = "すべて";
+  let view = "stock", cat = "すべて", term = "";
   function go(v) { view = v; document.querySelectorAll(".nav-item").forEach((n) => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")); render(); }
   document.querySelectorAll(".nav-item").forEach((n) => (n.onclick = () => go(n.dataset.v)));
-  function render() { (view === "stock" ? stock : supp)(); fillIcons(); }
-  function stock() {
+  function render() { ({ stock, supp, history })[view](); fillIcons(); }
+  function stock(editedRow) {
     $("crumb").textContent = fmt.jdate(new Date()) + " ・ 閉店後"; $("title").textContent = "棚卸しと発注";
-    $("acts").innerHTML = `<button class="btn btn-secondary" id="reset"><span data-icon="refresh"></span>見本に戻す</button>`;
+    if (editedRow === undefined) $("acts").innerHTML = `<button class="btn btn-secondary" id="reset"><span data-icon="refresh"></span>見本に戻す</button>`;
     const I = S.items, cats = ["すべて", ...new Set(I.map((x) => x.cat))];
     const by = {}; I.forEach((x) => { const q = qty(x), s = state(x); if (q && s.lv !== "success") (by[x.sup] ??= []).push({ x, q, s }); });
-    const total = Object.entries(by).filter(([k]) => !S.ordered[k]).flatMap(([, v]) => v).reduce((a, o) => a + o.q * o.x.price, 0);
-    $("view").innerHTML = `<div class="stack"><div class="kpis">
+    const rows = I.map((x, i) => ({ x, i })).filter(({ x }) =>
+      (cat === "すべて" || x.cat === cat) && x.name.normalize("NFKC").toLowerCase().includes(term.trim().normalize("NFKC").toLowerCase()));
+    const total = Object.entries(by).filter(([k]) => !isOrdered(k)).flatMap(([, v]) => v).reduce((a, o) => a + o.q * o.x.price, 0);
+    const content = `<div class="stack"><div class="kpis">
       <div class="card kpi"><div class="k-label" data-icon="alert">至急発注</div><div class="k-value" style="color:var(--danger)">${I.filter((x) => state(x).lv === "danger").length}<small>品</small></div><div class="k-foot">届くまでに切れる見込み</div></div>
       <div class="card kpi"><div class="k-label" data-icon="clock">そろそろ発注</div><div class="k-value" style="color:var(--warning)">${I.filter((x) => state(x).lv === "warning").length}<small>品</small></div><div class="k-foot">数日以内に発注</div></div>
       <div class="card kpi"><div class="k-label" data-icon="wallet">未発注の金額</div><div class="k-value">${fmt.yen(total)}</div><div class="k-foot">発注リストの合計</div></div>
       <div class="card kpi"><div class="k-label" data-icon="box">在庫の金額</div><div class="k-value">${fmt.yen(I.reduce((a, x) => a + x.stock * x.price, 0))}</div><div class="k-foot">${I.length}品目</div></div></div>
-      <div class="grid2"><div class="card"><div class="card-head"><div class="seg" id="cats">${cats.map((c) => `<button aria-pressed="${c === cat}">${c}</button>`).join("")}</div><span class="sub">数を直すと右の発注リストが変わります</span></div>
+      <div class="grid2"><div class="card"><div class="card-head"><div class="seg" id="cats">${cats.map((c) => `<button aria-pressed="${c === cat}">${c}</button>`).join("")}</div><div class="input-group food-search"><span data-icon="search"></span><input id="foodSearch" aria-label="食材名で検索" placeholder="食材名で検索" value="${e(term)}"></div></div>
         <div class="table-wrap"><table class="table"><thead><tr><th>食材</th><th>今の在庫</th><th class="r">1日の使用量</th><th>あと何日もつか</th><th>状態</th></tr></thead><tbody>
-        ${I.map((x, i) => ({ x, i })).filter(({ x }) => cat === "すべて" || x.cat === cat).map(({ x, i }) => { const s = state(x); return `<tr><td><b>${x.name}</b><div class="muted">${x.sup}</div></td><td><span class="stepper"><button data-i="${i}" data-d="-1" aria-label="減らす">${icon("minus", "i-sm")}</button><input data-i="${i}" value="${x.stock}" inputmode="decimal" aria-label="${x.name}の在庫"><button data-i="${i}" data-d="1" aria-label="増やす">${icon("plus", "i-sm")}</button></span> <span class="muted">${x.unit}</span></td><td class="r">${x.use}${x.unit}</td><td class="num"><span class="gauge"><i style="width:${Math.min(100, (s.left / 8) * 100)}%;background:var(--${s.lv})"></i></span>${s.left.toFixed(1)}日</td><td><span class="badge badge-${s.lv}"><span class="dot"></span>${LBL[s.lv]}</span></td></tr>`; }).join("")}</tbody></table></div></div>
+        ${rows.map(({ x, i }) => { const s = state(x); return `<tr data-stock-row="${i}"><td><b>${e(x.name)}</b><div class="muted">${x.sup}</div></td><td><span class="stepper"><button data-i="${i}" data-d="-1" aria-label="${e(x.name)}の在庫を減らす">${icon("minus", "i-sm")}</button><input data-i="${i}" data-key="stock" value="${x.stock}" inputmode="decimal" aria-label="${e(x.name)}の在庫" aria-describedby="stockError-${i}"><button data-i="${i}" data-d="1" aria-label="${e(x.name)}の在庫を増やす">${icon("plus", "i-sm")}</button></span> <span class="muted">${e(x.unit)}</span><span class="field-error" id="stockError-${i}"></span></td>
+          <td class="r"><input class="input use-input" data-i="${i}" data-key="use" value="${x.use}" inputmode="decimal" aria-label="${e(x.name)}の1日の使用量" aria-describedby="useError-${i}"> <span class="muted">${e(x.unit)}</span><span class="field-error" id="useError-${i}"></span></td><td class="num" data-result><span class="gauge"><i style="width:${Math.min(100, (s.left / 8) * 100)}%;background:var(--${s.lv})"></i></span>${s.left.toFixed(1)}日</td><td data-result><span class="badge badge-${s.lv}"><span class="dot"></span>${LBL[s.lv]}</span></td></tr>`; }).join("") || `<tr><td colspan="5"><div class="empty">${icon("search")}<b>該当する食材はありません</b></div></td></tr>`}</tbody></table></div></div>
       <div class="orders"><div class="row"><b style="font-size:15px">発注リスト</b><span class="muted">仕入れ先ごと</span></div>
-        ${Object.keys(by).length ? Object.entries(by).map(([k, list]) => { const sp = SUP[k], sum = list.reduce((a, o) => a + o.q * o.x.price, 0), done = S.ordered[k];
+        ${Object.keys(by).length ? Object.entries(by).map(([k, list]) => { const sp = SUP[k], sum = list.reduce((a, o) => a + o.q * o.x.price, 0), done = isOrdered(k);
           const d = new Date(), msg = sp.how === "買い出し" ? `【買い出しメモ ${d.getMonth() + 1}/${d.getDate()}】\n` + list.map((o) => `□ ${o.x.name}　${o.q}${o.x.unit}`).join("\n") : `${k} 様\nいつもお世話になっております。洋食つばめです。\n下記の発注をお願いいたします。\n\n` + list.map((o) => `・${o.x.name}　${o.q}${o.x.unit}`).join("\n") + `\n\nよろしくお願いいたします。`;
           return `<div class="sup ${done ? "ordered" : ""}"><div class="sup-h"><span class="ic">${icon(sp.ic)}</span><div style="flex:1"><b>${k}</b><small>${sp.how}${sp.lead ? ` ・ 届くまで${sp.lead}日` : ""} ・ ${sp.note}</small></div><b class="num">${fmt.yen(sum)}</b></div>
-            <ul>${list.map((o) => `<li><span>${o.x.name}${o.s.lv === "danger" ? ' <span class="badge badge-danger">至急</span>' : ""}</span><b>${o.q}${o.x.unit}</b></li>`).join("")}</ul>
+            <ul>${list.map((o) => `<li><span>${e(o.x.name)}${o.s.lv === "danger" ? ' <span class="badge badge-danger">至急</span>' : ""}</span><b>${o.q}${e(o.x.unit)}</b></li>`).join("")}</ul>
             <div class="msg" data-msg>${e(msg)}</div>
-            <div class="sup-f">${done ? `<span class="badge badge-success">${icon("check", "i-sm")}発注済み</span><span class="spacer"></span><button class="btn btn-ghost btn-sm" data-undo="${k}">取り消す</button>` : `<button class="btn btn-primary btn-sm" data-copy>${icon("copy", "i-sm")}${sp.how === "買い出し" ? "メモをコピー" : sp.how + "用の文面をコピー"}</button><button class="btn btn-ghost btn-sm" data-show>文面を見る</button><span class="spacer"></span><button class="btn btn-secondary btn-sm" data-done="${k}">発注済みにする</button>`}</div></div>`; }).join("") : `<div class="card"><div class="empty">${icon("check")}<b>今日は発注の必要はありません</b></div></div>`}</div></div></div>`;
-    $("cats").querySelectorAll("button").forEach((b) => (b.onclick = () => { cat = b.textContent; render(); }));
-    $("view").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { const x = S.items[+b.dataset.i], st = x.unit === "個" ? 10 : ["kg", "L"].includes(x.unit) ? .5 : 1; x.stock = Math.max(0, +(x.stock + st * +b.dataset.d).toFixed(1)); delete S.ordered[x.sup]; save(); render(); }));
-    $("view").querySelectorAll("input[data-i]").forEach((f) => (f.onchange = () => { const v = parseFloat(f.value); if (isNaN(v) || v < 0) { toast("0以上の数を入力してください", "error"); render(); return; } const x = S.items[+f.dataset.i]; x.stock = v; delete S.ordered[x.sup]; save(); render(); }));
+            <div class="sup-f">${done ? `<span class="badge badge-success">${icon("check", "i-sm")}発注済み</span><span class="spacer"></span><button class="btn btn-ghost btn-sm" data-undo="${k}">取り消す</button>` : `<button class="btn btn-primary btn-sm" data-copy>${icon("copy", "i-sm")}${sp.how === "買い出し" ? "メモをコピー" : sp.how + "用の文面をコピー"}</button><button class="btn btn-ghost btn-sm" data-show>文面を見る</button><span class="spacer"></span><button class="btn btn-secondary btn-sm" data-done="${k}">発注済みにする</button>`}</div></div>`; }).join("") : `<div class="card empty-card"><div class="empty">${icon("check")}<b>今日は発注の必要はありません</b></div></div>`}</div></div></div>`;
+    if (editedRow === undefined) {
+      $("view").innerHTML = content;
+      $("cats").querySelectorAll("button").forEach((b) => {
+        b.onclick = () => { cat = b.textContent; render(); $("cats").querySelector('[aria-pressed="true"]').focus(); };
+      });
+      const search = $("foodSearch");
+      const searchFood = (ev) => {
+        if (ev.isComposing || search.value === term) return;
+        term = search.value;
+        const start = search.selectionStart, end = search.selectionEnd;
+        render(); $("foodSearch").focus(); $("foodSearch").setSelectionRange(start, end);
+      };
+      search.oninput = searchFood;
+      search.oncompositionend = searchFood;
+      $("view").querySelectorAll("[data-d]").forEach((b) => {
+        b.onclick = () => {
+          const i = b.dataset.i, x = I[+i], step = x.unit === "個" ? 10 : ["kg", "L"].includes(x.unit) ? .5 : 1;
+          x.stock = Math.max(0, +(x.stock + step * +b.dataset.d).toFixed(3));
+          delete S.ordered[x.sup]; save();
+          const field = $("view").querySelector(`input[data-key="stock"][data-i="${i}"]`);
+          field.value = x.stock; field.oninput(); stock(i); b.focus();
+        };
+      });
+      $("view").querySelectorAll("input[data-i]").forEach((field) => {
+        const { i, key } = field.dataset, x = I[+i], help = $(`${key}Error-${i}`);
+        const validate = () => {
+          const value = parseNum(field.value);
+          const candidate = { ...x, [key]: value };
+          const valid = (key === "use" ? positive(value) : nonNegative(value))
+            && Number.isFinite(state(candidate).left) && Number.isSafeInteger(Math.round(qty(candidate) * x.price))
+            && Number.isSafeInteger(Math.round(candidate.stock * x.price));
+          help.textContent = valid ? "" : key === "use" ? "扱える範囲の0より大きい数を入力してください" : "扱える範囲の0以上の数を入力してください";
+          if (valid) field.removeAttribute("aria-invalid");
+          else field.setAttribute("aria-invalid", "true");
+          return valid ? value : NaN;
+        };
+        field.oninput = validate;
+        const apply = (focus) => {
+          const value = validate();
+          if (!Number.isFinite(value)) { if (focus || document.activeElement === document.body) field.focus(); return; }
+          if (value === x[key]) { field.value = value; return; }
+          x[key] = value; delete S.ordered[x.sup]; save();
+          field.value = value;
+          stock(i);
+          if (focus) field.focus();
+        };
+        field.onchange = () => apply(false);
+        field.onkeydown = (ev) => { if (ev.key === "Enter") apply(true); };
+      });
+    } else {
+      const template = document.createElement("template");
+      template.innerHTML = content;
+      for (const selector of [".kpis", ".orders"]) {
+        $("view").querySelector(selector).replaceWith(template.content.querySelector(selector));
+      }
+      const selector = `[data-stock-row="${editedRow}"] [data-result]`;
+      const next = template.content.querySelectorAll(selector);
+      $("view").querySelectorAll(selector).forEach((cell, i) => cell.replaceWith(next[i]));
+      fillIcons($("view"));
+    }
     $("view").querySelectorAll(".sup").forEach((el) => { const m = el.querySelector("[data-msg]");
       el.querySelector("[data-show]")?.addEventListener("click", () => m.classList.toggle("on"));
       el.querySelector("[data-copy]")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(m.textContent); toast("コピーしました。LINEやメールに貼り付けて送れます"); } catch { m.classList.add("on"); toast("文面を選択してコピーしてください", "error"); } }); });
-    $("view").querySelectorAll("[data-done]").forEach((b) => (b.onclick = () => { S.ordered[b.dataset.done] = true; save(); render(); toast(`${b.dataset.done}を発注済みにしました`); }));
-    $("view").querySelectorAll("[data-undo]").forEach((b) => (b.onclick = () => { delete S.ordered[b.dataset.undo]; save(); render(); }));
-    $("reset").onclick = async () => { if (await ask("見本データに戻しますか？", "入力した在庫数は元に戻ります。", "戻す")) { S = fresh(); save(); render(); } };
+    $("view").querySelectorAll("[data-done]").forEach((b) => {
+      b.onclick = () => {
+        const supplier = b.dataset.done;
+        const id = S.history.reduce((max, record) => Math.max(max, record.id), 0) + 1;
+        const items = by[supplier].map(({ x, q }) => ({ name: x.name, qty: q, unit: x.unit }));
+        const total = by[supplier].reduce((sum, { x, q }) => sum + q * x.price, 0);
+        S.history.unshift({ id, date: today(), supplier, items, total });
+        S.ordered[supplier] = id; save(); render(); toast(`${supplier}を発注済みにしました`);
+      };
+    });
+    $("view").querySelectorAll("[data-undo]").forEach((b) => {
+      b.onclick = () => {
+        const supplier = b.dataset.undo;
+        const id = S.ordered[supplier];
+        S.history = S.history.filter((r) => r.id !== id);
+        delete S.ordered[supplier]; save(); render(); toast("発注済みを取り消しました");
+      };
+    });
+    $("reset").onclick = async () => {
+      const confirmation = ask("見本データに戻しますか？", "入力した在庫と使用量、発注履歴が初期状態に戻ります。", "戻す");
+      document.querySelector('dialog[open] [data-r="1"]')?.focus();
+      if (await confirmation) { S = fresh(); term = ""; cat = "すべて"; save(); render(); }
+    };
+  }
+  function history() {
+    $("crumb").textContent = "毎日"; $("title").textContent = "発注履歴"; $("acts").innerHTML = "";
+    const rows = [...S.history].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    $("view").innerHTML = `<div class="card"><div class="table-wrap"><table class="table">
+      <thead><tr><th>発注日</th><th>仕入れ先</th><th>食材・数量</th><th class="r">発注金額</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td class="num">${r.date.replaceAll("-", "/")}</td><td>${r.supplier}</td>
+        <td>${r.items.map((x) => `<div>${e(x.name)} ${x.qty}${e(x.unit)}</div>`).join("")}</td><td class="r">${fmt.yen(r.total)}</td></tr>`).join("")
+        || `<tr><td colspan="4"><div class="empty">${icon("list")}<b>発注履歴はありません</b></div></td></tr>`}</tbody></table></div></div>`;
   }
   function supp() {
     $("crumb").textContent = "設定"; $("title").textContent = "仕入れ先"; $("acts").innerHTML = "";

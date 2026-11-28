@@ -10,19 +10,31 @@
 <link rel="stylesheet" href="../../assets/ui.css">
 <style>
   :root { --accent: #2b59c3; }
-  .editor { display: grid; grid-template-columns: minmax(380px, 540px) 1fr; gap: 20px; align-items: start; }
+  .editor { display: grid; grid-template-columns: minmax(450px, 560px) minmax(0, 1fr); gap: 20px; align-items: start; }
   @media (max-width: 1180px) { .editor { grid-template-columns: 1fr; } }
   .form .card-body { display: grid; gap: 16px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .three { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
   .sec-t { font-size: 12px; font-weight: 700; color: var(--text-3); letter-spacing: .06em; display: flex; justify-content: space-between; align-items: center; }
   .items { display: grid; gap: 8px; }
-  .it { display: grid; grid-template-columns: 1fr 64px 96px 72px 30px; gap: 6px; align-items: center; }
+  .it { display: grid; grid-template-columns: minmax(0, 1fr) 55px 59px 78px 58px auto; gap: 6px; align-items: start; }
+  .it > *, .two > *, .three > * { min-width: 0; }
+  .it-actions { display: flex; gap: 2px; } .it-actions .btn { width: 26px; }
+  .field-error { display: block; color: var(--danger); font-size: 11px; overflow-wrap: anywhere; }
+  .field-error:empty { display: none; }
   .it .input, .it .select { height: 34px; font-size: 13px; padding: 0 8px; } .it .select { padding-right: 22px; background-position: right 4px center; }
   .it-h { font-size: 11px; color: var(--text-3); font-weight: 600; }
-  @media (max-width: 520px) { .it { grid-template-columns: 1fr 1fr 30px; } .it .name { grid-column: 1 / -1; } .it-h { display: none; } }
+  @media (max-width: 540px) {
+    .it { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .it .name, .it-actions { grid-column: 1 / -1; }
+    .it-h { display: none; }
+    .it [data-caption]::before { content: attr(data-caption); display: block; font-size: 11px; color: var(--text-3); }
+  }
   .preset { display: flex; flex-wrap: wrap; gap: 6px; } .preset button { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px dashed var(--border-strong); background: var(--surface); font-size: 12px; color: var(--text-2); cursor: pointer; }
   .preset button:hover { border-style: solid; border-color: var(--accent); color: var(--accent-text); }
-  .stage { background: var(--gray-150); border-radius: var(--r-lg); padding: 24px; overflow: hidden; position: sticky; top: 112px; }
+  .stage { background: var(--gray-150); border-radius: var(--r-lg); padding: 24px; overflow: auto; position: sticky; top: 112px; max-height: calc(100vh - 128px); scrollbar-gutter: stable; }
+  @media (max-width: 1180px) { .stage { max-height: none; position: static; scrollbar-gutter: auto; } }
+  .paper, .k-value { overflow-wrap: anywhere; }
+  .doc-head > div { min-width: 0; }
   .stage .bar { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; }
   .paper-box { width: 100%; overflow: hidden; }
   .paper { width: 794px; min-height: 1123px; background: #fff; padding: 64px 64px; box-shadow: 0 12px 40px -10px rgba(16,24,40,.25); color: #111; font-size: 12.5px; line-height: 1.6; transform-origin: top left; font-family: "Noto Sans JP", sans-serif; }
@@ -40,7 +52,17 @@
   .paper .sum tr.g td { font-weight: 700; font-size: 14px; border-bottom: 2px solid #111; }
   .paper .note { margin-top: 28px; border: 1px solid #d5dbe3; padding: 12px; min-height: 80px; white-space: pre-wrap; }
   .status { display: inline-flex; }
-  @media print { .demo-bar, .app-side, .app-top, .form, .stage .bar { display: none !important; } .app { display: block; } .app-content { padding: 0; } .editor { display: block; } .stage { padding: 0; background: none; position: static; } .paper { transform: none !important; box-shadow: none; width: 210mm; min-height: 297mm; } @page { size: A4; margin: 0; } }
+  @media print {
+    @page { size: A4; margin: 17mm; }
+    .demo-bar, .app-side, .app-top, .form, .stage .bar { display: none !important; }
+    body, .stage { background: #fff; }
+    .app, .editor { display: block; }
+    .app-content, .stage { padding: 0; }
+    .stage { position: static; max-height: none; overflow: visible; }
+    .paper-box { height: auto !important; overflow: visible; }
+    .paper { width: auto; min-height: 0; padding: 0; transform: none !important; box-shadow: none; }
+    .paper tr, .paper .sum { break-inside: avoid; }
+  }
 </style>
 </head>
 <body data-work="invoice">
@@ -74,53 +96,170 @@
       { id: 2, kind: "請求書", no: "INV-2026-0098", to: "株式会社 森野不動産", honor: "御中", subject: "賃貸物件 原状回復工事", date: addDays(-12), limit: addDays(18), status: "sent", note: "", items: [{ name: "内装クロス張替え", qty: 64, unit: "㎡", price: 1500, tax: 10 }, { name: "床クッションフロア張替え", qty: 1, unit: "式", price: 82000, tax: 10 }, { name: "ハウスクリーニング", qty: 1, unit: "式", price: 45000, tax: 10 }] },
       { id: 1, kind: "請求書", no: "INV-2026-0091", to: "佐藤 花子", honor: "様", subject: "浴室改修工事", date: addDays(-34), limit: addDays(-4), status: "paid", note: "", items: [{ name: "ユニットバス交換", qty: 1, unit: "式", price: 920000, tax: 10 }, { name: "廃材処分費", qty: 1, unit: "式", price: 35000, tax: 10 }] },
     ], cur: 3, seq: 143 });
-  let S = store.get(KEY, null) || seed(); const save = () => store.set(KEY, S);
+  const UNITS = ["式", "個", "㎡", "m", "時間", "日"];
+  const dateValue = (v) => typeof v === "string" && (v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v) && fmt.iso(new Date(v + "T00:00")) === v);
+  const strings = (object, keys) => keys.every((k) => typeof object[k] === "string");
+  function validState(s) {
+    return s?.company && strings(s.company, ["name", "person", "addr", "tel", "reg", "bank"])
+      && typeof s.company.stamp === "boolean" && Number.isSafeInteger(s.seq) && s.seq >= 0
+      && Array.isArray(s.docs) && s.docs.every((d) => d && Number.isSafeInteger(d.id)
+        && ["見積書", "請求書"].includes(d.kind) && ["draft", "sent", "paid"].includes(d.status)
+        && strings(d, ["no", "to", "honor", "subject", "note"]) && dateValue(d.date) && dateValue(d.limit)
+        && Array.isArray(d.items) && d.items.every((it) => it && strings(it, ["name", "unit"])
+          && [it.qty, it.price].every((v) => Number.isFinite(v) && v >= 0) && [8, 10].includes(it.tax)));
+  }
+  let S = store.get(KEY, null);
+  if (!validState(S)) S = seed();
+  const save = () => store.set(KEY, S);
+  const rawNumbers = new WeakMap();
+  function addDocument(kind, source) {
+    const today = new Date(), prefix = kind === "請求書" ? "INV" : "Q";
+    let no;
+    do { no = `${prefix}-${today.getFullYear()}-${String(++S.seq).padStart(4, "0")}`; }
+    while (S.docs.some((d) => d.no === no));
+    const doc = {
+      to: "", honor: "様", subject: "", note: "",
+      ...source,
+      id: S.docs.reduce((id, d) => Math.max(id, d.id + 1), 1),
+      kind, no, date: fmt.iso(today), limit: addDays(30, today), status: "draft",
+      items: source ? source.items.map((it) => ({ ...it })) : [{ name: "", qty: 1, unit: "式", price: 0, tax: 10 }],
+    };
+    S.docs.unshift(doc); S.cur = doc.id; save(); go("edit");
+  }
   const doc = () => S.docs.find((d) => d.id === S.cur) || S.docs[0];
   const calc = (d) => { const by = { 10: 0, 8: 0 }; d.items.forEach((it) => (by[it.tax] += it.qty * it.price)); const t10 = Math.floor(by[10] * .1), t8 = Math.floor(by[8] * .08), sub = by[10] + by[8]; return { by, t10, t8, sub, total: sub + t10 + t8 }; };
   const ST = { draft: ["下書き", ""], sent: ["送付済み", "badge-info"], paid: ["入金済み", "badge-success"], over: ["期限超過", "badge-danger"] };
-  const status = (d) => d.status === "sent" && d.limit < fmt.iso(new Date()) ? "over" : d.status;
+  const status = (d) => d.status === "sent" && d.limit && d.limit < fmt.iso(new Date()) ? "over" : d.status;
   const e = fmt.esc;
-  let view = "edit";
+  let view = doc() ? "edit" : "list";
   function go(v) { view = v; document.querySelectorAll(".nav-item").forEach((n) => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")); render(); }
   document.querySelectorAll(".nav-item").forEach((n) => (n.onclick = () => go(n.dataset.v)));
   function render() { $("cnt").textContent = S.docs.length; ({ edit, list, company })[view](); fillIcons(); }
 
   // ===== 書類の作成 =====
   function edit() {
-    const d = doc(); $("crumb").textContent = "書類"; $("title").textContent = `${d.kind}の作成`;
-    $("topActions").innerHTML = `<span class="badge ${ST[status(d)][1]}">${ST[status(d)][0]}</span>${d.kind === "見積書" ? `<button class="btn btn-secondary" id="toInv"><span data-icon="refresh"></span>請求書に変換</button>` : ""}<button class="btn btn-primary" onclick="print()"><span data-icon="printer"></span>印刷・PDF保存</button>`;
+    const d = doc();
+    if (!d) { addDocument("見積書"); return; }
+    $("crumb").textContent = "書類"; $("title").textContent = `${d.kind}の作成`;
+    $("topActions").innerHTML = `<span class="badge ${ST[status(d)][1]}">${ST[status(d)][0]}</span>${d.kind === "見積書" ? `<button class="btn btn-secondary" id="toInv"><span data-icon="refresh"></span>請求書に変換</button>` : ""}<button class="btn btn-primary" id="printDoc"><span data-icon="printer"></span>印刷・PDF保存</button>`;
     $("view").innerHTML = `<div class="editor">
       <div class="card form"><div class="card-body">
         <div class="seg" id="kind">${["見積書", "請求書"].map((k) => `<button aria-pressed="${d.kind === k}">${k}</button>`).join("")}</div>
         <div class="sec-t">宛先</div>
         <div class="three"><label class="field"><span class="label">会社名・氏名</span><input class="input" data-f="to" value="${e(d.to)}"></label><label class="field"><span class="label">敬称</span><select class="select" data-f="honor"><option ${d.honor === "様" ? "selected" : ""}>様</option><option ${d.honor === "御中" ? "selected" : ""}>御中</option></select></label></div>
         <label class="field"><span class="label">件名</span><input class="input" data-f="subject" value="${e(d.subject)}"></label>
-        <div class="two"><label class="field"><span class="label">発行日</span><input class="input" type="date" data-f="date" value="${d.date}"></label><label class="field"><span class="label">${d.kind === "見積書" ? "有効期限" : "お支払期限"}</span><input class="input" type="date" data-f="limit" value="${d.limit}"></label></div>
+        <div class="two"><label class="field"><span class="label">発行日</span><input class="input" type="date" data-f="date" value="${d.date}" aria-describedby="dateError"><span class="field-error" id="dateError"></span></label><label class="field"><span class="label">${d.kind === "見積書" ? "有効期限" : "お支払期限"}</span><input class="input" type="date" data-f="limit" value="${d.limit}" aria-describedby="limitError"><span class="field-error" id="limitError"></span></label></div>
         <hr class="divider"><div class="sec-t">明細<span class="muted" style="letter-spacing:0;font-weight:500">税抜単価で入力</span></div>
-        <div class="it it-h"><span>品目</span><span>数量</span><span>単価</span><span>税率</span><span></span></div>
+        <div class="it it-h"><span>品目</span><span>数量</span><span>単位</span><span>単価</span><span>税率</span><span></span></div>
         <div class="items" id="items"></div>
         <button class="btn btn-secondary btn-sm" id="addItem" style="justify-self:start"><span data-icon="plus"></span>行を追加</button>
         <div class="preset">${PRESETS.map((p, i) => `<button data-p="${i}">＋ ${p[0]}</button>`).join("")}</div>
         <hr class="divider"><label class="field"><span class="label">備考</span><textarea class="textarea" data-f="note" rows="3">${e(d.note)}</textarea></label>
       </div></div>
       <div class="stage"><div class="bar"><span class="muted">プレビュー（A4）</span><span class="spacer"></span><span class="muted" id="saved"></span></div><div class="paper-box" id="pbox"><div class="paper" id="paper"></div></div></div></div>`;
-    drawItems(); paper();
+    drawItems(); validateDates(); paper();
+    $("printDoc").onclick = printDoc;
     $("kind").querySelectorAll("button").forEach((b) => (b.onclick = () => { d.kind = b.textContent; changed(true); }));
-    $("view").querySelectorAll("[data-f]").forEach((el) => (el.oninput = () => { d[el.dataset.f] = el.value; changed(); }));
+    $("view").querySelectorAll("[data-f]").forEach((el) => (el.oninput = () => { d[el.dataset.f] = el.value; if (el.type === "date") validateDates(); changed(); }));
     $("addItem").onclick = () => { d.items.push({ name: "", qty: 1, unit: "式", price: 0, tax: 10 }); drawItems(); changed(); $("items").lastElementChild.querySelector("input").focus(); };
     $("view").querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { const [name, qty, unit, price] = PRESETS[+b.dataset.p]; d.items.push({ name, qty, unit, price, tax: 10 }); drawItems(); changed(); }));
-    if ($("toInv")) $("toInv").onclick = () => { const n = JSON.parse(JSON.stringify(d)); Object.assign(n, { id: Date.now(), kind: "請求書", no: "INV-2026-" + String(++S.seq).padStart(4, "0"), date: fmt.iso(new Date()), limit: addDays(30), status: "draft" }); S.docs.unshift(n); S.cur = n.id; save(); render(); toast("請求書に変換しました。見積書はそのまま残っています"); };
-    fit(); addEventListener("resize", fit);
+    if ($("toInv")) $("toInv").onclick = () => {
+      if (!validateEditor()) return;
+      addDocument("請求書", d); toast("請求書に変換しました");
+    };
+  }
+  function mark(field, message) {
+    $(field.getAttribute("aria-describedby")).textContent = message;
+    if (message) field.setAttribute("aria-invalid", "true");
+    else field.removeAttribute("aria-invalid");
+  }
+  function validateDates() {
+    const d = doc(), date = $("view").querySelector('[data-f="date"]'), limit = $("view").querySelector('[data-f="limit"]');
+    mark(date, !d.date ? "発行日を入力してください" : "");
+    mark(limit, !d.limit ? "期限を入力してください" : d.date && d.limit < d.date ? "発行日以降の日付を選んでください" : "");
+  }
+  function validateEditor() {
+    validateDates();
+    const first = $("view").querySelector('[aria-invalid="true"]');
+    if (first) first.focus();
+    return !first;
+  }
+  async function printDoc() {
+    if (!validateEditor()) return;
+    if (!doc().to.trim()) {
+      const confirmation = ask("宛先が空欄です", "このまま印刷しますか？", "印刷する");
+      document.querySelector('dialog[open] [data-r="1"]')?.focus();
+      if (!await confirmation) return;
+    }
+    window.print();
   }
   function drawItems() {
     const d = doc();
-    $("items").innerHTML = d.items.map((it, i) => `<div class="it" data-i="${i}"><input class="input name" data-k="name" value="${e(it.name)}" placeholder="品目名"><input class="input" data-k="qty" type="number" min="0" step="any" value="${it.qty}"><input class="input" data-k="price" type="number" min="0" value="${it.price}"><select class="select" data-k="tax"><option value="10" ${it.tax == 10 ? "selected" : ""}>10%</option><option value="8" ${it.tax == 8 ? "selected" : ""}>8%※</option></select><button class="btn btn-ghost btn-icon btn-sm" data-del aria-label="行を削除">${icon("trash", "i-sm")}</button></div>`).join("") || `<div class="empty" style="padding:16px">明細がありません</div>`;
-    $("items").querySelectorAll(".it").forEach((row) => { const it = d.items[+row.dataset.i];
-      row.querySelectorAll("[data-k]").forEach((el) => (el.oninput = () => { it[el.dataset.k] = el.dataset.k === "name" ? el.value : Number(el.value) || 0; changed(); }));
-      row.querySelector("[data-del]").onclick = () => { d.items.splice(+row.dataset.i, 1); drawItems(); changed(); }; });
+    $("items").innerHTML = d.items.map((it, i) => {
+      const id = (key) => `${key}Error${i}`;
+      const numberField = (key, label) => `<label data-caption="${label}"><input class="input" data-k="${key}" inputmode="decimal"
+        value="${e(rawNumbers.get(it)?.[key] ?? it[key])}" aria-label="${i + 1}行目の${label}" aria-describedby="${id(key)}"><span class="field-error" id="${id(key)}"></span></label>`;
+      return `<div class="it" data-i="${i}">
+        <input class="input name" data-k="name" value="${e(it.name)}" placeholder="品目名" aria-label="${i + 1}行目の品目">
+        ${numberField("qty", "数量")}
+        <label data-caption="単位"><select class="select" data-k="unit" aria-label="${i + 1}行目の単位">${[...new Set([...UNITS, it.unit])].map((unit) => `<option ${unit === it.unit ? "selected" : ""}>${e(unit)}</option>`).join("")}</select></label>
+        ${numberField("price", "単価")}
+        <label data-caption="税率"><select class="select" data-k="tax" aria-label="${i + 1}行目の税率"><option value="10" ${it.tax === 10 ? "selected" : ""}>10%</option><option value="8" ${it.tax === 8 ? "selected" : ""}>8%※</option></select></label>
+        <div class="it-actions">
+          <button class="btn btn-ghost btn-icon btn-sm" data-move="-1" aria-label="${i + 1}行目を上へ" ${i === 0 ? "disabled" : ""}>${icon("up", "i-sm")}</button>
+          <button class="btn btn-ghost btn-icon btn-sm" data-move="1" aria-label="${i + 1}行目を下へ" ${i === d.items.length - 1 ? "disabled" : ""}>${icon("down", "i-sm")}</button>
+          <button class="btn btn-ghost btn-icon btn-sm" data-del aria-label="${i + 1}行目を削除">${icon("trash", "i-sm")}</button>
+        </div></div>`;
+    }).join("") || `<div class="empty" style="padding:16px">明細がありません</div>`;
+    $("items").querySelectorAll(".it").forEach((row) => {
+      const i = +row.dataset.i, it = d.items[i];
+      row.querySelectorAll("[data-k]").forEach((field) => {
+        const key = field.dataset.k;
+        if (key === "qty" || key === "price") {
+          const raw = rawNumbers.get(it) ?? {};
+          rawNumbers.set(it, raw);
+          const update = () => {
+            const value = parseNum(field.value), other = key === "qty" ? it.price : it.qty;
+            const valid = Number.isFinite(value) && value >= 0 && Number.isSafeInteger(Math.round(value * other));
+            mark(field, valid ? "" : "扱える範囲の0以上の数を入力してください");
+            if (valid) { it[key] = value; delete raw[key]; }
+            else raw[key] = field.value;
+            return valid;
+          };
+          if (key in raw) update();
+          field.oninput = () => { if (update()) changed(); };
+          field.onblur = () => { if (key in raw) update(); };
+        } else {
+          field.oninput = () => { it[key] = key === "tax" ? Number(field.value) : field.value; changed(); };
+        }
+      });
+      row.querySelectorAll("[data-move]").forEach((button) => {
+        button.onclick = () => {
+          const step = +button.dataset.move, next = i + step;
+          [d.items[i], d.items[next]] = [d.items[next], d.items[i]];
+          drawItems(); changed();
+          const moved = $("items").children[next];
+          (moved.querySelector(`[data-move="${step}"]:not(:disabled)`) || moved.querySelector("[data-move]:not(:disabled)")).focus();
+        };
+      });
+      row.querySelector("[data-del]").onclick = () => {
+        d.items.splice(i, 1); drawItems(); changed();
+        ($("items").querySelectorAll("[data-del]")[Math.min(i, d.items.length - 1)] || $("addItem")).focus();
+      };
+    });
   }
-  let t; function changed(full) { if (full) { save(); edit(); fillIcons(); return; } paper(); clearTimeout(t); $("saved").textContent = "保存中…"; t = setTimeout(() => { save(); $("saved").innerHTML = "自動保存しました"; }, 500); }
+  let t;
+  function changed(full) {
+    save();
+    if (full) { edit(); fillIcons(); return; }
+    paper();
+    clearTimeout(t); $("saved").textContent = "保存中…";
+    const indicator = $("saved");
+    t = setTimeout(() => { indicator.textContent = "自動保存しました"; }, 300);
+  }
   function fit() { const b = $("pbox"), p = $("paper"); if (!b || !p) return; const s = Math.min(1, b.clientWidth / 794); p.style.transform = `scale(${s})`; b.style.height = p.offsetHeight * s + "px"; }
+  addEventListener("resize", fit);
+  document.fonts?.ready.then(fit);
   function paper() {
     const d = doc(), c = calc(d), co = S.company, inv = d.kind === "請求書";
     $("paper").innerHTML = `<div class="doc-title">${d.kind}</div>
@@ -135,6 +274,7 @@
       ${c.by[8] ? `<p style="text-align:right;font-size:10.5px;margin-top:6px;color:#555">※印は軽減税率（8%）対象品目です。</p>` : ""}
       ${inv ? `<p style="margin-top:18px;font-size:11.5px"><b>お振込先</b>　${e(co.bank)}<br><span style="color:#555">恐れ入りますが、振込手数料はご負担くださいますようお願い申し上げます。</span></p>` : ""}
       <div class="note"><b>備考</b><br>${e(d.note)}</div>`;
+    fit();
   }
   // ===== 一覧 =====
   function list() {
@@ -146,22 +286,38 @@
       <div class="card kpi"><div class="k-label" data-icon="clock">未入金の請求</div><div class="k-value">${fmt.yen(unpaid.reduce((a, d) => a + calc(d).total, 0))}</div><div class="k-foot">${unpaid.length}件${unpaid.some((d) => status(d) === "over") ? ` ・ <span class="delta-down">期限超過あり</span>` : ""}</div></div>
       <div class="card kpi"><div class="k-label" data-icon="check">入金済み</div><div class="k-value">${fmt.yen(paid.reduce((a, d) => a + calc(d).total, 0))}</div><div class="k-foot">${paid.length}件</div></div></div>
       <div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>書類番号</th><th>種類</th><th>宛先・件名</th><th>発行日</th><th>期限</th><th class="r">金額（税込）</th><th>状態</th><th></th></tr></thead><tbody>
-      ${S.docs.map((d) => `<tr><td class="num">${e(d.no)}</td><td>${d.kind}</td><td><b>${e(d.to)} ${e(d.honor)}</b><div class="muted">${e(d.subject)}</div></td><td class="num">${fmt.md(d.date)}</td><td class="num">${fmt.md(d.limit)}</td><td class="r">${fmt.yen(calc(d).total)}</td><td><select class="select" data-st="${d.id}" style="height:30px;font-size:12.5px;width:auto">${Object.entries(ST).filter(([k]) => k !== "over").map(([k, [l]]) => `<option value="${k}" ${d.status === k ? "selected" : ""}>${l}</option>`).join("")}</select> ${status(d) === "over" ? '<span class="badge badge-danger">期限超過</span>' : ""}</td><td class="r"><button class="btn btn-ghost btn-sm" data-open="${d.id}">開く</button></td></tr>`).join("")}</tbody></table></div></div></div>`;
+      ${S.docs.map((d) => `<tr><td class="num">${e(d.no)}</td><td>${d.kind}</td><td><b>${e(d.to)} ${e(d.honor)}</b><div class="muted">${e(d.subject)}</div></td><td class="num">${d.date ? fmt.md(d.date) : "—"}</td><td class="num">${d.limit ? fmt.md(d.limit) : "—"}</td><td class="r">${fmt.yen(calc(d).total)}</td><td><select class="select" data-st="${d.id}" aria-label="${e(d.no)}の状態" style="height:30px;font-size:12.5px;width:auto">${Object.entries(ST).filter(([k]) => k !== "over").map(([k, [l]]) => `<option value="${k}" ${d.status === k ? "selected" : ""}>${l}</option>`).join("")}</select> ${status(d) === "over" ? '<span class="badge badge-danger">期限超過</span>' : ""}</td><td class="r"><div class="row" style="flex-wrap:nowrap"><button class="btn btn-ghost btn-sm" data-open="${d.id}">開く</button><button class="btn btn-ghost btn-sm" data-duplicate="${d.id}">複製</button></div></td></tr>`).join("") || `<tr><td colspan="8"><div class="empty">書類がありません</div></td></tr>`}</tbody></table></div></div></div>`;
     $("view").querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => { S.cur = +b.dataset.open; save(); go("edit"); }));
     $("view").querySelectorAll("[data-st]").forEach((s) => (s.onchange = () => { S.docs.find((d) => d.id === +s.dataset.st).status = s.value; save(); list(); fillIcons(); toast("状態を更新しました"); }));
-    $("newDoc").onclick = () => { const n = { id: Date.now(), kind: "見積書", no: "Q-2026-" + String(++S.seq).padStart(4, "0"), to: "", honor: "様", subject: "", date: fmt.iso(new Date()), limit: addDays(30), status: "draft", note: "", items: [{ name: "", qty: 1, unit: "式", price: 0, tax: 10 }] }; S.docs.unshift(n); S.cur = n.id; save(); go("edit"); };
+    $("newDoc").onclick = () => addDocument("見積書");
+    $("view").querySelectorAll("[data-duplicate]").forEach((b) => {
+      b.onclick = () => {
+        const source = S.docs.find((d) => d.id === +b.dataset.duplicate);
+        addDocument(source.kind, source); toast("書類を複製しました");
+      };
+    });
   }
   // ===== 自社情報 =====
   function company() {
     const c = S.company; $("crumb").textContent = "設定"; $("title").textContent = "自社情報"; $("topActions").innerHTML = "";
     $("view").innerHTML = `<div class="card" style="max-width:640px"><div class="card-head"><h2>書類に印字する情報</h2><span class="sub">すべての書類に反映されます</span></div><div class="card-body stack">
-      ${[["name", "会社名・屋号"], ["person", "担当者"], ["addr", "住所"], ["tel", "電話番号"], ["reg", "適格請求書発行事業者 登録番号"], ["bank", "振込先"]].map(([k, l]) => `<label class="field"><span class="label">${l}</span><input class="input" data-c="${k}" value="${e(c[k])}"></label>`).join("")}
+      ${[["name", "会社名・屋号"], ["person", "担当者"], ["addr", "住所"], ["tel", "電話番号"], ["reg", "適格請求書発行事業者 登録番号"], ["bank", "振込先"]].map(([k, l]) => `<label class="field"><span class="label">${l}</span><input class="input" data-c="${k}" value="${e(c[k])}" ${k === "reg" ? 'aria-describedby="regError"' : ""}>${k === "reg" ? '<span class="field-error" id="regError"></span>' : ""}</label>`).join("")}
       <label class="check"><input type="checkbox" id="stamp" ${c.stamp ? "checked" : ""}>社印を表示する</label></div></div>`;
     $("view").querySelectorAll("[data-c]").forEach((el) => (el.oninput = () => { c[el.dataset.c] = el.value; save(); }));
     $("stamp").onchange = (ev) => { c.stamp = ev.target.checked; save(); };
-    const reg = $("view").querySelector('[data-c="reg"]'); reg.onblur = () => { if (reg.value && !/^T\d{13}$/.test(reg.value)) { reg.setAttribute("aria-invalid", "true"); toast("登録番号は「T」と13桁の数字です", "error"); } else reg.removeAttribute("aria-invalid"); };
+    const reg = $("view").querySelector('[data-c="reg"]');
+    const validateRegistration = () => {
+      const value = reg.value.trim().normalize("NFKC");
+      const valid = !value || /^T\d{13}$/.test(value);
+      mark(reg, valid ? "" : "登録番号は「T」に続けて13桁の数字を入力してください");
+      if (valid) { c.reg = value; save(); }
+      return valid;
+    };
+    reg.oninput = validateRegistration;
+    reg.onkeydown = (ev) => { if (ev.key === "Enter" && !validateRegistration()) reg.focus(); };
+    validateRegistration();
   }
-  go("edit");
+  go(view);
 </script>
 </body>
 </html>
