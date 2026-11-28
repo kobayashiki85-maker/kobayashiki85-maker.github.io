@@ -18,6 +18,7 @@
   .chat { display: flex; flex-direction: column; height: min(700px, calc(100vh - 150px)); min-height: 520px; overflow: hidden; position: sticky; top: 112px; }
   .chat-h { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--accent); color: #fff; } .chat-h .av { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; } .chat-h b { display: block; font-size: 14.5px; } .chat-h small { font-size: 12px; opacity: .85; display: flex; align-items: center; gap: 5px; } .chat-h small i { width: 7px; height: 7px; border-radius: 50%; background: #7ef0a8; }
   .log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--gray-50); }
+  .msg, .q-row, .table td { overflow-wrap: anywhere; }
   .msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; animation: fade-in .25s var(--ease); }
   .bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; } .me { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
   .src { display: block; margin-top: 8px; font-size: 11.5px; color: var(--text-3); } .fb { display: flex; gap: 6px; margin-top: 8px; } .fb button { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 12px; cursor: pointer; color: var(--text-2); display: inline-flex; gap: 4px; align-items: center; }
@@ -27,6 +28,11 @@
   .inp { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); background: #fff; } .inp .input { border-radius: 999px; }
   .handoff { display: grid; gap: 6px; margin-top: 10px; padding: 10px; background: var(--accent-soft); border-radius: 12px; } .handoff .input { height: 34px; font-size: 13px; }
   .q-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--gray-100); font-size: 13.5px; } .q-row:last-child { border: 0; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1100px) { .g2 { grid-template-columns: 1fr; } }
+  .inp .input { min-width: 0; } .inp .btn { flex: none; }
+  .error { color: var(--danger); font-size: 12px; }
+  .textarea[aria-invalid="true"] { border-color: var(--danger); }
   .bar { height: 6px; background: var(--sunken); border-radius: 99px; overflow: hidden; margin-top: 5px; } .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
 </style>
 </head>
@@ -45,7 +51,7 @@
 </div>
 <script>
   const $ = (id) => document.getElementById(id), e = fmt.esc;
-  const FAQ = [
+  const defaults = [
     { q: "診療時間を教えてください", k: ["時間", "何時", "診療時間", "受付", "開いて", "やって", "閉ま", "何時まで", "何時から"], a: "診療時間は次のとおりです。\n・平日 9:00〜13:00 / 14:30〜19:00\n・土曜 9:00〜14:00\n最終受付は終了の30分前です。" },
     { q: "休診日はいつですか", k: ["休み", "休診", "定休", "日曜", "祝日", "木曜", "年末", "お盆"], a: "休診日は木曜・日曜・祝日です。年末年始（12/29〜1/3）もお休みをいただきます。" },
     { q: "土曜日も診療していますか", k: ["土曜", "週末", "土日"], a: "土曜日は 9:00〜14:00 まで診療しています。混み合いますので、ご予約をおすすめします。" },
@@ -64,15 +70,38 @@
     { q: "車いすやベビーカーで行けますか", k: ["車いす", "車椅子", "ベビーカー", "エレベーター", "バリアフリー", "段差"], a: "建物にはエレベーターがあり、院内に段差はありません。車いす・ベビーカーのままお入りいただけます。" }];
   const SYN = [["駐車", "パーキング", "車"], ["子ども", "子供", "こども", "小児"], ["カード", "クレジット", "キャッシュレス"], ["痛い", "痛み"], ["休み", "休診"]];
   const norm = (s) => s.toLowerCase().normalize("NFKC").replace(/[？?！!。、,.\s「」]/g, ""), grams = (s) => { const t = norm(s), o = new Set(); for (let i = 0; i < t.length - 1; i++) o.add(t.slice(i, i + 2)); return o; };
-  FAQ.forEach((f, i) => { f.i = i; f.g = grams(f.q); f.hits = [42, 18, 21, 37, 15, 25, 12, 11, 16, 14, 9, 8, 10, 6, 7, 3][i]; });
-  function search(text) { let t = norm(text); SYN.forEach((g) => { if (g.some((w) => t.includes(norm(w)))) t += g.join(""); }); const g = grams(text);
-    return FAQ.map((f) => { const kw = f.k.reduce((a, k) => a + (t.includes(norm(k)) ? (k.length >= 3 ? 1.4 : 1) : 0), 0); let n = 0; g.forEach((x) => f.g.has(x) && n++); return { f, s: kw * .55 + (g.size ? n / Math.sqrt(g.size * f.g.size) : 0) * 1.6 }; }).sort((a, b) => b.s - a.s); }
-  const LOG = { ask: 254, auto: 219, un: ["インプラントの費用はいくらですか", "訪問診療はしていますか", "矯正の相談はできますか"] };
-  let view = "chat", started = false;
+  defaults.forEach((f, i) => { f.hits = [42, 18, 21, 37, 15, 25, 12, 11, 16, 14, 9, 8, 10, 6, 7, 3][i]; });
+  const saved = store.get("faq-bot-questions", null);
+  const validFAQ = (f) => f && typeof f.q === "string" && norm(f.q) &&
+    typeof f.a === "string" && f.a.trim() && Array.isArray(f.k) &&
+    f.k.every((k) => typeof k === "string" && norm(k)) && Number.isSafeInteger(f.hits) && f.hits >= 0;
+  const validSaved = Array.isArray(saved) && saved.every(validFAQ) && new Set(saved.map((f) => norm(f.q))).size === saved.length;
+  const FAQ = (validSaved ? saved : defaults)
+    .map((f) => ({ ...f, g: grams(f.q) }));
+  const persist = () => store.set("faq-bot-questions", FAQ.map(({ q, k, a, hits }) => ({ q, k, a, hits })));
+  function search(text) {
+    const query = norm(text), g = grams(text);
+    let t = query;
+    SYN.forEach((group) => { if (group.some((w) => query.includes(norm(w)))) t += " " + group.join(" "); });
+    return FAQ.map((f) => {
+      if (query === norm(f.q)) return { f, s: Infinity };
+      const kw = f.k.reduce((a, k) => a + (t.includes(norm(k)) ? (k.length >= 3 ? 1.4 : 1) : 0), 0);
+      let n = 0;
+      g.forEach((x) => { if (f.g.has(x)) n++; });
+      const similarity = g.size && f.g.size ? n / Math.sqrt(g.size * f.g.size) : 0;
+      return { f, s: kw * .55 + similarity * 1.6 };
+    }).sort((a, b) => b.s - a.s);
+  }
+  const LOG = { ask: 254, auto: 219, un: ["インプラントの費用はいくらですか", "訪問診療はしていますか", "矯正の相談はできますか"].filter((q) => !FAQ.some((f) => norm(f.q) === norm(q))) };
+  let view = "chat", sending = false;
   function go(v) { view = v; document.querySelectorAll(".nav-item").forEach((n) => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")); render(); }
   document.querySelectorAll(".nav-item").forEach((n) => (n.onclick = () => go(n.dataset.v)));
   function render() { $("cUn").textContent = LOG.un.length || ""; ({ chat, admin, faq })[view](); fillIcons(); }
-  let logHTML = "";
+  const log = document.createElement("div");
+  log.className = "log";
+  log.setAttribute("role", "log");
+  log.setAttribute("aria-label", "メッセージ");
+  log.setAttribute("aria-live", "polite");
   function chat() {
     $("crumb").textContent = "ホームページに設置する窓口"; $("title").textContent = "患者さん向け画面";
     $("view").innerHTML = `<div class="chatwrap"><div class="card site"><h2>もりの歯科クリニック</h2><p class="sub">森野駅から徒歩3分 ・ 一般歯科・小児歯科・予防歯科</p>
@@ -81,42 +110,183 @@
         <div><span class="ic">${icon("target", "i-sm")}</span><span><b>自信がないときは無理に答えません。</b>候補を示すか、受付スタッフへの連絡に切り替えます。</span></div>
         <div><span class="ic">${icon("chart", "i-sm")}</span><span><b>答えられなかった質問は記録されます。</b>「応答の分析」から確認して、登録する質問を増やせます。</span></div>
         <div><span class="ic">${icon("sparkles", "i-sm")}</span><span>このデモは利用料のかからない仕組みで動いています。本番では生成AIと組み合わせ、より自然な受け答えにすることもできます。</span></div></div></div>
-      <div class="card chat"><div class="chat-h"><span class="av">${icon("message")}</span><div><b>もりの歯科 自動案内</b><small><i></i>24時間 自動でお答えします</small></div></div><div class="log" id="log"></div>
-        <form class="inp" id="f"><input class="input" id="q" placeholder="ご質問を入力してください" autocomplete="off" aria-label="質問"><button class="btn btn-primary btn-icon" aria-label="送信">${icon("send", "i-sm")}</button></form></div></div>`;
-    $("log").innerHTML = logHTML; bindLog();
-    if (!started) { started = true; bot("こんにちは、もりの歯科クリニックです。\nご質問を入力するか、下から選んでください。"); chips(["診療時間は？", "車で行っても大丈夫？", "子どもも診てもらえる？", "カードは使える？", "急に歯が痛くなった"]); }
-    $("f").onsubmit = (ev) => { ev.preventDefault(); ask($("q").value); $("q").value = ""; }; scroll();
+      <div class="card chat"><div class="chat-h"><span class="av">${icon("message")}</span><div><b>もりの歯科 自動案内</b><small><i></i>24時間 自動でお答えします</small></div></div><div id="log-slot"></div>
+        <form id="f" novalidate><div class="inp"><input class="input" id="q" placeholder="ご質問を入力してください" autocomplete="off" aria-label="質問" aria-describedby="q-error"><button class="btn btn-primary btn-icon" id="send" aria-label="送信">${icon("send", "i-sm")}</button></div><p class="error" id="q-error" style="padding:0 12px 8px" hidden></p></form></div></div>`;
+    $("log-slot").replaceWith(log);
+    syncSending();
+    $("q").oninput = () => showError($("q"), "");
+    $("f").onsubmit = (ev) => {
+      ev.preventDefault();
+      const field = $("q");
+      if (!norm(field.value)) {
+        showError(field, "質問を入力してください。");
+        field.focus();
+        return;
+      }
+      if (sendQuestion(field.value)) field.value = "";
+    };
+    scroll();
   }
-  const scroll = () => { const l = $("log"); if (l) l.scrollTop = l.scrollHeight; }, keep = () => { logHTML = $("log").innerHTML; };
-  function add(cls, html) { const d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html; $("log").appendChild(d); scroll(); keep(); return d; }
-  const bot = (t, extra = "") => add("bot", e(t) + extra);
-  function chips(list) { const d = document.createElement("div"); d.className = "chips"; d.innerHTML = list.map((t) => `<button type="button" data-ask="${e(t)}">${e(t)}</button>`).join(""); $("log").appendChild(d); scroll(); keep(); bindLog(); }
-  function bindLog() { $("log").querySelectorAll("[data-ask]").forEach((b) => (b.onclick = () => ask(b.dataset.ask))); $("log").querySelectorAll("[data-fb]").forEach((b) => (b.onclick = () => { b.parentElement.outerHTML = `<span class="src">${b.dataset.fb === "1" ? "ありがとうございます" : "受付に報告しました"}</span>`; keep(); }));
-    $("log").querySelectorAll("form.handoff").forEach((f) => (f.onsubmit = (ev) => { ev.preventDefault(); f.outerHTML = `<span class="src">${icon("check", "i-sm")} 受付に送信しました。営業時間内に折り返しご連絡します。</span>`; keep(); })); }
-  function ask(text) { text = text.trim(); if (!text) return; add("me", e(text)); LOG.ask++;
-    const ty = document.createElement("div"); ty.className = "typing"; ty.innerHTML = "<i></i><i></i><i></i>"; $("log").appendChild(ty); scroll();
-    setTimeout(() => { ty.remove(); const res = search(text), top = res[0];
-      if (top.s >= .5 && top.s - res[1].s > .12) { LOG.auto++; top.f.hits++; bot(top.f.a, `<span class="src">${icon("book", "i-sm")} 登録回答「${e(top.f.q)}」</span><div class="fb"><button data-fb="1">${icon("check", "i-sm")}解決した</button><button data-fb="0">違う質問だった</button></div>`); bindLog(); }
-      else if (top.s >= .3) { LOG.auto++; bot("こちらのご質問でしょうか？"); chips(res.slice(0, 3).filter((x) => x.s >= .25).map((x) => x.f.q)); }
-      else { LOG.un.unshift(text); bot("申し訳ありません。そのご質問には自動でお答えできませんでした。受付スタッフから折り返しご連絡します。", `<form class="handoff"><input class="input" required placeholder="お名前" aria-label="お名前"><input class="input" required placeholder="電話番号" aria-label="電話番号"><button class="btn btn-primary btn-sm">受付に送る</button></form>`); bindLog(); $("cUn").textContent = LOG.un.length; }
-    }, 520 + Math.random() * 380); }
+  function showError(field, message) {
+    const error = $(field.getAttribute("aria-describedby"));
+    if (message) field.setAttribute("aria-invalid", "true");
+    else field.removeAttribute("aria-invalid");
+    error.textContent = message;
+    error.hidden = !message;
+  }
+  const scroll = () => { log.scrollTop = log.scrollHeight; };
+  function add(cls, html) {
+    const d = document.createElement("div");
+    d.className = cls;
+    d.innerHTML = html;
+    log.appendChild(d);
+    scroll();
+    return d;
+  }
+  const bot = (t, extra = "") => add("msg bot", e(t) + extra);
+  function chips(list) {
+    const d = add("chips", list.map((t) => `<button type="button" data-ask="${e(t)}">${e(t)}</button>`).join(""));
+    d.querySelectorAll("button").forEach((b) => {
+      b.disabled = sending;
+      b.onclick = () => sendQuestion(b.dataset.ask);
+    });
+  }
+  function syncSending() {
+    if ($("q")) $("q").disabled = $("send").disabled = sending;
+    log.querySelectorAll("[data-ask]").forEach((b) => { b.disabled = sending; });
+  }
+  let contactId = 0;
+  function handoff() {
+    const id = ++contactId;
+    const message = bot("そのご質問には自動でお答えできませんでした。受付への連絡をご利用ください。", `<form class="handoff" novalidate>
+      <input class="input" placeholder="お名前" aria-label="お名前" aria-describedby="name-error-${id}" required><p class="error" id="name-error-${id}" hidden></p>
+      <input class="input" type="tel" placeholder="電話番号" aria-label="電話番号" aria-describedby="tel-error-${id}" required><p class="error" id="tel-error-${id}" hidden></p>
+      <button class="btn btn-primary btn-sm">受付に送る</button></form>`);
+    const form = message.querySelector("form"), [name, tel] = form.querySelectorAll("input");
+    [name, tel].forEach((field) => { field.oninput = () => showError(field, ""); });
+    form.onsubmit = (ev) => {
+      ev.preventDefault();
+      const nameError = name.value.trim() ? "" : "お名前を入力してください。";
+      const telError = /^[0-9+()\s-]+$/.test(tel.value.normalize("NFKC")) && /[0-9０-９]/.test(tel.value)
+        ? "" : "電話番号を入力してください。";
+      showError(name, nameError);
+      showError(tel, telError);
+      if (nameError || telError) { (nameError ? name : tel).focus(); return; }
+      form.outerHTML = `<span class="src">${icon("check", "i-sm")} 受付に送信しました。営業時間内に折り返しご連絡します。</span>`;
+    };
+  }
+  function sendQuestion(text) {
+    if (sending || !norm(text)) return false;
+    const restoreFocus = $("f").contains(document.activeElement);
+    showError($("q"), "");
+    sending = true;
+    syncSending();
+    add("msg me", e(text.trim()));
+    LOG.ask++;
+    const ty = add("typing", "<i></i><i></i><i></i>");
+    ty.setAttribute("aria-hidden", "true");
+    setTimeout(() => {
+      ty.remove();
+      const [top, second, third] = search(text);
+      if (top?.s >= .5 && top.s - (second?.s ?? 0) > .12) {
+        LOG.auto++;
+        top.f.hits++;
+        persist();
+        const message = bot(top.f.a, `<span class="src">${icon("book", "i-sm")} 登録回答「${e(top.f.q)}」</span><div class="fb"><button data-fb="1">${icon("check", "i-sm")}解決した</button><button data-fb="0">違う質問だった</button></div>`);
+        message.querySelectorAll("[data-fb]").forEach((b) => {
+          b.onclick = () => { b.parentElement.outerHTML = `<span class="src">${b.dataset.fb === "1" ? "ありがとうございます" : "受付に報告しました"}</span>`; };
+        });
+      } else if (top?.s >= .3) {
+        LOG.auto++;
+        bot("こちらのご質問でしょうか？");
+        chips([top, second, third].filter((x) => x?.s >= .25).map((x) => x.f.q));
+      } else {
+        LOG.un.unshift(text.trim());
+        handoff();
+      }
+      sending = false;
+      syncSending();
+      if (view === "admin") render();
+      else $("cUn").textContent = LOG.un.length || "";
+      if (view === "chat" && restoreFocus && document.activeElement === document.body) $("q").focus({ preventScroll: true });
+    }, 520 + Math.random() * 380);
+    return true;
+  }
   function admin() {
     $("crumb").textContent = "受付"; $("title").textContent = "応答の分析";
-    const top = [...FAQ].sort((a, b) => b.hits - a.hits).slice(0, 6), mx = top[0].hits;
+    const top = [...FAQ].sort((a, b) => b.hits - a.hits).slice(0, 6), mx = top[0]?.hits || 1;
     $("view").innerHTML = `<div class="stack"><div class="kpis"><div class="card kpi"><div class="k-label" data-icon="message">今月の質問</div><div class="k-value">${LOG.ask}<small>件</small></div><div class="k-foot">電話換算 約${Math.round(LOG.ask * 3 / 60)}時間分</div></div>
       <div class="card kpi"><div class="k-label" data-icon="zap">自動応答率</div><div class="k-value">${Math.round((LOG.auto / LOG.ask) * 100)}<small>%</small></div><div class="k-foot">${LOG.auto}件を自動で回答</div></div>
       <div class="card kpi"><div class="k-label" data-icon="clock">時間外の質問</div><div class="k-value">38<small>%</small></div><div class="k-foot">診療時間外に届いた割合</div></div>
       <div class="card kpi"><div class="k-label" data-icon="alert">答えられなかった質問</div><div class="k-value" style="color:var(--warning)">${LOG.un.length}<small>件</small></div><div class="k-foot">登録すると次回から自動回答</div></div></div>
-      <div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div class="card"><div class="card-head"><h2>よく聞かれる質問</h2></div><div class="card-body">${top.map((f) => `<div class="q-row"><div>${e(f.q)}<div class="bar"><i style="width:${(f.hits / mx) * 100}%"></i></div></div><b class="num">${f.hits}件</b></div>`).join("")}</div></div>
+      <div class="g2"><div class="card"><div class="card-head"><h2>よく聞かれる質問</h2></div><div class="card-body">${top.map((f) => `<div class="q-row"><div>${e(f.q)}<div class="bar"><i style="width:${(f.hits / mx) * 100}%"></i></div></div><b class="num">${f.hits}件</b></div>`).join("") || '<p class="empty">登録されている質問はありません。</p>'}</div></div>
       <div class="card"><div class="card-head"><h2>答えられなかった質問</h2><span class="sub">回答を登録できます</span></div><div class="card-body">${LOG.un.map((u, i) => `<div class="q-row"><span>${e(u)}</span><button class="btn btn-secondary btn-sm" data-reg="${i}">${icon("plus", "i-sm")}回答を登録</button></div>`).join("") || `<div class="empty">${icon("check")}<b>すべて回答済みです</b></div>`}</div></div></div></div>`;
-    $("view").querySelectorAll("[data-reg]").forEach((b) => (b.onclick = () => { const q = LOG.un[+b.dataset.reg], d = document.createElement("dialog"); d.className = "modal";
-      d.innerHTML = `<div class="modal-head"><h3>回答を登録</h3></div><div class="modal-body stack"><label class="field"><span class="label">質問</span><input class="input" id="nq" value="${e(q)}"></label><label class="field"><span class="label">回答</span><textarea class="textarea" id="na" rows="4" placeholder="例：インプラントは1本あたり○○円からです。詳しくはカウンセリングでご説明します。"></textarea></label></div><div class="modal-foot"><button class="btn btn-secondary" data-x>キャンセル</button><button class="btn btn-primary" data-ok>登録する</button></div>`;
-      document.body.appendChild(d); d.showModal(); d.querySelector("[data-x]").onclick = () => d.close(); d.addEventListener("close", () => d.remove());
-      d.querySelector("[data-ok]").onclick = () => { const a = d.querySelector("#na").value.trim(), qq = d.querySelector("#nq").value.trim(); if (!a) return toast("回答を入力してください", "error"); const f = { q: qq, k: [...new Set(qq.replace(/[？?。、]/g, " ").match(/[一-龥ァ-ヶー]{2,}/g) || [])], a, hits: 0, i: FAQ.length }; f.g = grams(qq); FAQ.push(f); LOG.un.splice(+b.dataset.reg, 1); d.close(); render(); toast("登録しました。次回から自動で回答します"); }; }));
-    if (innerWidth < 1100) $("view").querySelector(".g2").style.gridTemplateColumns = "1fr";
+    $("view").querySelectorAll("[data-reg]").forEach((b) => {
+      b.onclick = () => openEditor(null, LOG.un[Number(b.dataset.reg)]);
+    });
   }
-  function faq() { $("crumb").textContent = "受付"; $("title").textContent = "登録している質問";
-    $("view").innerHTML = `<div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>質問</th><th>回答</th><th class="r">利用回数</th></tr></thead><tbody>${FAQ.map((f) => `<tr><td style="min-width:200px"><b>${e(f.q)}</b></td><td style="color:var(--text-2);white-space:pre-wrap;line-height:1.7">${e(f.a)}</td><td class="r num">${f.hits}</td></tr>`).join("")}</tbody></table></div></div>`; }
+  function openEditor(item, question = item.q) {
+    const d = document.createElement("dialog");
+    d.className = "modal";
+    d.setAttribute("aria-labelledby", "faq-editor-title");
+    d.innerHTML = `<form novalidate><div class="modal-head"><h3 id="faq-editor-title">${item ? "回答を編集" : "回答を登録"}</h3></div>
+      <div class="modal-body stack">${item ? `<p>${e(question)}</p>` : '<div class="field"><label class="label" for="nq">質問</label><input class="input" id="nq" aria-describedby="nq-error" required><p class="error" id="nq-error" hidden></p></div>'}
+      <div class="field"><label class="label" for="na">回答</label><textarea class="textarea" id="na" rows="4" aria-describedby="na-error" required></textarea><p class="error" id="na-error" hidden></p></div></div>
+      <div class="modal-foot"><button class="btn btn-secondary" type="button" data-cancel>キャンセル</button><button class="btn btn-primary">${item ? "保存する" : "登録する"}</button></div></form>`;
+    document.body.appendChild(d);
+    const q = $("nq"), a = $("na");
+    if (q) q.value = question;
+    if (item) a.value = item.a;
+    [q, a].filter(Boolean).forEach((field) => { field.oninput = () => showError(field, ""); });
+    d.querySelector("[data-cancel]").onclick = () => d.close();
+    d.addEventListener("close", () => d.remove());
+    d.showModal();
+    (q || a).focus();
+    d.querySelector("form").onsubmit = (ev) => {
+      ev.preventDefault();
+      const qq = q?.value.trim() ?? question, answer = a.value.trim();
+      const qError = q && (!norm(qq) ? "質問を入力してください。" : FAQ.some((f) => norm(f.q) === norm(qq)) ? "同じ質問がすでに登録されています。" : "");
+      const aError = answer ? "" : "回答を入力してください。";
+      if (q) showError(q, qError);
+      showError(a, aError);
+      if (qError || aError) { (qError ? q : a).focus(); return; }
+      if (item) item.a = answer;
+      else {
+        const keywords = qq.match(/[一-龥ァ-ヶー]{2,}/g) || [];
+        FAQ.push({ q: qq, a: answer, k: [...new Set(keywords)], hits: 0, g: grams(qq) });
+        LOG.un = LOG.un.filter((text) => norm(text) !== norm(question) && norm(text) !== norm(qq));
+      }
+      persist();
+      d.close();
+      render();
+      $("view").querySelector("[data-edit], [data-reg]")?.focus();
+      toast(item ? "回答を保存しました" : "回答を登録しました");
+    };
+  }
+  function faq() {
+    $("crumb").textContent = "受付";
+    $("title").textContent = "登録している質問";
+    $("view").innerHTML = FAQ.length ? `<div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>質問</th><th>回答</th><th class="r">利用回数</th><th>操作</th></tr></thead><tbody>${FAQ.map((f, i) => `<tr><td style="min-width:150px"><b>${e(f.q)}</b></td><td style="min-width:180px;color:var(--text-2);white-space:pre-wrap;line-height:1.7">${e(f.a)}</td><td class="r num">${f.hits}</td><td><div class="row"><button class="btn btn-secondary btn-sm" data-edit="${i}">編集</button><button class="btn btn-danger btn-sm" data-del="${i}">削除</button></div></td></tr>`).join("")}</tbody></table></div></div>`
+      : '<div class="card empty"><b>登録されている質問はありません。</b><p>答えられなかった質問は「応答の分析」から登録できます。</p></div>';
+    $("view").querySelectorAll("[data-edit]").forEach((b) => {
+      b.onclick = () => openEditor(FAQ[Number(b.dataset.edit)]);
+    });
+    $("view").querySelectorAll("[data-del]").forEach((b) => {
+      b.onclick = async () => {
+        const index = Number(b.dataset.del), item = FAQ[index];
+        const confirmed = ask("登録した質問を削除しますか？", item.q, "削除する", true);
+        document.querySelector('dialog[open] [data-r="1"]')?.focus();
+        if (!await confirmed) return;
+        FAQ.splice(index, 1);
+        persist();
+        render();
+        ($("view").querySelector('[data-del="' + index + '"]') || $("view").querySelector("[data-del]") || document.querySelector('[data-v="faq"]')).focus();
+        toast("質問を削除しました");
+      };
+    });
+  }
+  bot("こんにちは、もりの歯科クリニックです。\nご質問を入力するか、下から選んでください。");
+  chips(["診療時間は？", "車で行っても大丈夫？", "子どもも診てもらえる？", "カードは使える？", "急に歯が痛くなった"]);
   go("chat");
 </script>
 </body>
